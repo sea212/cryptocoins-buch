@@ -1,0 +1,370 @@
+% Copyright (c) 2020 Harald Heckmann, Thorsten Knoll
+% This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.
+% To view a copy of this license, visit http://creativecommons.org/licenses/by-nc-sa/4.0/
+
+\chapter{Adressen}\label{cpt:adressen}
+Kryptowährungen unterscheiden seit längerem zwischen zwei Adressarten. Die erste Art dient dazu innerhalb von Transaktionen einen Empfänger eindeutig zu referenzieren. 
+%In Bitcoin wird diese Adresse \glqq\ Public Key Hash\grqq\  oder \glqq Script Hash\grqq\ genannt (diese unterscheiden sich von der Herleitung und folgenden Bearbeitung). In Ethereum ... 
+Die zweite Art von Adressen stellt eine Erweiterung der ersten Adressart dar, in welcher zusätzliche Informationen kodiert sind. Diese Adressen enthalten Informationen zur Fehlererkennung und sind besonders Wertvoll für Walletsoftware, da in ihnen ein Adresstyp und somit die Art und Weise der Verarbeitung dieser als Information enthalten sein können.\\
+
+\begin{defin}{Namenskonvention der unterschiedlichen Adresstypen}{Adresstypen}
+Kryptowährungen verwenden für die interne Verarbeitung von Adressen ein anderes Format als Wallets, da Wallets zusätzliche Informationen zu der Adresse benötigen. Das Adressformat das Kryptowährungen intern verwenden wird im Folgenden Rohadresse genannt. Das Adressformat das Walletsoftware verwendet wird im Folgenden Adresse genannt.
+\end{defin}\mbox{}\\
+
+
+Im nächsten Abschnitt \ref{sec:Rohadressen} folgt die Unterteilung in unterschiedliche Rohadresstypen, die Beschreibung der Eigenschaften der Rohadressen und deren Konstruktion innerhalb von Bitcoin und Ethereum. Abgeschlossen wird dieses Kapitel im letzten Abschnitt \ref{sec:Adressen} mit einer Erklärung über den Aufbau und der Konstruktion von Adressen.
+
+
+
+%Adressen sind eine Zahl, welche ähnlich einer Kontonummer der Identifikation des Besitzers eines Kontos dienen. In Literatur und Dokumentation zu Bitcoin wird eine Adresse \glqq Public Key Hash\grqq\ genannt. Weiterhin besteht das Konzept der \glqq kodierten Adresse\grqq , auch \glqq Bitcoin Address\grqq\ genannt. Die kodierte Adresse enthält Zusatzinformationen, welche vor Fehlern schützen und weitere Informationen über den Kontotyp preisgeben. Im folgenden wird der Aufbau einer Adresse anhand von Bitcoin und Ethereum dargestellt. Anschließend folgt die Beschreibung der kodierten Adresse anhand von Bitcoin. 
+%Abschließend werden weitere Anwendung von Kodierungen in Bitcoin aufgelistet. 
+\section{Rohadressen} \label{sec:Rohadressen}
+%TODO ref. Kapitel Smart Contracts
+Rohadressen werden in Kryptowährungen intern verarbeitet. Zumeist sind diese 20 Byte lang und existieren in zwei Varianten: Die erste Variante an Adressen wird jeweils aus einem öffentlichen Schlüssel abgeleitet. Kryptowährungen unterstützen seit je her die Programmierung innerhalb dieser, was genauer in Kapitel \ref{cpt:Transaktionen} erläutert wird. Wenn die Empfängeradresse von einem Skript oder Programm abhängt, kommt die zweite Variante zum tragen.\\
+Gegen Ende 2015 wurde ein BIP veröffentlicht, welches eine Protokollerweiterung Namens Segwit vorstellt. Seit 2017 ist diese Protokollerweiterung in Bitcoin aktiv, was zu einem weiteren Rohadresstyp \glqq Bech32\grqq\ führt. Dieser wird in diesem Kapitel jedoch nicht behandelt.
+\subsection{Bitcoin}
+In Bitcoin existieren keine expliziten Konten. Diese Abstraktion bieten jedoch Wallets an, da sie dem Menschen so vertraut ist. Intern sind alle Daten die zu einem Konto gehören, z.B. das Guthaben, implizit vorhanden und können mit Hilfe einer Rohadresse rekonstruiert werden. Das gesamte zu einer Rohadresse zugehörige Guthaben ist nicht als ein Wert gespeichert, sondern ergibt sich durch das kumulieren aller Guthaben, welche der Besitzer einer Rohadresse ausgeben kann.\\
+Bitcoin verwendet für die Ableitung von Rohadressen zwei Hashverfahren der Reihe nach. Es handelt sich hierbei um zwei essentielle Hashalgorithmen, welche in Bitcoin in vielen Situationen verwendet werden. Einer dieser Hashalgorithmen ist SHA-256 mit einer Ausgabelänge von 32 Byte. Dieser wurde in Kapitel \ref{sub:sha2} beschrieben. Der zweite Hashalgorithmus ist RIPEMD160 mit einer Ausgabelänge von 20 Byte. Eine kurze Beschreibung dieses Algorithmus ist in Kapitel \ref{sub:ripemd160} zu finden.\\
+Warum verwendet Bitcoin hierfür zwei (unterschiedliche) Hashalgorithmen und warum genau diese? Auf diese Frage gibt es keine allgemein anerkannte Antwort, allerdings gibt es einige Hypothesen dazu, wovon eine im Abschnitt \ref{subsub:RohaddresseAbschluss} aufgezeigt wird.\\
+Das Verfahren zur Erzeugung einer Rohadresse ist im Falle eines \glqq \acf{PKH} \grqq\ oder eines \glqq \acf{SH} \grqq\ identisch, lediglich die Daten die in den Algorithmus eingepflegt werden unterscheiden sich. Gleichung \ref{eq:Rohadresse-BTC} zeigt das Verfahren auf, wobei $A_{r}$ die resultierende Rohadresse und $D$ die Daten sind.
+
+\begin{equation}\label{eq:Rohadresse-BTC}
+\begin{split}
+\texttt{HASH160(D)} &=_{def} \texttt{RIPEMD160(SHA-256(D))}\\
+A_{r}				&= \texttt{HASH160(D)}
+\end{split}
+\end{equation}
+
+\subsubsection{Public Key Hash} \label{subsub:rohadr_pkh}
+Der \glqq Public Key Hash\grqq\ ist eine Rohadresse in Bitcoin, welche wie der Name \glqq Hash eines öffentlichen Schlüssel\grqq\ schon suggeriert, aus einem öffentlichen Schlüssel mit Hilfe von Hashingverfahren abgeleitet wird. Das bedeutet, dass nur aus Konten denen ein Schlüsselpärchen zu Grunde liegt eine solche Rohadresse entstehen kann.
+Möchte man sich das was man unter einem üblichen Konto versteht erstellen, so verwendet man diese Variante. Zunächst erzeugt man sich ein Schlüsselpärchen, anschließend leitet man aus dem öffentlichen Schlüssel die Rohadresse ab und zuletzt kodiert man diese zu einer Adresse (diese ähnelt einer IBAN), welche dann weitergegeben werden kann. Bei der Ableitung der Rohadresse gilt zu beachten, ob dabei ein komprimierter oder ein unkomprimierter öffentlicher Schlüssel verwendet wird (siehe \ref{sec:darstellungsformen_schluessel}). Weiterhin ist es wichtig zu wissen, dass der öffentliche Schlüssel und jedes Zwischenergebnis dieses als Byte-Arrays in der Big-Endian Darstellung als Eingabe für die Hashalgorithmen verwendet werden. Das ist wichtig, da einige Bibliotheken Standardhaft eine Zeichenkette (String) als Eingabe erwarten und bei Verwendung dieser Darstellung ein anderes Ergebnis zustande kommt. Die Rohadresse entsteht nach Anwendung von HASH160 auf den öffentlichen Schlüssel.
+
+\paragraph{Testvektor}\mbox{}\\
+%Alle Zahlen werden im folgenden in der Hex-Repräsentation dargestellt.\\\\
+Aufbau:
+\begin{enumerate}
+\item Privater Schlüssel
+\item Komprimierter öffentlicher Schlüssel aus 1.
+\begin{enumerate}
+\item SHA-256
+\begin{enumerate}
+\item RIPEMD160
+\end{enumerate}
+\end{enumerate}
+\item Public Key Hash
+\end{enumerate}\mbox{}\\
+Testvektor (Hex-Repräsentation):
+\begin{enumerate}
+\item cf0e61b0eba0cb5f1e87c191e5498a7e4388f49baf6c8bf5774ebd49f093f7f7
+\item 0200305e24fc18cdd4dbd0fd09d3041067d28f2f92416bc590a8d6e7b20302f766
+\begin{enumerate}
+\item e1af55417eaefa72d7ca52a6f51bc2939176ca67cfd40d68e61b97b2f2f36239
+\begin{enumerate}
+\item 9f202cd6ac489b5df49b0e0e3ef349fa6e28763f
+\end{enumerate}
+\end{enumerate}
+\item 9f202cd6ac489b5df49b0e0e3ef349fa6e28763f
+\end{enumerate}
+
+%Privater Schlüssel: \\
+%\hspace*{2mm} cf0e61b0eba0cb5f1e87c191e5498a7e4388f49baf6c8bf5774ebd49f093f7f7 \\\\
+%Komprimierter öffentlicher Schlüssel:\\
+%\hspace*{2mm} 0200305e24fc18cdd4dbd0fd09d3041067d28f2f92416bc590a8d6e7b20302f766 \\\\
+%\hspace*{2mm} SHA256: e1af55417eaefa72d7ca52a6f51bc2939176ca67cfd40d68e61b97b2f2f36239 \\\\
+%\hspace*{4mm} RIPEMD160: 9f202cd6ac489b5df49b0e0e3ef349fa6e28763f \\\\
+%Public Key Hash: 9f202cd6ac489b5df49b0e0e3ef349fa6e28763f
+
+%TODO Überlege: Example python Code als Anhang?
+\subsubsection{Script Hash}\label{subsub:rohadr_script}
+Wie bereits erwähnt ist die Programmierung innerhalb von Kryptowährungen seit je her vorgesehen und somit auch in Bitcoin relevant. Bislang wurde in diesem Buch nur über Konten gesprochen, denen ein öffentlicher Schlüssel zu Grunde liegt. Bei einer ausgehenden Überweisung von solch einem Konto dient der private Schlüssel der Erzeugung einer validen digitalen Signatur. Der öffentliche Schlüssel wird benutzt um diese Signatur zu verifizieren. In Bitcoin finden diese Prozesse mit Hilfe von Skripts statt. Die Person die Guthaben an eine andere Person überweist erstellt ein Skript, welches eine digitale Signatur erfordert. Diese muss mit dem zur Adresse zugehörigen privaten Schlüssel erzeugt werden (genaueres folgt in Kapitel \ref{cpt:Transaktionen}). Die Person die es ausgeben will erzeugt ein geeignetes Skript mit der digitalen Signatur und einem passenden öffentlichen Schlüssel (der sowohl zum verifizieren der digitalen Signatur verwendet wird als auch zum prüfen ob daraus die gewünschte Adresse resultiert).\\
+Anfang 2012 veröffentlichte Gavin Andresen ein BIP (Nr. 16) \cite{bop16}, welches einen anderen Umgang mit den Skripts vorschlägt. Der Versender des Guthaben schützt dieses mit einem Hash, der einem Script zugehörig ist, dem Script Hash. Wer das Guthaben ausgeben möchte muss sowohl das zu dem Script Hash zugehörige Script als auch eine Lösung dazu angeben. Der Erfolg solch einer Transaktion hängt somit von der Kenntnis eines vorgegebenen Skriptes sowie dessen erfolgreiche Ausführung ab. Die Rohadresse entsteht in diesem Fall nach der Anwendung von HASH160 auf das Skript.\\
+Es folgt ein exemplarisches Skript und die Beschreibung der Serialisierung dessen:\\
+OP\_DUP OP\_HASH160 9f202cd6ac489b5df49b0e0e3ef349fa6e28763f\\ OP\_EQUALVERIFY OP\_CHECKSIG \\\\
+Diese Skriptsprache ist Stackbasiert. Wir sehen in dem Skript sogenannte Opcodes, beginnend mit OP\_, die eine Instruktion darstellen. OP\_DUP vertritt beispielsweise die Instruktion, das oberste Element auf dem Stack zu duplizieren. Genaueres zu der Skriptsprache und deren Funktionsweise wird in Kapitel \ref{cpt:Transaktionen} erläutert.\\
+Möchte man dieses Skript serialisieren, so beginnt man damit die textuellen Opcodes in Bytes in Hexdarstellung umzuwandeln. Dafür verwendet man ein Nachschlagewerk, in dem alle Opcodes und deren Werte angegeben sind, wie z.B. das der Bitcoin Wiki\footnote{\url{https://en.bitcoin.it/wiki/Script}}. Das Ergebnis für dieses Beispiel sieht folgendermaßen aus:\\
+76 a9 14 9f202cd6ac489b5df49b0e0e3ef349fa6e28763f 88 ac\\
+Die Leerzeichen dienen nur der Veranschaulichung, sodass man besser Vorher und Nachher vergleichen kann. Der Resultierende Hexwert wird in einem Byte-Array in der Big-Endian Darstellung abgelegt, bevor es dann mittels HASH160 zu einem Script Hash umgewandelt werden kann. Die Umwandlung in ein Script Hash mit allen Zwischenergebnissen ist im folgenden Abschnitt \glqq Testvektor\grqq angegeben.
+
+\paragraph{Testvektor}\mbox{}\\
+
+Aufbau:
+\begin{enumerate}
+\item Unserialisiertes Skript
+\item Serialisiertes Skript mit Leerzeichen
+\item Serialisiertes Skript
+\begin{enumerate}
+\item SHA-256
+\begin{enumerate}
+\item RIPEMD160
+\end{enumerate}
+\end{enumerate}
+\item Script Hash
+\end{enumerate}\mbox{}\\
+Testvektor (Hex-Repräsentation):
+\begin{enumerate}
+\item OP\_DUP OP\_HASH160 9f202cd6ac489b5df49b0e0e3ef349fa6e28763f\\ OP\_EQUALVERIFY OP\_CHECKSIG
+\item 76 a9 14 9f202cd6ac489b5df49b0e0e3ef349fa6e28763f 88 ac
+\item 76a9149f202cd6ac489b5df49b0e0e3ef349fa6e28763f88ac
+\begin{enumerate}
+\item d673565d6e208670a5de45d8b9a14a5d9cf9b3607aa9a4cf1eadd642f63939b8
+\begin{enumerate}
+\item 06e815e7a4bd3860b3c412dc2035b7fc56a3707c
+\end{enumerate}
+\end{enumerate}
+\item 06e815e7a4bd3860b3c412dc2035b7fc56a3707c
+\end{enumerate}
+
+\subsection{Ethereum}
+Anders als in Bitcoin sind Konten in Ethereum keine abstrakten Konstrukte, sondern sie existieren als Datenstrukturen innerhalb der Kryptowährung. Die Daten eines Kontos sind hierbei fest verknüpft mit der dem Konto zugrunde liegenden Adresse. Die Sammlung aller Abbildungen zwischen Adresse und Kontodaten wird \glqq World State\grqq\ (Weltzustand) genannt. Wie der Name schon suggeriert ist hier der aktuelle Zustand des Ethereum-Universum abgebildet. Der World State ist, zusammen mit zwei weiteren Datensätzen, in der sogenannten \glqq \; State \ac{DB} \grqq\ (Zustandsdatenbank) abgespeichert \cite{ethereum_whitepaper, ethereum_yellowpaper}. Abbildung \ref{fig:state_db} stellt die State DB dar.
+
+\begin{figure}[h]
+    \centerline{\Ovalbox{\includegraphics[scale=0.31]{pics/adressen/state_db.pdf}}}
+    \caption{State DB}
+    \label{fig:state_db}
+\end{figure}
+
+Abbildung \ref{fig:state_db} zeigt unter Anderem, dass das Guthaben als Zustand in dem Datensatz des jeweiligen Kontos vorhanden ist. Die Daten bezüglich eines Kontos sind somit explizit vorhanden. Weiterhin sind zwei weitere Datensätze, Code und Storage zu sehen. Das liegt daran, dass es zwei Arten von Konten in Ethereum gibt: Standardkonten, im folgenden \glqq \acf{EOA}\grqq\ genannt und Programmkonten, im folgenden \glqq \acf{CA}\grqq\ genannt. \\
+Die Erzeugung von Rohadressen in Ethereum ist der von Bitcoin sehr ähnlich. Ethereum unterscheidet zwischen zwei Rohadressarten, passend zu den zwei Kontotypen, die entweder von einem Schlüsselpärchen oder einem Programmcode abhängen. \\
+Ethereum ist im Vergleich zu Bitcoin eine relativ neue Kryptowährung, was unter Anderem dazu führt das einige kryptographische Algorithmen sich unterscheiden. Ethereum verwendet an vielen Stellen den Keccak-256 Hashalgorithmus. Dieser wurde im SHA3 Wettbewerb eingereicht und hat diesen gewonnen. Ethereum verwendet die von Keccaks Entwicklerteam vorgeschlagene Variante, im Laufe der Zeit veröffentlichte die NIST jedoch einen SHA3 Standard, der sich in einem Parameter von Keccak unterscheidet (siehe Kapitel \ref{sub:keccak256}).\\ Keccak-256 wird unter Anderem dazu verwendet eine Rohadresse zu erzeugen. Keccak-256 produziert ein Ergebnis mit einer Ausgabelänge von 32 Byte, allerdings sind in Ethereum Rohadresslängen von 20 Byte Standard. Ethereumclients wandeln das Ergebnis des Keccak-256 Hashingalgorithmus durch weglassen der 12 höchstwertigsten Bytes in eine Rohadresse um - diese besteht somit aus den 20 niederwertigsten Bytes der Ausgabe des Keccak-256 Hashalgorithmus. Abbildung \ref{fig:eth_rohadresse} stellt diesen Sachverhalt graphisch dar.
+\begin{figure}[h]
+    \centerline{\Ovalbox{\includegraphics[scale=0.43]{pics/adressen/rohadresse_ethereum.pdf}}}
+    \caption{Erzeugung einer Rohadresse in Ethereum}
+    \label{fig:eth_rohadresse}
+\end{figure}\newline
+
+\subsubsection{Externally Owned Account}\label{subsub:rohadr_eoa}
+\begin{figure}[h]
+    \centerline{\Ovalbox{\includegraphics[scale=0.31]{pics/adressen/state_db_eoa.pdf}}}
+    \caption{State DB, für EOA relevante Inhalte}
+    \label{fig:state_db_eoa}
+\end{figure}
+Die Rohadresse eines EOA in Ethereum ist das Pendant zu einem Public-Key Hash in Bitcoin. Die in der Kontostruktur relevanten Informationen sind lediglich ein Nonce und das Guthaben (siehe Abbildung \ref{fig:state_db_eoa}). Das Nonce wird dazu benötigt um zu verhindern das die gleiche Transaktion (Empfänger, Guthaben, Gebühren) mehrfach durchgeführt wird, da sich auf Grund des identischen Inhalts die digitale Signatur nicht unterscheiden würde. Das Nonce, welches Teil jeder Transaktion ist und nach Ausführung derer inkrementiert wird, verhindert dies. Weiterhin hat das Nonce eine wichtige Rolle bei der Erzeugung des zweiten Adresstyps, was genauer im nächsten Abschnitt erläutert wird.\\
+Nach der Ableitung eines öffentlichen Schlüssels $(x,y)$ (auf der elliptischen Kurve secp256k1) wird dieser konkateniert $xy = x || y$ und in der Big-Endian Darstellung in einem Array abgelegt. Zu beachten gilt, das Ethereum diesbezüglich nicht den Standards der Schlüsseldarstellung (komprimiert und unkomprimiert, siehe Kapitel \ref{sec:darstellungsformen_schluessel}) folgt. Anschließend wird der konkatenierte Schlüssel mittes Keccak-256 gehasht, $\texttt{Keccak-256}(xy)$, und zuletzt auf 20 Byte Länge reduziert, wie es bereits in Abbildung \ref{fig:eth_rohadresse} dargestellt wurde. Die Funktion $LSB(x,y)$ nimmt die niederwertigsten $y$-Bytes von $x$. Für die Erzeugung der Rohadresse eines EOAs ergibt sich somit folgende Formel: $LSB(\texttt{Keccak-256}(xy), 20)$
+
+\paragraph{Testvektor}\mbox{}\\
+%Alle Zahlen werden im folgenden in der Hex-Repräsentation dargestellt.\\\\
+Aufbau:
+\begin{enumerate}
+\item Privater Schlüssel
+\item Konkatenierter Öffentlicher Schlüssel $xn = (x||y)$
+\begin{enumerate}
+\item $\texttt{Keccak-256}(xy)$
+\begin{enumerate}
+\item $LSB(\texttt{Keccak-256}(xy), 20)$
+\end{enumerate}
+\end{enumerate}
+\item Rohadresse des externally owned account
+\end{enumerate}\mbox{}\\
+
+Testvektor (Hex-Repräsentation):
+\begin{enumerate}
+\item 6def3b0876254bb92fe7007748e28108947ec5f94859d0666e132dd6d784105a
+\item 2c4dbd1c0fb13a8dbac87ac7d053ca320726b5e97cf5b74f83069eb8f6271a13\\dfe2254d8686c0e43b2931e1e68132cccf5afacadc3c44dc2c314a795e6da460
+
+\begin{enumerate}
+\item 19db0dcbf5c23a8f994e2ba3ef42ca7c0999d0ad1fa07bc85903adfa233f2c87
+\begin{enumerate}
+\item ef42ca7c0999d0ad1fa07bc85903adfa233f2c87
+\end{enumerate}
+\end{enumerate}
+\item ef42ca7c0999d0ad1fa07bc85903adfa233f2c87
+\end{enumerate}\mbox{}\\
+
+\subsubsection{Contract Account}
+In Ethereum ist es möglich Programme zu erzeugen. Diese werden Smart Contracts genannt. Smart Contracts können komplexere Abläufe automatisch abhandeln. Sie können wesentlicher mächtiger gestaltet werden als Skripte innerhalb von Bitcoin. Die Interaktion mit einem solchen Programm ist vorgesehen und somit muss das Programm irgendwie ansprechbar sein, was durch eine Rohadresse erreicht wird.\\
+Ein Contract Account bedarf wesentlich mehr Information als ein EOA, da zusätzlich Code und Daten benötigt werden und es die Information bedarf, wo Code und Daten zu finden sind. Ein Nonce wird bei einem CA niemals für Transaktionen benötigt, da dieser keine Transaktionen initiieren kann. Stattdessen findet das Nonce bei der Erzeugung weiterer CAs Verwendung. Abbildung \ref{fig:state_db_contract} zeigt die für einen CA relevanten Informationen.\\
+Ähnlich wie bei Bitcoin hängt die Rohadresse eines Contract Accounts von einem Programmcode ab. Anders als in Bitcoin ist allerdings, dass dieser explizit von einem Benutzer mittels einer Transaktion initialisiert werden muss um gültig zu sein. Damit mehrere Instanzen des gleichen Programmcodes innerhalb Ethereums existieren können, entsteht die Rohadresse eines Contract Accounts nicht durch die diesem zu Grunde liegenden Programmcode, sondern mit Hilfe der Rohadresse des Senders (der initialisierenden Transaktion) und der dazugehörigen Nonce. Die Rohadresse des Senders $s$ der initialisierenden Transaktion und der für diese Transaktion verwendete Nonce-Wert $n$ werden als Byte-Arrays der Big-Endian Darstellung in einem Array $sn = [s, n]$ abgelegt. Danach folgt die Kodierung des Arrays mittels der RLP-Kodierung (Siehe Kapitel \ref{sec:RLP}): $RLP(sn)$. Das RLP-kodierte Byte-Array wird zuletzt mit Keccak-256 gehasht: $\texttt{Keccak-256}(RLP(sn))$. Die niederwertigsten 20 Byte des Hashes ergeben die Rohadresse des Contract Accounts: $LSB(\texttt{Keccak-256}(RLP(sn)), 20)$
+
+\begin{figure}[h]
+    \centerline{\Ovalbox{\includegraphics[scale=0.31]{pics/adressen/state_db_contract.pdf}}}
+    \caption{State DB, für Contract Account relevante Inhalte}
+    \label{fig:state_db_contract}
+\end{figure}
+
+\paragraph{Testvektor}\mbox{}\\
+\begin{enumerate}
+\item Adresse $s$ des Senders der initialisierenden Transaktion
+\item Innerhalb der initialisierenden Transaktion verwendeter Nonce-Wert $n$
+\item $RLP(sn)$
+\begin{enumerate}
+\item $\texttt{Keccak-256}(RLP(sn))$
+\begin{enumerate}
+\item $LSB(\texttt{Keccak-256}(RLP(sn)), 20)$
+\end{enumerate}
+\end{enumerate}
+\item Rohadresse des Contract Account
+\end{enumerate}\mbox{}\\
+
+\begin{enumerate}
+\item ef42ca7c0999d0ad1fa07bc85903adfa233f2c87
+\item 1
+\item d694ef42ca7c0999d0ad1fa07bc85903adfa233f2c8701
+\begin{enumerate}
+\item dcf5522a4fd87818a569d8b32627a74c3a62cf2b5c18f31f0d99b0651efe681a
+\begin{enumerate}
+\item 2627a74c3a62cf2b5c18f31f0d99b0651efe681a
+\end{enumerate}
+\end{enumerate}
+\item 2627a74c3a62cf2b5c18f31f0d99b0651efe681a
+\end{enumerate}
+\subsection{Abschließende Anmerkungen}\label{subsub:RohaddresseAbschluss}
+Dieser Abschnitt befasst sich mit weiterführenden Gedanken bezüglich der Adresserzeugung. Weiterhin ist in diesem Abschnitt eine Formelsammlung zur Erzeugung von Rohadressen enthalten.
+%\subsubsection{Abbildung von 32 Byte auf 20 Byte}\label{subsub:32auf20Byte}
+%TODO Denke über Wegschneiden von Teilen des Hashalgos und Gleichverteilung nach.
+%- Warum Mapping von 32 -> 20 Byte? Ist das sicher? $2^{160}$, finde mal eine Zahl die darauf mapped, have fun!
+% Geburtstagparadoxon: Berechne für 20 Byte Hash mit 90% Treffersicherheit dauer (2auf einem PC Hash zu finden. Und auf ASIC.
+\subsubsection{Sicherheit im Falle von unsicherer Kryptographie}\label{subsub:sicherheit_trotz_broken_crypto}
+Ein öffentlicher Schlüssel ist eindeutig. Streng genommen reicht dieser somit für die Variante an Rohadressen denen ein Schlüsselpärchen zu Grunde liegt. Warum also wird dieser während der Erzeugung einer Rohadresse gehasht? Eine Erklärung bezieht sich auf mögliche Sicherheitslücken oder Backdoors der ECC-Algorithmen. Sollte es auf Grund von voranschreitender Technologie, Sicherheitslücken oder gar Backdoors in den verwendeten ECC-Algorithmen möglich sein aus dem öffentlichen Schlüssel den privaten Schlüssel zu rekonstruieren, so stehen die Hashalgorithmen als Schutzschild dem Erfolg des Angriffes im Weg. Hashalgorithmen werden so konstruiert, dass deren Ergebnisse nicht effizient zum Ursprungswert zurückrechenbar sind (siehe Kapitel \ref{sub:hasheigenschaften}). Somit steht die nicht effiziente Zurückrechenbarkeit des Hashalgorithmus zwischen der Rohadresse und dem öffentlichen Schlüssel und schützt diesen letztendlich vor dem bekannt werden, wodurch diese Klasse von Angriffen vereitelt wird.\\
+Nun ist es so, dass Transaktionen in Kryptowährungen zumeist mit einer digitalen Signatur versehen werden um die Identität des Auftragsgebers der Transaktion prüfen zu können und so letztendlich das unbefugte Ausgeben von Guthaben zu vermeiden. Um diese digitale Signatur verifizieren zu können braucht der Verifizierende allerdings den passenden öffentlichen Schlüssel zu dem privaten Schlüssel, mit dem die Signatur erzeugt wurde. Das heißt konkret, dass nach jeder Transaktion die eine digitale Signatur enthält, was die meisten Transaktionen sind, der öffentliche Schlüssel einer Rohadresse bekannt wird. Das ist ein potentielles Risiko und unter Anderem ein Grund, warum HD-Wallets die deterministische Schlüsselableitung (siehe Kapitel \ref{sec:hd-wallet}) verwenden: Nach jedem bekannt werden eines zu einer Rohadresse gehörenden öffentlichen Schlüssels leiten HD-Wallets ein neues Schlüsselpärchen ab und übertragen das restliche Guthaben auf die daraus erzeugte Adresse. So wird sichergestellt, dass keine Rohadressen verwendet werden deren zugehöriger öffentlicher Schlüssel bekannt ist.\\
+Es folgt eine letzte Betrachtung. Warum verwendet Bitcoin zwei unterschiedliche Hashalgorithmen, SHA-256 und Ripemd160, der Reihe nach um aus einem öffentlichen Schlüssel eine Rohadresse zu erzeugen? Warum werden bei der Erzeugung einer Rohadresse in Ethereum 12 Byte verworfen? Diese Verfahren haben ein Ziel gemein: Schutz im Falle eines Krypto-Supergaus. Angenommen die verwendeten ECC-Algorithmen sind angreifbar, sodass aus dem öffentlichen Schlüssel der dazugehörige private Schlüssel rekonstruiert werden kann. Weiterhin nehmen wir an das entweder SHA-256 oder Ripemd160 ein Backdoor hätte, der es ermöglicht aus einem Hash den Ursprungswert effizient zu berechnen. In diesem Fall würde eine der zwei Hashfunktionen die weiterhin ungebrochen funktioniert, den Angreifer davon abhalten den öffentlichen Schlüssel zu rekonstruieren und so letztendlich den privaten Schlüssel herauszufinden. Es ist wahrscheinlich kein Zufall das jeweils ein Hashalgorithmus aus Amerika und einer aus Europa dafür in Bitcoin verwendet werden. Im Falle Ethereums wird nur ein Hashalgorithmus, Keccak-256, verwendet. Hier würde kein zweiter Hashalgorithmus als Schutz dienen, sollte Keccak-256 angreifbar werden sodass der Ursprungswert eines Hash effizient berechnet werden kann. In Ethereum wird sich hierbei mit dem Abschneiden der höchstwertigsten 12 Byte beholfen. Diese $2^{96}$ Möglichkeiten der Hashes müsste der Angreifer maximal durchprobieren um auf den korrekten öffentlichen Schlüssel zu kommen.
+\subsubsection{Cheatsheet zur Rohadresserzeugung}
+%TODO Zusammenfassung?
+\begin{figure}[h]
+    \centerline{\Ovalbox{\includegraphics[scale=0.48]{pics/adressen/rohadresse_cheatsheet.pdf}}}
+    \caption{Cheatsheet für die Erzeugung von Rohadressen}
+    \label{fig:cheatsheet_rohadresse}
+\end{figure}
+\section{Adressen}\label{sec:Adressen}
+Wie bereits in der Einleitung erwähnt wurde sind Adressen eine Erweiterung von Rohadressen. Diese sind für die korrekte Funktionsweise von Kryptowährungen nicht relevant, helfen allerdings Benutzer und Walletsoftware maßgeblich. Dies wird zu einem mittels einer Prüfsumme erreicht, die dabei helfen soll mögliche Übertragungsfehler (zumeist Tippfehler) zu erkennen, die gewünschte Operation abzubrechen und den Benutzer über das bestehen eines Übertragungsfehlers zu informieren. Dadurch erreicht man, dass nicht versehentlich Guthaben an eine unbekannte Adresse versandt wird und somit für den ursprünglichen Besitzer verloren ist. Dies ist eine Standardanwendung von Adressen. Eine weitere Verwendung der Adresse ist von der Funktionsweise eine Kryptowährung abhängig. Unterschiedliche Kontotypen sind üblicherweise Bestandteil von Kryptowährungen, wie z.B. in Bitcoin ein Konto das von einem öffentlichen Schlüssel oder ein Konto das von einem Skript abhängt. In manchen Währungen ist allerdings nicht ersichtlich, um welchen Kontotyp es sich handelt. Da die Form der Transaktion sich je nach verwendeten Kontotyp unterscheidet und ein Wallet die Software ist welche die Transaktion erzeugt, braucht diese Informationen darüber um welchen Kontotyp es sich handelt und somit wie die Transaktion korrekt aufgebaut wird. Eine mögliche zusätzliche Kodierung kann weiter Vorteile bringen, z.B. leicht verwechselbare Zeichen und Ziffern aus dem Alphabet zu entfernen (wie es in Base58 geschieht). Adressen sind der IBAN eines üblichen Kontos von der Idee her ähnlich.
+\subsection{Konstruktion in Bitcoin}
+Aus einer Rohadresse wird durch die Durchführung von drei Schritten eine Adresse in Bitcoin. Die Schritte sind in Abbildung \ref{fig:adresserzeugung_bitcoin} graphisch dargestellt. Im folgenden wird davon ausgegangen, dass die Zahlen als Byte-Arrays in Big-Endian Darstellung vorliegen.
+\begin{enumerate}
+\item Ein Byte stellt den Kontotyp dar und wird an die höchstwertigste Stelle der Rohadresse angehangen.
+\item Vier Byte stellen eine Checksumme dar und werden an die niederwertigste Stelle der Rohadresse angehangen.
+\item Base58 wird auf Präfix || Rohadresse || Checksumme ausgeführt.
+\end{enumerate}
+
+Der Präfix ist in einer Tabelle enthalten\footnote{\url{https://en.bitcoin.it/wiki/List_of_address_prefixes}}. Dieser führt bei gleicher Länge der zu kodierenden Daten immer zu dem gleichen Präfix nach der Kodierung. So sind Kontotypen anhand der Adresse sofort zu erkennen: Der Präfix \glqq 0x00\grqq\ wird für PKH-Adressen verwendet, die resultierende Adresse fängt immer mit einer Eins an. Eine Adresse die aus einem Script Hash resultiert (Präfix \glqq 0x05\grqq ) fängt hingegen immer mit einer Drei an. Die Checksumme entsteht aus zweifacher Anwendung von SHA-256 (auch SHA-256d genannt) auf die Rohadresse, wobei die höchstwertigen vier Byte die Checksumme darstellen. Dadurch das 4 Byte Checksumme zur Verfügung stehen, sinkt die Wahrscheinlichkeit eines unerkannten Übertragungsfehlers maßgeblich:
+
+\begin{equation}\label{eq:Adresse-BTC-Checksumme-Wahrscheinlichkeit}
+\begin{split}
+p(\texttt{unerkannter Übertragungsfehler}) &= \frac{1}{2^{32}} \\
+								&\approx 2,33 \cdot 10^{-10} \\
+								&\approx 0,0000000233 \%
+\end{split}
+\end{equation}
+
+Die Checksumme wird bei der Dekodierung der Adresse zu einer Rohadresse relevant. Zunächst erfolgt die Dekodierung der Adresse mittels Base58, anschließend wird die Checksumme entfernt und zwischengespeichert. Übrig bleiben Präfix || Rohadresse. Um zu überprüfen ob ein Übertragungsfehler bei der Eingabe der Adresse entstanden ist, geht man folgendermaßen vor: Präfix || Rohadresse werden zweifach mit SHA-256 gehasht, die höchstwertigen vier Byte müssen der Checksumme entsprechen, ansonsten ist ein Fehler unterlaufen.
+
+\begin{figure}[h]
+    \centerline{\Ovalbox{\includegraphics[scale=0.40]{pics/adressen/adresse_bitcoin.pdf}}}
+    \caption{Adresserzeugung in Bitcoin}
+    \label{fig:adresserzeugung_bitcoin}
+\end{figure}
+
+
+\paragraph{Testvektor}\mbox{}\\
+Testvektor aus Kapitel \ref{subsub:rohadr_pkh}, Erzeugung einer Adresse aus einem Public Key Hash:
+
+\begin{enumerate}
+\item Public Key Hash
+\item Public Key Hash mit Präfix
+\begin{enumerate}
+\item SHA-256
+\begin{enumerate}
+\item SHA-256
+\end{enumerate}
+\end{enumerate}
+\item Public Key Hash mit Präfix und Checksumme
+\begin{enumerate}
+\item Base58 auf Präfix || PKH || Checksumme (Base58check auf Präfix || PKH)%TODO: Base58Check besser beschreiben
+\end{enumerate}
+\end{enumerate}\mbox{}\\
+
+\begin{enumerate}
+\item 9f202cd6ac489b5df49b0e0e3ef349fa6e28763f
+\item 009f202cd6ac489b5df49b0e0e3ef349fa6e28763f
+\begin{enumerate}
+\item 40bf08c272071c1e3963e352db4709a9\\db82ff2975cf6e82fc2953ce1ac4081e
+\begin{enumerate}
+\item a972e8b9c68898d845d24e38ac6c8c65\\38fd2e28c5857bf2718332a87b6838e6
+\end{enumerate}
+\end{enumerate}
+\item 009f202cd6ac489b5df49b0e0e3ef349fa6e28763fa972e8b9
+\begin{enumerate}
+\item 1FWNz53TXiizCWnPqbkkR76WkJ6QLZNxME
+\end{enumerate}
+\end{enumerate}
+
+
+Testvektor aus Kapitel \ref{subsub:rohadr_script}, Erzeugung einer Adresse aus einem Script Hash:
+\begin{enumerate}
+\item Script Hash
+\item Script Hash mit Präfix
+\begin{enumerate}
+\item SHA-256
+\begin{enumerate}
+\item SHA-256
+\end{enumerate}
+\end{enumerate}
+\item Script Hash mit Präfix und Checksumme
+\begin{enumerate}
+\item Base58 auf Präfix || SH || Checksumme (Base58check auf Präfix || SH)
+\end{enumerate}
+\end{enumerate}\mbox{}\\
+
+\begin{enumerate}
+\item 06e815e7a4bd3860b3c412dc2035b7fc56a3707c
+\item 0506e815e7a4bd3860b3c412dc2035b7fc56a3707c
+\begin{enumerate}
+\item 9997ad145874541cdf1ef240c6a7d684\\cb79f3f297cd9ed3137e28399c2f6f1f
+\begin{enumerate}
+\item a972e8b9c68898d845d24e38ac6c8c65\\38fd2e28c5857bf2718332a87b6838e6
+\end{enumerate}
+\end{enumerate}
+\item 009f202cd6ac489b5df49b0e0e3ef349fa6e28763fa972e8b9
+\begin{enumerate}
+\item 32KY1HLkxjr4YUFuZAspK85tShRc7wLhd4
+\end{enumerate}
+\end{enumerate}
+
+\subsection{Konstruktion in Ethereum}
+Ursprünglich waren Rohadressen und Adressen in Ethereum nicht zu unterscheiden. Eine Checksumme gab es nicht und die Integration eines Kontotyps ist bis heute in Ethereum irrelevant. Der Kontotyp ist irrelevant, da die Information über den Kontotyp explizit vorhanden ist und zudem jede Transaktion, egal zu welchem Kontotyp, identisch aufgebaut ist. Werte mögen sich zwar innerhalb dieser unterscheiden, der grundlegende Aufbau allerdings nicht.\\
+In Ethereum gibt es genau wie in Bitcoin einen Prozess zum einreichen und bewerten von Verbesserungsvorschlägen. In Bitcoin heißen diese BIP, in Ethereum \glqq \acf{EIP} \grqq . Im Laufe der Zeit wurde ein EIP (55)\footnote{\url{https://github.com/ethereum/EIPs/blob/master/EIPS/eip-55.md}} veröffentlicht, welches den Vorschlag für ein Adressformat enthält. Dieses wurde als Standard akzeptiert.\\
+EIP 55 schlägt ein Adressformat vor, das entgegen der Rohadresse eine zusätzliche (schwache) Checksumme enthält. Zunächst kopiert man den Inhalt der Rohadresse, die Kopie heißt Adresse. Die Adresse wird als Zeichenkette dargestellt. Die grundlegende Idee ist jedes Zeichen der Adresse groß zu schreiben, falls das Nibble an der gleichen Stelle des Keccak-256 Hash der Adresse (die Checksumme, in Hexdarstellung) größer als sieben ist. Ansonsten wird das Zeichen klein geschrieben. Betrachtet man daraufhin die Rohadresse und die daraus resultierende Adresse als Hexadezimalzahlen, so sind diese identisch. Betrachtet man sie jedoch als Zeichenketten, so können sie sich auf Grund der möglichen Groß- und Kleinschreibung unterscheiden. Durch anhängen des Präfix \glqq 0x\grqq\ wird die Adresse vervollständigt. Der folgende Pseudocode zeigt wie aus einer Rohadresse eine Adresse konstruiert wird:\\
+
+\begin{lstlisting}[mathescape=true, caption={Erzeugung einer Adresse nach EIP 55}, label=lst:adresse_eip55]
+create_eip55_address(raw_address):
+	address = raw_address.tostring().lowercase()
+	checksum = keccak_256.encode(raw_address).tostring()
+	
+	for (i=0; i < len(address); i++):
+		if not (address[i] in ['a','b','c','d','e','f']): 
+			continue
+			
+		if (hex(checksum[i]) > 7): 
+			address[i] = address[i].uppercase()
+			
+	return "0x" + address
+	
+\end{lstlisting}\mbox{}\\
+Die Prüfung auf einen möglichen Übertragungsfehler funktioniert folgendermaßen: Zunächst wird der Präfix \glqq 0x\grqq der Adresse entfernt. Durch das hashen des Hexwertes der Adresse mit Keccak-256 entsteht die Checksumme, die zuvor dazu verwendet wurde aus der Rohadresse eine Adresse zu erzeugen. Man iteriert durch jedes Zeichen der Adresse und prüft: Falls das Zeichen groß geschrieben ist, muss der Hexadezimalwert der Checksumme an der gleichen Stelle größer sieben sein. Falls das Zeichen klein geschrieben ist, muss der Hexdezimalwert der Checksumme kleiner gleich sieben sein. \\
+Es folgt die Berechnung der Wahrscheinlichkeit für den Fall das eine Stelle in der Adresse einen Übertragungsfehler enthält. Die Groß- und Kleinschreibung der Nibbles innerhalb der Adresse dient zur Fehlerkorrektur. Alle anderen Zeichen enthalten keine Informationen über einen möglichen Fehler. Im Hexadezimalalphabet gibt es 16 Zeichen, davon sind sechs Buchstaben. Wenn man sich zufällig ein Hexadezimalzeichen erzeugt, so liegt die Wahrscheinlichkeit einen Buchstaben zu erhalten bei $\frac{10}{16} = 0,375$. Eine Adresse ist ein Teil eines 40 Nibble langen Keccak-256 Hash. Dieser wird so konstruiert, dass die Nibbles gleich verteilt sind. Somit folgt, dass die durchschnittliche Anzahl der Nibbles der Adresse die einen Buchstaben enthalten bei $40 \cdot 0,375 = 15$ Nibbles liegt. Jedes dieser Nibbles enthält die Information, ob die Checksumme an dem gleichen Index größer gleich sieben ist oder nicht. Die Nibbles des Keccak-256 Hash der Adresse, welcher als Checksumme dient, sind ebenfalls gleichverteilt. Somit liegt die Wahrscheinlichkeit, dass ein beliebiges Nibble der Checksumme größer sieben ist, bei 50\%. Wenn man ein Nibble der Adresse ändert (Übertragungsfehler), so ändert sich der gesamte Keccak-256 Hash der Adresse, im Folgenden wird dieser \glqq falsche Checksumme\grqq genannt. Diese falsche Checksumme wird verwendet um die Adresse (mit Übertragungsfehler) auf Fehler zu überprüfen. Da die Nibbles gleichverteilt sind, liegt die Wahrscheinlichkeit für ein Zeichen (von [a-f,A-F]) der Adresse zufällig an dem entsprechenden Index der falschen Checksumme ein passendes Nibble vorzufinden, bei 50\%. Somit ergibt sich für denn Fall \glqq ein Übertragungsfehler wird nicht entdeckt\grqq\ folgende Wahrscheinlichkeit:
+\begin{equation}\label{eq:Adresse-ETH-Checksumme-Wahrscheinlichkeit}
+\begin{split}
+p(\texttt{unerkannter Übertragungsfehler}) &= \binom{15}{15} \cdot 0,5^{15} \cdot (1 - 0,5)^{15-15} \\
+								&= 1 \cdot 0,5^{15} \cdot 1 \\
+								&= 0,5^{15} \\
+								&\approx 3,0518 \cdot 10^{-5} \\
+								&\approx 0,00305 \%
+\end{split}
+\end{equation}
+Das Ergebnis dieser Berechnung unterscheidet sich ca. um den Faktor acht von dem Ergebnis des EIP\footnote{\url{https://github.com/ethereum/EIPs/issues/55#issuecomment-187159063}}, wobei dort keine Berechnungsschritte angegeben sind.
+\paragraph{Testvektor}\mbox{}\\
+Testvektor aus Kapitel \ref{subsub:rohadr_eoa}, Erzeugung einer Adresse aus der Rohadresse eines EOAs 
+\begin{enumerate}
+\item Rohadresse $re$ des EOA als Zeichenkette, alles klein geschrieben
+\begin{enumerate}
+\item $\texttt{Keccak-256}(re)$
+\end{enumerate}
+\item Adresse des EOA
+\end{enumerate}\mbox{}\\
+
+Testvektor (Hex-Repräsentation):
+\begin{enumerate}
+\item ef42ca7c0999d0ad1fa07bc85903adfa233f2c87
+\begin{enumerate}
+\item 16f5fa0f58685191f733bd2575d1f51c4c929cc9e0ece901695090604b9cb09f
+\end{enumerate}
+\item 0xef42CA7C0999d0Ad1fa07Bc85903AdfA233f2C87
+\end{enumerate}\mbox{}\\

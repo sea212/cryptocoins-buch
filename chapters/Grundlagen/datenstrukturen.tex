@@ -1,0 +1,403 @@
+% Copyright (c) 2020 Harald Heckmann, Thorsten Knoll
+% This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.
+% To view a copy of this license, visit http://creativecommons.org/licenses/by-nc-sa/4.0/
+
+\chapter{Datenstrukturen} \label{cpt:datenstrukturen} \index{Datenstrukturen}
+
+% ----------------------------------------------------
+% EINLEITUNG
+% ----------------------------------------------------
+\section{Einleitung}
+Ein grundlegendes Fach im Studium der Informatik ist die Lehre über Algorithmen und Datenstrukturen. Diese beiden Themengebiete werden zusammengehörig betrachtet, um Abschätzungen über den Aufwand, die Komplexität und die Resourcenanforderungen zu erhalten. Üblicherweise wird dazu die O-Notation (Landau-Notation) zur Einteilung in Aufwandsklassen (Komplexitätsklassen) über Zeit und Speicher eingeführt. \\
+Zur Verdeutlichung (und eventuellen Auffrischung des Wissen) sind die folgenden zwei Beispiele aus der klassischen Lehre über Algorithmen und Datenstrukturen aufgeführt.
+\subsection{Beispiel: Sortieralgorithmen auf indexierbaren Arrays} \index{Sortieralgorithmen}
+Die grundlegendste Datenstruktur sind indexierbare Arrays. Diese Datenstruktur gleicht dem Aufbau von adressierbarem Speicher in Computern. Jedes Array-Element ist über einen eindeutigen Index zugreifbar (lesen und zuweisen) und das Array hat eine endliche, feste Länge $n$.
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.28]{pics/data_array.pdf}}}
+	\caption{Indexierbares Array mit $n$ Elementen}
+	\label{fig:dataarray}
+\end{figure}\newline
+Die Problemstellung an die Algorithmen ist das Sortieren eines solchen Arrays nach einer vorgegebenen Ordnungsrelation. Meist wird hierfür die leicht verständliche Ordnungsrelation der natürlichen Zahlen ($\mathbb{N}$) mit den Vergleichsoperatoren $>$, $<$ und $=$ verwendet. Es ist aber auch jede andere Ordnungsrelation (z.Bsp. Lexikographisch auf Strings) anwendbar.\\ \\
+Die einfachsten Sortieralgorithmen auf Arrays (z.Bsp. InsertionSort, BubbleSort, SelectionSort) erreichen einen zeitlichen Worst-Case Aufwand von $O(n^{2})$ ohne zusätzlichen Speicher zu beanspruchen. Mit der Verwendung von zusätzlichem Speicher, dem Divide-and-Conquer Verfahren oder Teilsortierungen sind bessere zeitliche Worst-Case Aufwände ($O(n * log(n))$) erreichbar (z.Bsp. MergeSort, HeapSort). Tabelle \ref{table:sortalgorithms} zeigt einige der bekannten Sortieralgorithmen mit ihren zeitlichen Aufwandsklassen und dem zusätzlichen Speicherbedarf. \index{InsertionSort} \index{SelectionSort} \index{BubbleSort} \index{MergeSort} \index{HeapSort}
+\begin{table}[h]
+\begin{center}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Algorithmus} & \textbf{Best-Case} & \textbf{Worst-Case} & \textbf{Zusätzl. Speicher}\\
+\hline
+BubbleSort & $O(n^{2})$ & $O(n^{2})$ & $O(1)$\\
+\hline
+SelectionSort & $O(n^{2})$ & $O(n^{2})$ & $O(1)$\\
+\hline
+InsertionSort & $O(n)$ & $O(n^{2})$ & $O(1)$\\
+\hline
+MergeSort & $O(n * log(n))$ & $O(n * log(n))$ & $O(n)$\\
+\hline
+HeapSort & $O(n)$ & $O(n * log(n))$ & $O(1)$\\
+\hline
+\end{tabular}
+\caption{Aufwandsklassen einiger Sortieralgorithmen}
+\label{table:sortalgorithms}
+\index{Sortieralgorithmen}
+\end{center}
+\vspace{-1cm}
+\end{table}
+\subsection{Beispiel: Ausbalancierte AVL-Suchbäume} \index{AVL-Bäume} \index{Binäre Suchbäume}
+Die Datenstruktur eines AVL-Baums ist ein binärer Suchbaum. Dieser Baum hat zusätzlich die Eigenschaft der Ausbalancierung. Die beiden Unterbäume eines jeden Knotens dürfen in ihrer Höhe nicht mehr als den Unterschied 1 haben. Wird diese Bedingung verletzt, muss der Baum neu ausbalanciert werden. In Abbildung \ref{fig:avltree} ist ein solcher AVL-Baum exemplarisch dargestellt.\\ \\
+Für jeden Knoten $k$ wird ein Balance-Faktor definiert: \index{Balance-Faktor}
+\[\text{Balance-Faktor}(k) = \text{Höhe} (\text{rechter Unterbaum}) - \text{Höhe} (\text{linker Unterbaum})\]
+Damit die Ausbalancierung eingehalten wird, darf der Balance-Faktor für jeden Knoten nur die Werte $\{-1,0,+1\}$ annehmen. Wird diese Regel verletzt (z.Bsp. $\text{Balance-Faktor}(k) = +2$) muss der Baum durch Rotationen umbalaciert werden, bis die Bedingung wieder eingehalten wird.\\
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.35]{pics/avl_tree.pdf}}}
+	\caption{Ausbalacierter AVL-Baum mit Balance-Faktoren}
+	\label{fig:avltree}
+\end{figure}\\
+Mit AVL-Bäumen wird für die Standard-Operationen ein einheitlicher zeitlicher Aufwand von $O(log(n))$ bei $n$ enthaltenen Knoten erreicht. Es wird nur konstant zusätzlicher Speicher für die Balancierung benötigt ($O(1)$). Die Operationen und Aufwände sind in Tabelle \ref{table:avltree} aufgelistet.
+\begin{table}[h]
+\begin{center}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Operation} & \textbf{Average-Case} & \textbf{Worst-Case} & \textbf{Zusätzl. Speicher}\\
+\hline
+Suchen & $O(log(n))$ & $O(log(n))$ & $O(1)$ \\
+\hline
+Einfügen & $O(log(n))$ & $O(log(n))$ & $O(1)$ \\
+\hline
+Löschen & $O(log(n))$ & $O(log(n))$ & $O(1)$ \\
+\hline
+\end{tabular}
+\caption{Aufwandsklassen der Standardoperationen in AVL-Bäumen}
+\label{table:avltree}
+\index{AVL-Bäume}
+\end{center}
+\vspace{-1cm}
+\end{table}
+\subsection{Datenstrukturen für kryptographische Währungen}
+Wie aus den Beispielen zu erkennen, ist die Betrachtung klassischer Algorithmen und Datenstrukturen auf die effiziente Ausführung der folgenden Standard-Operationen ausgelegt:
+\begin{itemize}
+\item{Sortieren und suchen}
+\item{Einfügen und löschen}
+\end{itemize}
+Die, in kryptographischen Währungen verwendeten Datenstrukturen sind für eine andere Menge an Eigenschaften erstellt und optimiert. Eine grundlegende Eigenschaft von Kryptowährungen ist die Unveränderlichkeit der Datenstruktur. Gleichzeitig sollen die, in der Blockchain enthaltenen Daten aber einfach zu verifizieren sein und das Anhängen (und nur teilweise auch das Einfügen) sind wesentlich wichtigere Operationen als das Löschen von Daten. Daher werden die im Folgenden vorgestellten Datenstrukturen hier aus einer etwas anderen Sichtweise als in der klassischen Lehre von Algorithmen und Datenstrukturen analysiert und bewertet.\\ \\
+Die Darstellung und Erläuterung der Datenstrukturen erfolgt in der Art eines Steckbriefs mit den Stichpunkten:
+\begin{itemize}
+    \item{Beschreibung mit Skizze}
+    \item{Eigenschafts-Diskussion}
+    \item{Unveränderlichkeit}
+    \item{Anhängen, ändern, einfügen und löschen}
+    \item{Verifizierung}
+    \item{Beispiele für die Verwendung in Kryptowährungen}
+\end{itemize}
+Nicht alle, im Folgenden beschriebenen Datenstrukturen passen genau in das Muster dieses Steckbriefs. So hat zum Beispiel der Punkt "`Unveränderlichkeit"' für Hashpointer keine Relevanz. Erst in der nächsten Datenstruktur Blockchains werden Hashpointer zu einem wichtigen Faktor der Unveränderlichkeit. In die Liste der erläuterten Datenstrukturen wurden zusätzlich drei, schon ältere Baum-Datenstrukturen mit aufgenommen (Merkle Trees, Prefix- und Patricia Tries). Diese sind keine neuen Entwicklungen für Blockchain-Technologien, sondern allesamt schon mehrere Jahrzehnte bekannt. Aber aus diesen drei Baumsstrukturen wurde für die Kryptowährung Ethereum die gemischte, neue Baum-Datenstruktur Merkle-Patricia-Tries entwickelt. Und für das Verständnis von Merkle-Patricia-Tries ist es hilfreich, die zugrunde liegenden Baumstrukturen auch nochmals kurz zu besprechen. Sind dem Leser Merkle-, Prefix- und Patricia-Tr(i/e)es schon längst bekannt, können diese Unterkapitel einfach übersprungen werden. Weiterhin wird die, zu Blockchains alternative, Datenstruktur der gerichteten azyklischen Hashgraphen vorgestellt. Einige neuere Kryptowährungen verwenden diese, anstelle der Blockchain Datenstruktur (z.Bsp. IOTA). Das Ende des Kapitels wird zur Vollständigkeit mit der Erläuterung von Kellerspeichern (Stacks) beschlossen. Obwohl Kellerspeicher eine sehr bekannte Datenstruktur sind, wird sie hier beschrieben. Große Teile der Funktionalität von Transaktionen im Bitcoin-Netzwerk beruhen auf einer stackbasierten Skriptsprache.\\ \\
+Die vorgestellten Datenstrukturen werden in diesem Kapitel als abstrakte Datentypen (ADT) beschrieben, ohne auf konkrete Implementierungen einzugehen. In späteren Kapiteln (z.Bsp. Transaktionen und Mining) werden diese ADT dann wieder aufgegriffen und ihre konkrete Verwendung (und teils auch Implementierung) in Kryptowährungen näher erläutert. \index{Abstrakter Datentyp (ADT)}
+% ----------------------------------------------------
+% HASHPOINTER
+% ----------------------------------------------------
+\section{Hashpointer} \index{Hashpointer}
+Hashpointer sind die Grundlage für die nachfolgenden Datenstrukturen. In Abbildung \ref{fig:hashpointer} ist das Schema eines Hashpointers dargestellt. Die Hashfunktion muss kryptographisch sicher sein und der Ausgabewert (Hashwert) ist damit ein kryptographischer Fingerabdruck des Datensegments und wird Hashpointer genannt. Es gelten die Eigenschaften bezüglich Urbild- und Kollisionsresistenz.
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.25]{pics/hashpointer.pdf}}}
+	\caption{Hashpointer}
+	\label{fig:hashpointer}
+    \vspace{-0.5cm}
+\end{figure}\\ \\
+\textbf{Unveränderlichkeit:}\\
+Mit jeder Änderung des Datensegments ergibt sich ein neuer Hashpointer (Kollisionsresistenz). Aus dem Hashpointer können die Daten nicht zurückgerechnet werden (Urbildresistenz). Und für ein gegebenes Datensegment kann kein weiteres Datensegment berechnet werden, dass den gleichen Hashpointer erzeugt (zweite Urbildresistenz). Die Definitionen und Erläuterungen der Eigenschaften von Hashfunktionen sind in Kapitel \ref{sub:hasheigenschaften} beschrieben.\\ \\
+\textbf{Anhängen und Einfügen:}\\
+Zur Erstellung eines Hashpointers müssen die Daten verknüpft (z.Bsp. Konkatenation von Strings) und darauf die Hashfunktion ausgeführt werden. Der zeitliche Aufwand (Komplexität) wird durch die Verknüpfung der Daten und die Hashfunktion bestimmt und kann daher hier nicht konkret ermittelt werden. Die Operationen Anhängen und Einfügen sind für einzelne Hashpointer nicht von Bedeutung. Diese Operationen werden erst mit den Datenstrukturen betrachtet, in denen Hashpointer verwendet werden.\\ \\
+\textbf{Verifizierung:}\\
+Seien ein Datensegement und der Hashpointer gegeben, lässt sich durch einfaches Nachrechnen des Hashpointers die Unversehrtheit der Daten verfizieren. Als Beispiel hierfür ist in Kapitel \ref{sub:hashingexamples} die Überprüfung von Downloaddateien auf ihre Unversehrtheit erläutert. Der Prüfwert einer Downloaddatei ist somit ein Hashpointer auf die Datei.\\ \\
+\textbf{Verwendung:}\\
+Als Hashfunktionen kommen alle kryptographisch sicheren Hashfunktionen in Betracht. Hashpointer werden in fast allen folgenden Datenstrukturen für kryptographische Währungen verwendet. Sie sind die Basis dieser Datenstrukturen.
+% ----------------------------------------------------
+% BLOCKCHAINS
+% ----------------------------------------------------
+\section{Blockchains: Verkettete Listen mit Hashpointern} \label{sec:dsblockchains} \index{Blockchains}
+\subsection{Cipher Block Chain Modus (CBC)} \index{Cipher Block Chain Modus (CBC)}
+Schon im Jahr 1976 haben W. Ehrsam, C. Meyer, J. Smith und W. Tuchman den Chipher-Block-Chain Modus für die Ver- und Entschlüsselung mit Blockchiffren vorgestellt. Noch im gleichen Jahr haben die Autoren ein US-Patent für dieses Verfahren angemeldet \cite{cbcmode1976}. Die Verkettung von Blöcken bezieht sich im CBC-Modus auf die nacheinander erfolgende Verschlüsselung einzelner Nachrichtenblöcke gleicher Länge. In Abbildung \ref{fig:cbcmode} ist zu erkennen, wie der Ciphertext jedes Blocks zum Plaintext des nächsten Blocks mit XOR hinzugemischt wird. Durch diese Verkettung entsteht eine Abhängigkeit jedes Blocks von all seinen Vorgängern. Der CBC-Modus ist ein heute noch sicherer und verwendeter Modus für Blockchiffre, wie zum Beispiel AES-CBC. CBC ist damit ein Vorläufer der aktuellen Blockchain-Datenstruktur, wie sie in kryptopgrapischen Währungen verwendet wird. 
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.35]{pics/cbc_mode.pdf}}}
+	\caption{Cipher Block Chain Mode (CBC) für Blockchiffren, Verschlüsselung}
+	\label{fig:cbcmode}
+    \vspace{-0.5cm}
+\end{figure}
+\subsection{Aktuelle Blockchain-Datenstrukturen} \index{Hash-verkettete Liste} \label{subsec:hashlinkedlist}
+Im CBC-Modus werden die Blöcke mit dem Ergebnis des vorherigen Blocks durch die XOR-Operation verkettet. Streicht man den Teil der Ver- und Entschlüsselung und ersetzt die XOR-Operation durch Hashpointer, ergibt sich die aktuelle Struktur einer Blockchain für kryptographische Währungen (Abbildung \ref{fig:hashlinkedlist}).\\ 
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.28]{pics/hashlinkedlist.pdf}}}
+	\caption{Blockchain: Verkettete Liste mit Hashpointern}
+	\label{fig:hashlinkedlist}
+    \vspace{-0.5cm}
+\end{figure}\newline
+Die Blöcke sind fortlaufend nummeriert und enthalten im einfachsten Fall ein Daten- und ein Hashwert-Attribut. Der Hashwert eines kompletten Blocks ergibt den Hashpointer für das Hashwert-Attribut des nächsten Blocks. Die Blockchain besteht also aus einer verkette Liste von Blöcken und jeder Block referenziert den vorherigen Block durch einen Hashpointer. Eine Blockchain lässt sich daher auch induktiv definieren:\\ \\
+Start beim Genesis Block (Erster Block):\\
+$Genesis\_Block.Hashwert = Hash(Initialer Wert)$\\
+$Genesis\_Block.Data = Initiale Daten$\\ \\
+Alle weiteren Blöcke:\\
+$Next\_Block.Hashwert = Hash(Block.Data \parallel Block.Hashwert)$\\
+$Next\_Block.Data = neue Daten$\\ \\
+Der $\parallel$ Operator stellt eine noch nicht festgelegte Verknüpfung der Werte dar (z.Bsp. Konkatenation) und entspricht der XOR-Operation im CBC Modus. Über die Struktur der Daten in den Blöcken muss hier noch keine Festlegung erfolgen. Die Blockchain wird erstmal bewusst als Abstrakter Datentyp (ADT) ohne konkrete Entsprechung der Datenfelder und -typen angegeben. Auch findet hier noch keine Festlegung auf eine bestimmte Hashfunktion statt. Die verwendeten Datenfelder, -typen und Hashfunktionen sind dann Bestandteil der Implementierung in den Kryptowährungen und für jede Implementierung unterschiedlich. In späteren Kapiteln wird ausführlicher auf die konkrete Implementierung von Blockchains in Kryptowährungen eingegangen.\\ \\
+\textbf{Genesis Block:}\\ \index{Genesis Block}
+Der Genesis Block ist der erste Block (Block 0), ohne Vorgänger. Das Attribut-Feld für den Hashpointer des Vorgängerblocks und das Datenfeld können im Genesis Block meist frei für beliebige Daten benutzt werden (Initialer Hashwert und initiale Daten). So enthält der Bitcoin Genesis Block zum Beispiel den Satz\\ \\
+"`The Times 03/Jan/2009 Chancellor on brink of second bailout for banks"'\\ \\
+aus der Zeitung "`The Times"' vom 03.Januar 2009. Diese Angabe kann als Beweis gewertet werden, dass der Genesis Block in Bitcoin erst an oder nach diesem Datum erstellt wurde. Warum dies einen Datumsbeweis darstellt, wird durch den folgenden Absatz zur Unveränderlichkeit verständlich.\\ \\ \\
+\textbf{Unveränderlichkeit:}\\
+Für jeden einzelnen Hashpointer in der Blockchain gelten die, bei Hashpointern beschriebenen Eigenschaften bezüglich der Unveränderlichkeit (Urbild- und Kollisionresistenzen). Da die Blockchain durch Verkettung von Hashpointern (inklusive Verknüpfung des jeweiligen Block-Datenfeldes) gebildet wird, ist der aktuelleste (letzte) Hashpointer von allen vorherigen Blöcken abhängig. Es ist somit nicht möglich, einen Block in der Blockchain zu ändern, ohne alle nachfolgenden Hashpointer neu zu berechnen. Weiterhin ist es auf Grund der Urbildresistenzen nicht möglich, einen Block so zu verändern (modifizieren), dass die Hashpointer gleich bleiben. Daraus folgt, dass bei gegebenem letzten, aktuellsten Hashpointer die Blockchain nicht verändert werden kann, ohne dass sich dieser letzte, aktuellste Hashpointer auch verändert. \\ \\
+Nehmen wir als Beispiel die Lieferkette eines weltweit versendeten Produkts an. Es gibt einen Produktionsort, einen Bestimmungsort und 5 weitere Umschlägplätze dazwischen. Die Produktionsfirma erstellt für das Produkt eine Blockchain mit dem initialen Genesis Block. In die Datenfelder des Genesis Blocks wird der Name, der Produktionsort und das Datum des Versands eingetragen. Der Hashpointer des Genesis Blocks wird per Email an den Empfänger (Kunde) gesendet. Diese Blockchain ist in Abbildung \ref{fig:blockchainexample} dargestellt. An jedem Umschlagplatz wird ein neuer Block mit dem vorherigen Hashpointer, dem aktuellen Ort und dem aktuellen Datum erstellt. Der Haspointer des aktuellen Blocks wird wieder an den Empfänger gesendet. Die vollständige Blockchain wandert zusammen mit dem Produkt bis zum Empfänger. 
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.2]{pics/blockchainexample.pdf}}}
+	\caption{Blockchain: Beispiel Lieferkette}
+	\label{fig:blockchainexample}
+%    \vspace{-0.5cm}
+\end{figure}\\
+Wenn das Produkt beim Empfänger angekommen ist, kann dieser in der beiliegenden Blockchain (auf einem elektronischen Datenträger) alle Daten und Orte nachschlagen. Aber er kann noch mehr, nämlich die Korrektheit der enthaltenen Daten überprüfen (verifizieren), indem er die Hashpointer aus den Blöcken selbst berechnet und mit den Erhaltenen vergleicht. Wäre auf dem Lieferweg ein Block modifiziert worden, würden seine per Email erhaltenen Hashpointer nicht mit den selbst Berechneten übereinstimmen. Er könnte sogar nachvollziehen, an welcher Stelle in der Blockchain die Modifikation (eventuell Betrug) stattgefunden hat. Diese Unveränderlichkeit ist eine der wesentlichsten und wichtigsten Eigenschaften der Blockchain Datenstruktur und damit der Grund für die Verwendung in kryptographischen Währungen.\\ \\
+\textbf{Anhängen, ändern, einfügen und löschen:}\\
+Anhängen eines neuen Blocks an die Blockchain ist, wie im vorherigen Beispiel beschrieben, einfach und effizient. Hierzu wird der Hashpointer des letzten Blocks mit den neuen Daten verknüpft und ein neuer Hashpointer erstellt.\\
+Einfügen und löschen in der Blockchain sind als Operation nicht vorgesehen. Änderung von Daten in der Blockchain führt zu einer vollständigen Neuberechnung aller, der Änderung folgenden Blocks und Hashpointer.\\ \\
+\textbf{Verifizierung:}\\
+In Blockchains können die folgenden Punkte effizient verifiziert (überprüft) werden:
+\begin{itemize}
+    \item{Unversehrtheit der enthaltenen Daten (siehe vorheriges Beispiel)}
+    \item{Vorhandensein von Daten}
+    \item{Gleichheit mehrerer Blockchains (evtl. Kopien im Netzwerk)}
+\end{itemize}
+
+\noindent\textbf{Verwendung:}\\
+Die Datenstruktur Blockchain ist vielseitig verwendbar. Aus dem vorherigen Beispiel (Lieferkette) wird ersichtlich, dass Blockchains nicht ausschließlich für kryptographische Währungen verwendet werden können. Die Eigenschaft der Unveränderlichkeit in Verbindung mit der effizenten Verifizierung kann auch für andere Problemstellungen der Informatik ein Lösungsansatz sein. Kryptographische Währungen sind aber die, im Moment bekannteste Verwendung von Blockchains. So basieren zum Beispiel Bitcoin, Ethereum, Litecoin, Monero und viele weitere Kryptowährungen auf Blockchain Datenstrukturen. 
+% ----------------------------------------------------
+% MERKLE TREES
+% ----------------------------------------------------
+\section{Merkle Trees} \index{Merkle Trees} \label{sec:dsmerkletree}
+Merkle Trees, oder auch Hash Trees genannt, sind Binärbäume. Somit hat jeder Knoten maximal zwei Kindknoten. Mit Merkle Trees können einzelne Datensegmente aus einer größeren Datenmenge einfach auf Vorhandensein und Korrektheit verifiziert werden. Ralph Merkle hat 1979 die Idee dieser Bäume in einem wissenschaftliches Paper mit dem Titel "`A certified Digital Signature"' erstellt und 1982 in Amerika patentieren lassen (Patentnummer US4309569 (A)). Erst 10 jahre später, im Jahr 1989, wurde seine Schrift in Crypto89 veröffentlicht \cite{merkle1989}. Bemerkenswert an seiner Arbeit ist die Einbeziehung von kryptographischen Einweg-Funktionen. Zum Zeitpunkt seiner Arbeit waren noch keine, der heute als kryptographisch sicher bekannten Hash-Funktionen entwickelt worden. Daher bespricht R. Merkle auf den ersten 10 Seiten sehr ausführlich die Anforderungen und die Konstruktion solcher Einweg-Funktionen. Die Idee der Verifikation durch eine Baumstruktur ist erst weiter hinten im Paper beschrieben.\\ \\
+In Abbildung \ref{fig:merkletree} ist ein exemplarischer Merkle Tree mit 4 Datensegmenten (Data 0..3) abgebildet. Nur in den Blättern des Binärbaums sind Daten enthalten. In allen inneren Knoten und im Wurzelknoten (Root) sind ausschliesslich Hashwerte gespeichert und ein Merkle Tree muss nicht ausbalanciert sein. Der Roothash ist damit ein kryptographisch eindeutiger Fingerabdruck, also ein Hashpointer für den gesamten Merkle Tree.
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.26]{pics/merkletree.pdf}}}
+	\caption{Merkle Tree mit 4 Datensegmenten}
+	\label{fig:merkletree}
+%    \vspace{-0.5cm}
+\end{figure}\\
+Die Hashwerte der inneren Knoten sind in der Abbildung zur Übersichtlichkeit nur mit den Nummern der darunterliegenden Datensegmente angegeben. Die Definition dieser Hashwerte ist:\\
+$Hash 0..3 = Hash(Data 0..3)$\\
+$Hash 01 = Hash(Hash 0 \parallel Hash 1)$\\
+$Hash 23 = Hash(Hash 2 \parallel Hash 3)$\\
+$Roothash = Hash(Hash 01 \parallel Hash 23)$\\ \\
+Der $\parallel$ Operator stellt hier eine noch nicht festgelegte Verknüpfung der Werte dar (z.Bsp. Konkatenation). Die Konstruktion von Merkle Trees wird hier, wie auch für Blockchains im vorherigen Kapitel, nur als abstrakter Datentyp (ADT) angegeben. Die Datentypen der Datensegmente und die verwendete Hash-Funktion sind Bestandteil der konkreten Implementierungen.\\ \\
+\textbf{Unveränderlichkeit:}\\
+Blockchains sind eine gute Datenstruktur zum Anhängen von Daten an den bestehenden Datenbestand (vorherige Blöcke) und bilden daher eine unveränderliche Historie zeitlicher Verläufe ab. Merkle Trees sind wesentlich weniger unveränderlich als Blockchains. Änderungen von, im Baum enthaltenen Daten sind möglich, ohne den gesamten Baum neu zu berechnen. Trotzdem verursacht jede Änderung im Baum auch eine Änderung des Root-Hashpointers. Unveränderlichkeit kann in Merkle Trees daher einfach durch Verifizierung des Root-Hashpointers überprüft werden.\\ \\ 
+\textbf{Anhängen, einfügen, ändern und löschen:}\\
+Anhängen, einfügen, ändern und löschen von Daten in Merkle Trees folgen alle dem gleichem Muster, daher werden hier nur Änderungen beschrieben. In Abbildung \ref{fig:merkletrechange} sind die zu ändernden Knoten markiert, wenn die Daten im Blattknoten "`Data 2"' geändert (angehängt, eingefügt oder gelöscht) werden.
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.26]{pics/merkletree_change.pdf}}}
+	\caption{Merkle Tree: Änderung eines Datensegements}
+	\label{fig:merkletrechange}
+%    \vspace{-0.5cm}
+\end{figure}\\
+Ausgehend vom Daten-Blattknoten werden alle Hashpointer im Pfad bis zur Wurzel neu berechnet. Die restlichen Knoten im Merkle Tree bleiben gleich. Zu bemerken ist hierbei die Änderung des Root-Hashpointers. Jede Änderung, egal an welcher Position im Merkle Tree, verursacht eine Änderung des Root-Hashpointers.\\ \\
+\textbf{Verifizierung:}\\
+Zur Verifizierung, ob ein Datensegment im Merkle Tree enthalten ist, wird nicht der vollständige Baum benötigt. In Abbildung \ref{fig:merkletreeverification} sind die, zur Verifizierung der Daten im Blattknoten "`Data 2"' benötigten Knoten markiert. Ausgehend vom Pfad von "`Data 2"' bis zur Wurzel werden nur die Hashpointer der linken und rechten Teilbäume benötigt. Die Hashpointer auf dem Pfad selbst können somit effizient nachgerechnet und auf Korrektheit verifiziert werden.\\
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.26]{pics/merkletree_verification.pdf}}}
+	\caption{Merkle Tree: Verifizierung eines Datensegements}
+	\label{fig:merkletreeverification}
+%    \vspace{-0.5cm}
+\end{figure}\newline
+Da der Root-Hashpointer ein kryptographischer Fingerabdruck des gesamten Merkle Tree ist, können Merkle Trees, genauso wie Blockchains, einfach auf Gleichheit untereinander verifiziert werden. Es werden nur die Root-Hashpointer von Merkle Trees benötigt, um auf Gleichheit zu überprüfen (zum Beispiel von Baum-Kopien in verteilten Systemen). \\ \\
+\textbf{Verwendung:}\\ \index{Simple Payment Verification (SPV)}
+In kryptographischen Währungen werden Merkle Trees zum Beispiel in Bitcoin für die "`Simple Payment Verification"' (SPV) oder in Ethereum mit den, weiter unten beschriebenen, Merkle Patricia Tries verwendet. 
+% ----------------------------------------------------
+% PREFIX TRIES
+% ----------------------------------------------------
+\section{Prefix Tries} \index{Prefix Tries}
+Prefix Tree wurden erstmals von Rene De La Briandais im Jahr 1959 beschrieben \cite{briandais1959}. Und die Bezeichnung "`Trie"' ist kein Schreibfehler, sondern an das englische "`retrieval"' (abfragen, zurückholen) angelehnt. Tries sind Baumstrukturen (Trees) und werden daher in der Literatur auch gerne als Trees bezeichnet. Diese doppelte Schreibweise gilt sowohl für Prefix Tries (Prefix Trees) als auch für die, im nächsten Unterkapitel besprochenen Patricia Tries (Patricia Trees).\\
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.32]{pics/prefixtrie.pdf}}}
+	\caption{Prefix Trie}
+	\label{fig:prefixtrie}
+%    \vspace{-0.5cm}
+\end{figure}\\
+Prefix Tries sind eine effiziente Datenstruktur zur Verifizierung, ob Wörter (Strings) im einem Datenbestand enthalten sind. Auch das Einfügen und Löschen von Wörtern ist effizient möglich. Eine naheliegende Anwendung für Prefix Tries sind Wörterbücher zur automatisierten Rechtschreiberkennung. In Abbildung \ref{fig:prefixtrie} ist ein exemplarischer Prefix Trie mit den folgenden, enthaltenen Worten abgebildet:
+\begin{itemize}
+    \item{ab, arm, arzt, an}
+    \item{von, vor, vorne}
+\end{itemize}
+Sei $\Sigma$ das verwendete Alphabet, dann sind an den Kanten des Baumes einzelne Buchstaben $x \in \Sigma$ gespeichert. Jeder Knoten kann bis zu $\vert \Sigma \vert$ Kindknoten haben. Ein Wort $w$ ist im Prefix Trie enthalten, wenn es einen Pfad gibt, dessen Buchstaben an den Kanten nacheinander konkateniert das Wort ergeben und am Ende ein terminierendes Symbol (hier \$) steht. Prefix Tries komprimieren die Speicherung der Wörter durch die zusammen genutzen Kanten am Anfang der Wörter (Prefix). Ein mehrfach auftretender Prefix ist nur einmal im Baum enthalten. Im abgebildeten Beispiel wird der Pfad des Prefix "`vo"' für drei Wörter benutzt, ist aber nur einmal in der Datenstruktur enthalten. Prefix Tries können in ihrer Höhe schnell entarten und viele längere Pfade ohne weitere Abzweigungen enthalten. Dies ist in der Abbildung am Wort "`vorne"'zu erkennen.\\ \\ 
+\textbf{Unveränderlichkeit:}\\
+Die Eigenschaft der Unveränderlichkeit ist für Prefix Tries nicht relevant. Prefix Tries sind für effizientes einfügen, löschen und verifizieren konstruiert. In einer der, weiter unten erläuterten Datenstrukturen (Merkle Patricia Tries) werden Prefix (und Patricia) Tries um die Eigenschaften eines Merkle Trees erweitert. Dort ist dann die Unveränderlichkeit wieder eine Haupteigenschaft.\\ \\
+\textbf{Anhängen, ändern, einfügen und löschen:}\\
+Änderungen in Prefix Tries erfolgen üblicherweise durch löschen und einfügen. Es gibt in Prefix Tries keine spezielle Funktion zur Änderung der enthaltenen Wörter. Das Anhängen oder Einfügen ist im zeitlichen Aufwand $O(\vert w \vert \cdot \vert \Sigma \vert)$ machbar, wobei das Alphabet $\Sigma$ als Konstante angesehen werden kann und dann der Aufwand $O(\vert w \vert)$ gezählt würde. Selbiges gilt für das Löschen von Wörtern.\\ \\
+\textbf{Verifizierung:}\\
+Auch die Verifizierung, ob ein Wort im Baum enthalten ist, kann in $O(\vert w \vert)$ erledigt werden.\\ \\
+\textbf{Verwendung:}\\
+Allgemein: Wörterbücher, Rechtschreiberkennung\\
+Speziell: In Merkle Patricia Tries in der Kryptowährung Ethereum. Mehr dazu weiter unten.
+% ----------------------------------------------------
+% PATRICIA TRIES
+% ----------------------------------------------------
+\section{Patricia Tries} \index{Patricia Tries}
+Auch Patricia Tries sind eine, in der Zeitspanne der Informatik betrachtet, schon ältere Datenstruktur. Patricia ist in diesem Zusammenhang kein Eigenname, sondern das Akronym für "`Practical algorithm to retrieve information coded in alphanumeric"'. Donald R. Morrison hat diese Datenstruktur als Weiterentwicklung von Prefix Tries im Jahr 1968 veröffentlicht \cite{morrison1968}. \\ \\
+In Abbildung \ref{fig:patriciatrie} ist der Prefix Trie aus Abbildung \ref{fig:prefixtrie} jetzt als Patricia Trie dargestellt. Strings sind wieder entlang den Kanten des Tries gespeichert und werden über das Alphabet $\Sigma$ gebildet. Ein Wort $w$ ist im Trie enthalten, wenn es einen Pfad von der Wurzel gibt, auf dem die Konkatenation der Kantenstrings das Wort $w$ ergibt und am Ende ein spezielles Terminierungssymbol (hier das Zeichen "`\$"') steht. Jeder Knoten kann veränderlich viele Kindknoten haben. Die Weiterentwicklung aus Prefix Tries besteht in der weiteren Komprimierung der Kantenstrings. In Patricia Tries können die Kanten nicht nur einzelne Zeichen speichern, sondern Teilstrings beliebiger Länge. Es ist zu erkennen, dass der Patricia Trie wesentlich weniger Knoten und Kanten als der Prefix Trie enthält, obwohl die gleichen Wörter gespeichert sind. Ein weiterer Unterschied ist die mögliche Anzahl der Kindknoten. War diese Anzahl in Prefix Tries noch auf $\vert \Sigma \vert$ beschränkt, ist die Anzahl der Kindknoten in Patricia Tries nicht beschränkt.\\
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.42]{pics/patriciatrie_2.pdf}}}
+	\caption{Patricia Trie}
+	\label{fig:patriciatrie}
+%    \vspace{-0.5cm}
+\end{figure}\\
+\textbf{Unveränderlichkeit:}\\
+Es gilt die selbe Aussage, wie für Prefix Tries. Die Unveränderlichkeit ist in Patricia Tries nicht relevant.\\ \\
+\textbf{Anhängen, ändern, einfügen und löschen:}\\
+In Patricia Tries können neue Wörter effizient eingefügt werden. In Abbildung \ref{fig:patriciatrieinsert} ist der Trie nach einfügen des Wortes "`verifizieren"' in den Trie aus Abbildung \ref{fig:patriciatrie} aufgezeigt. Die linke Seite des Baumes wird nicht verändert und ist daher in der Abbildung ausgeblendet. Zum Einfügen wird die Kante mit dem Teilstring "`vo"' in zwei Kanten "`v"' und "`o"' aufgetrennt und eine neue Kante mit dem terminierenden Teilstring "`erifizieren\$"' hinzugefügt.
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.4]{pics/patriciatrie_2_insert.pdf}}}
+	\caption{Einfügen im Patricia Trie}
+	\label{fig:patriciatrieinsert}
+%    \vspace{-0.5cm}
+\end{figure}\\
+Es ergeben sich für Patricia Tries die gleichen zeitlichen Aufwandsbetrachtungen wie für Prefix Trees:\\
+Einfügen: $O(\vert w \vert \cdot \vert \Sigma \vert)$\\
+Löschen: $O(\vert w \vert \cdot \vert \Sigma \vert)$\\ \\
+\textbf{Verifizierung:}\\
+Auch die Verifizierung eines Wortes im Baum hat den gleichen Aufwand wie in Prefix Trees: $O(\vert w \vert)$ \\ \\
+\textbf{Verwendung:}\\
+Speziell: In Merkle Patricia Tries in der Kryptowährung Ethereum. Mehr dazu weiter unten.
+% ----------------------------------------------------
+% MERKLE PATRICIA TRIES 
+% ----------------------------------------------------
+\section{Merkle Patricia Tries} \index{Merkle Patricia Tries}
+Merkle Patricia Tries (MPTs) vereinen die Funktionalitäten von Merkle Trees, Prefix- und Patricia Tries in einer einzelnen Datenstruktur. Die guten Ideen aus den älteren Datenstrukturen finden hier gemeinsam ein neues Zusammenspiel. Bekannt geworden sind MPTs durch die Verwendung in der Kryptowährung Ethereum. Die Ethereumentwickler Vitalik Buterin und Gavin Wood haben im Jahr 2015 eine modifizierte MPT Variante mit konkreten Implementierungsstrukturen für Ethereum veröffentlicht \cite{ethereum_whitepaper} \cite{ethereum_yellowpaper}. Die meisten Erläuterung zu MPTs sind daher auf die Implementierung in Ethereum bezogen \footnote{\url{https://github.com/ethereum/wiki/wiki/Patricia-Tree}}. In diesem Kapitel betrachten wir MPTs aber als abstrakte Datenstruktur (ADT) mit Bezug auf die Steckbrief-Eigenschaften und der Kombination der drei zugrundeliegenden Datenstrukturen. Mit dem abstrakten Verständnis von MPTs sind nicht nur eigene Modifizierungen und Implementierungen einfach zu erreichen, sondern auch die konkrete Entsprechung in Ethereum einfacher zu verstehen (mehr dazu dann in späteren Kapiteln). Bevor wir in die Erläuterung von MPTs einsteigen, werden zuerst das zu verwendende Alphabet, die enthaltenen Buchstaben und Wörter definiert.\\
+\begin{defin}{Alphabet, Buchstaben und Wörter}{alphabet}\index{Alphabet, Buchstaben und Wörter}
+Sei $\Sigma$ ein Alphabet, dann ist $n = \vert \Sigma \vert$ die Anzahl der Buchstaben im Alphabet.\\ \\
+Ein einzelner Buchstabe sei $k_{i} \in \Sigma$ mit \\
+$0 \leq i \leq (n-1)$ und $\forall i^{'}, i^{''}: i^{'} \neq i^{''}, k_{i^{'}} \neq k_{i^{''}}$.\\ \\
+Ein nicht leeres Wort (String) über das Alphabet sei $w \in \Sigma^{+}$.
+\end{defin} 
+
+\noindent
+Die zu speichernden Daten in MPTs sind (Key, Data)-Tupel aus einem Schlüsselwort (Key) und einem Datensegement (Data). Das Schlüsselwort wird als String über das Alphabet (siehe Definition) angenommen. MPTs ermöglichen es, effizient Tupel einzufügen, das Datensegment zu suchen und die Datenstruktur teilweise und gesamt zu verifizieren.\\ \\
+In Merkle Patricia Tries gibt es vier verschiedene Knotentypen, die im Folgenden definiert sind. Die Knotentypen haben, von den vorher erläuterten Merkle Trees, Prefix und Patricia Tries geerbte Eigenschaften. Im Anschluss an die Definitionen der Knotentypen folgt ein Beispiel (Abbildung \ref{fig:mptexample}), in dem alle Knotentypen enthalten sind und das den Aufbau eines MPT verdeutlicht.\\ \\
+\textbf{Empty Node (Leerer Knoten):}\\
+Der leere Knoten ist kein tatsächlicher Knoten. Er definiert aber das folgende Verhalten im Baum:\\
+Gibt es an einer Stelle in der Datenstruktur keinen Kindknoten, wird in das entsprechende Referenzfeld der Wert $NULL$ eingetragen.\\ \\
+\textbf{Branch Node (Verzweigungsknoten):}\\
+Branch Nodes verzweigen die Pfade in MPTs mit $n = \vert \Sigma \vert$ Wegen und können zusätzlich einen Valueeintrag (Data) speichern (Abbildung \ref{fig:mptbranchnode}). Jede Verzweigung wird durch einen Buchstaben $k_{i}$ und ein Referenzfeld bestimmt. Endet ein Pfad im Branch Node, ist der Valueeintrag (Data) das gesuchte Datensegment des (Key, Data)-Tupels. Wenn nicht, wird NULL in Value eingetragen. Existiert ein Kindknoten für einen Buchstaben, wird der Hashpointer des Kindknoten in das Referenzfeld eingetragen. Gibt es zu einem Buchstaben keinen Kindknoten, wird der leere Knoten (Empty Node, $NULL$) eingetragen.\\
+\begin{figure}[h]
+	\centerline{\includegraphics[scale=0.4]{pics/mpt_branchnode.pdf}}
+	\caption{Merkle Patricia Trie: Branch Node}
+	\label{fig:mptbranchnode}
+%    \vspace{-0.5cm}
+\end{figure}\\
+Somit sind Branch Nodes sehr ähnlich zu den Knoten in Prefix Tries und haben genau $n+1$ Einträge ($n$ Buchstaben + Value). Das verwendete Alphabet gibt also die maximale Breite der Verzweigungen in Branch Nodes an. Außerdem sind die Referenzen zu den Kindknoten als Hashpointer gespeichert. Das ist eine Eigenschaft, die aus Merkle Trees bekannt ist. Da alle Referenzen in MPTs als Hashpointer gespeichert werden, ergibt sich die gleiche Verifizierbarkeit wie in Merkle Trees.\\ \\
+\textbf{Extension Node (Erweiterungsknoten):}\\
+Extension Nodes speichern einen Teilstring (Key shared, Wort $w$) eines Schlüssels aus einem (Key, Data)-Tupel und eine Referenz zum Kindknoten (Abbildung \ref{fig:mptextensionnode}). Somit sind Extension Nodes vergleichbar zu den Kanten eines Patricia Tries und komprimieren die Höhe des MPT an den Stellen, wo keine Verzweigungen auftreten. Da die Referenz wieder als Hashpointer des Kindknotens gespeichert wird, ist auch in Extension Nodes die Verifizierbarkeit eines Merkle Trees enthalten.
+\begin{figure}[h]
+	\centerline{\includegraphics[scale=0.4]{pics/mpt_extensionnode.pdf}}
+	\caption{Merkle Patricia Trie: Extension Node}
+	\label{fig:mptextensionnode}
+%    \vspace{-0.5cm}
+\end{figure}\\
+\textbf{Leaf Node (Blattknoten):}\\
+Der vierte und letzte Knotentyp eines MPT ist der Leaf Node. Er schliesst einen Pfad im Baum ab und hat keine weiteren Kindknoten. In Leaf Nodes sind damit die End-Teilstrings eines (Key, Data)-Tupels und der zugehörige Datenwert (Value) enthalten. 
+\begin{figure}[h]
+	\centerline{\includegraphics[scale=0.4]{pics/mpt_leafnode.pdf}}
+	\caption{Merkle Patricia Trie: Leaf Node}
+	\label{fig:mptleafnode}
+%    \vspace{-0.5cm}
+\end{figure}\\
+\textbf{Beispiel Merkle Patricia Trie:}\\
+Sei das verwendete Alphabet $\Sigma = \{A,B,C,D,E,F\}$ mit $n = \vert \Sigma \vert = 6.$\\
+Die im MPT gespeicherten (Key, Data)-Tupel sind:\\
+\begin{center}
+\begin{tabular}{ccc}
+\begin{tabular}{|l|c|}
+\hline
+Key & Data \\
+\hline
+ABCDE & 10 \\
+\hline
+AFB & 20 \\
+\hline
+\end{tabular}
+&
+\begin{tabular}{|l|c|}
+\hline
+Key & Data \\
+\hline
+BBBEA & 30 \\
+\hline
+BBB & 40 \\
+\hline
+\end{tabular}
+&
+\begin{tabular}{|l|c|}
+\hline
+Key & Data \\
+\hline
+BBBCFD & 50 \\
+\hline
+FBACF & 60 \\
+\hline
+\end{tabular}
+\end{tabular}
+\end{center}
+\newpage
+\noindent Der Wurzelknoten des MPT (Root) ist ein Branch Node mit drei Verzweigungen (Buchstaben A, B, F), da die enthaltenen Wörter mit nur diesen drei unterschiedlichen Buchstaben beginnen. Am Buchstaben A hängt ein weiterer Branch Node mit Verzweigungen zu B und F. Beide Branch Nodes enthalten Empty Nodes ($NULL$) für die restlichen Referenzfelder. Auch die Valuefelder sind mit $NULL$ befüllt, da an den Branch Nodes keine Worte enden. Die Worte auf der linken Seite des MPT (ABCDE und AFB) enden beide in Leaf Nodes und dort sind ihre Datenwerte (10 und 20) gespeichert. Die rechte Seite des MPT ist ähnlich aufgebaut. Nur ist hier zur Komprimierung (oder "`Pfad-Verkürzung"') ein Extension Node mit dem Teilstrings BB enthalten. Da der Extension Node kein Valuefeld hat, ist der Datenwert (40) für das Wort BBB im nachfolgenden Branch Node gespeichert.\\ 
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.27]{pics/mpt_example.pdf}}}
+	\caption{Merkle Patricia Trie: Beispiel}
+	\label{fig:mptexample}
+%    \vspace{-0.5cm}
+\end{figure}\\
+In diesem Beispiel werden keine Angaben über die verwendete Hashfunktion und die konkreten Datentypen für die Wörter und Zahlen gemacht. Die Darstellung wird bewusst auf dem abstrakten Niveau eines ADT erläutert. Auch die Angabe, wie die in den Knoten enthaltenen Felder verknüpft werden, um Hashpointer der Knoten zu berechnen, wird nicht konkretisiert. Das sind dann Bestandteile konkreter Implementierungen eines MPT, wie zum Beispiel in Ethereum.\\ \\
+\textbf{Unveränderlichkeit:}\\
+Merkle Patricia Tries erben ihre Eigenschaften bezüglich der Unveränderlichkeit von Merkle Trees, daher auch der zusammengesetzte Name. Jede Änderung im MPT verursacht auch eine Änderung des Root-Hashpointers. So können MPTs auf Unveränderlichkeit überprüft werden.\\ \\ 
+\textbf{Anhängen, ändern, einfügen und löschen:}\\
+Die Eigenschaften bezüglich der Operationen anhängen, ändern, einfügen und löschen erben MPTs von Prefix- und Patricia Tries. Die Branch Nodes sind aus Prefix Tries und die Extension Nodes sind aus Patricia Tries entnommen. Somit ergibt sich eine gute Kompression für längere Pfade ohne Verzweigungen, bei gleichzeitigem Breitenwachstum für hohe Verzweigungsgrade. Zusätzlich speichern MPTs die Daten aus den (Key, Data)-Tupeln. Die Schlüssel (Keys) werden oft nur einmalig in den MPT eingefügt, und danach die Datenwerte (Data) häufig geändert.\\ \\
+Ein Beispiel hierfür sind in Ethereum die Accounts und deren Guthaben. Ein Account entspricht einem Pfad im MPT und besteht aus einer Zeichenkette, in HEX kodiert. Dieser Account wird einmalig in den MPT eingetragen. Danach wird nur das Guthaben (Valuefeld am Ende des Pfads) häufig aktualisiert, nämlich mit jeder ein- oder ausgehenden Transaktion. Der MPT bildet also die Accounts als Pfade im Baum und die Guthaben als Valuefelder am Ende des Pfade ab.\\ \\
+\textbf{Verifizierung:}\\
+Auch unter dem Punkt der Verifizierung kommen die verschiedenen Eigenschaften der Merkle Trees, Prefix- und Patricia Tries zusammen. Von Merkle Tries wird geerbt, dass einzelne Pfade und der gesamte Baum einfach auf Unversehrtheit und Unveränderlichkeit verifiziert werden können. Aus den Prefix- und Patricia-Tries folgen die einfache Verifizierung auf Vorhandensein von Pfaden im MPT.\\
+\textbf{Verwendung:}\\
+Bezogen auf Kryptowährungen, werden Merkle Patricia Tries hauptsächlich in Ethereum verwendet. Dort aber gleich an mehreren, voneinander unabhängigen Stellen in der Implementierung. Die folgenden Liste enthält Beispiele der Verwendung von MPTs in Ethereum \cite{ethereum_yellowpaper}:
+\begin{itemize}
+\item{State Trie: Wie im obigen Beispiel für Accounts und Guthaben beschrieben.}
+\item{Storage Trie: Zur Speicherung von Smart Contract Daten.}
+\item{Transaction Trie: In jedem Block ein MPT mit den Transaktionen des Blocks.}
+\end{itemize}
+% ----------------------------------------------------
+% DAC - GERICHTETE AZYKLISCHE HASHGRAPHEN
+% ----------------------------------------------------
+\section{Gerichtete azyklische Hashgraphen} \index{Gerichtete azyklische Hashgraphen}
+Während Blockchains im Grunde eine modifizierte verkettete Liste sind, setzen einige Kryptowährungen auf Graphen als grundlegende, unveränderliche Datenstruktur. Daraus sind einige interessante Entwicklungen hervorgetreten (z.Bsp IOTA). Die verwendeten Graphen verwenden auch Hashpointer, um die vergangene Historie gegen Änderung abzusichern. Außerdem müssen die Graphen gerichtet und azyklisch (kreisfrei) sein. In Abbildung \ref{fig:directedacyclicgraph} ist ein Ausschnitt aus einem gerichteten azyklischen Graphen dargestellt. Für die Abbildung wurden einige weitere Annahmen getroffen (zusätzlich zu gerichtet und azyklisch), die nicht in jedem Hashgraphen auftreten müssen, aber die Erläuterung vereinfachen. Jeder Knoten referenziert hier genau zwei Vorgängerknoten. Diese Anzahl kann natürlich auch variabel sein. Auch ist die Abbildung nur ein Ausschnitt, in welchem die Startknoten des Graphen nicht enthalten sind. Die Startknoten wären vergleichbar dem Genesisblock einer Blockchain.\\
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.28]{pics/directedacyclicgraph.pdf}}}
+	\caption{Gerichteter azyklischer Hashgraph}
+	\label{fig:directedacyclicgraph}
+    \vspace{-0.5cm}
+\end{figure}\\
+Diese Annahmen wurden bewusst getroffen, da sich die Implementierungen in Kryptowährungen nicht einheitlich sind, wie die Initialphase solcher Graphen aussehen soll und wie die Parameter zur Weiterführung des Graphen definiert sind. Manche Kryptowährungen veröffentlichen ihre diesbezüglichen Informationen auch einfach nicht, sondern bewahren diese als "`closed source"' Systeme.\\ \\ \\
+\textbf{Unveränderlichkeit:}\\ 
+Allgemeine Übereinstimmung besteht darüber, dass diese Graphen nur in eine Richtung wachsen, die Unveränderlichkeit mit steigender Knotenzahl wächst und ab einer zu bestimmenden Größe die Unveränderlichkeit der vergangenen Historie gleich zu einer Blockchain wird. Anders als in Blockchains existiert nicht ein gemeinsamer Hashpointer des letzten Blocks, welcher den kryptographischen Fingerabdruck der Datenstruktur abbildet. In gerichteten azyklischen Hashgraphen können mehrere Endknoten gleichzeitig existieren. In der Abbildung wären dies die Knoten 10 und 11, wenn die von rechts kommenden Referenzen nicht eingezeichnet wären.\\ \\ 
+\textbf{Anhängen, ändern, einfügen und löschen:}\\ 
+Wie in Blockchains auch, sind die Operationen ändern und löschen nicht vorgesehen. Änderung von Daten in bestehenden Knoten führt zu Neuberechnung aller nachfolgenden Hashpointer. Das Anhängen ist algorithmisch schwieriger, als in Blockchains. Während in Blockchains nach dem bisher letzten Block ein neuer Block angehängt wird, gibt es in gerichteten azyklischen Hashgraphen verschiedene Strategien, welche vorherigen Knoten referenziert werden. Im Beispiel in Abbildung \ref{fig:directedacyclicgraph} ist die Anzahl der zu referenzierenden Vorgängerknoten auf zwei beschränkt. Es ist auch nicht angegeben, welche zwei Knoten das sein müssen. In einer konkreten Implementierung (z.Bsp. in der Kryptowähung IOTA) sind komplexe Algorithmen, entwickelt durch mathematische Beweise, für die Auswahl der zu referenzierenden Knoten verantwortlich. Da solche Graphen in Kryptowährungen als verteiltes System auftreten, ist die Auswahl auch vom lokalen Wissen eines einzelnen Teilnehmers abhängig. Wurden die zu referenzierenden Knoten ausgewählt, ist die Operation des Anhängens, wie in Blockchains auch, durch die Berechnung eines neuen Hashpointers unter Einbezug der Vorgängerknoten effizient zu lösen. Einfügen in die Datenstruktur besteht ausschließlich aus dem eben beschriebenen Anhängen.\\ \\  
+\textbf{Verifizierung:}\\ 
+Da kein allgemeiner Hashpointer über die gesamte Datentruktur existiert, können solche Graphen nicht einfach miteinander auf Gleichheit verifiziert werden. Hierzu müssten alle Endkonten und deren Hashpointer bekannt sein. Ist aber der Pfad von einem Knoten bis zu seinem nachfolgenden Endknoten und dessen Hashpointer bekannt, kann diese Information entlang des Pfades nachgerechnet und verifiziert werden.\\ \\
+\textbf{Verwendung:}\\
+Mehrere, neuere Kryptowährungen verwenden gerichtete azyklische Hashgraphen als grundlegende, unveränderliche Datentruktur (z.Bsp. IOTA \cite{iota_whitepaper} und Byteball \cite{byteball_whitepaper}). Ausser der hier beschriebenen Datenstruktur des Hashgraphen werden aktuell weitere Entwicklungen in der Kombination aus Blockchain und Graphen erforscht und implementiert. Als Beispiele hierfür seien der Swirlds Hashgraph \cite{swirlds_whitepaper} und der Hedera Hashgraph \cite{hedera_whitepaper} genannt. 
+% ----------------------------------------------------
+% KELLERSPEICHER (STACKS)
+% ----------------------------------------------------
+\section{Kellerspeicher (Stacks)} \index{Kellerspeicher} \index{Stacks}
+Stacks (Kellerspeicher) sind eine LiFo Datenstruktur (Last In, First Out). Das zuletzt eingefügte Element wird als Erstes wieder ausgegeben. Die Operation zum Einfügen von Daten heisst \texttt{push(data)} und die zugehörige Ausgabe-Funktion heisst \texttt{data pop()}. In Abbildung \ref{fig:stackexample} ist ein Stack dargestellt. Ausgehend vom leeren Stack (ganz links im Bild) werden in jedem Schritt nach rechts Daten eingefügt und ausgelesen. Zu beachten ist hierbei, dass die Funktion \texttt{data pop()} ncht nur das oberste Element zurückgibt, sondern auch vom Stack löscht.\\
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.52]{pics/stackexample.pdf}}}
+	\caption{Kellerspeicher (Stack)}
+	\label{fig:stackexample}
+%    \vspace{-0.5cm}
+\end{figure}\\
+Stacks sind eine vielseitig verwendbare Datenstruktur. Es gibt stackbasierte Programmiersprachen, so zum Beispiel die, schon ältere Sprache FORTH oder die, für Bitcoin entwickelte Sprache SCRIPT. \index{SCRIPT} Wahrscheinlich kennt jeder Programmierer die Fehlermeldung \texttt{stack overflow}, wenn die Datenstruktur vollbesetzt ist und kein weiteres Element Platz findet. Stacks werden für Rekursionsaufrufe verwendet, um die Rückgabedaten und Rücksprungreferenzen zu speichern. Diese Liste könnte noch einige Seiten füllen. Stacks sind hier im Kapitel mit aufgeführt, weil sie mit der Sprache SCRIPT zusammen eine wichtige Funktionalität in der Kryptowährung Bitcoin erfüllen.\\ \\ 
+\textbf{Unveränderlichkeit:}\\
+In Stacks kann immer nur das obere Element bearbeitet werden. Die Elemente weiter unten im Stack sind nicht veränderbar.\\ \\
+\textbf{Anhängen, ändern, einfügen und löschen:}\\
+Die Operationen \texttt{push(data)} und \texttt{data pop()} sind in konstantem zeitlichen Aufwand $O(1)$ machbar. Anhängen und einfügen sind durch \texttt{push(data)} abgebildet. Das Ändern von, im Stack enthaltenen Daten ist nicht vorgesehen. Löschen entspricht der \texttt{data pop()} Operation, da das oberste Element nicht nur zurückgegeben, sondern auch vom Stack gelöscht wird.\\ \\
+\textbf{Verifizierung:}\\
+Die Datenstruktur Stack hat keine eingebautet Funktionalität zur Verifizierung von Daten.\\
+\textbf{Verwendung:}\\
+Stacks sind, wie weiter oben schon beschrieben, vielseitig verwendbar. Hier finden sie Erwähnung als Grundlage für die, in Bitcoin integrierte Sprache SCRIPT.

@@ -1,0 +1,461 @@
+% Copyright (c) 2020 Harald Heckmann, Thorsten Knoll
+% This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.
+% To view a copy of this license, visit http://creativecommons.org/licenses/by-nc-sa/4.0/
+
+\chapter{Schlüssel} \label{cpt:keys} \index{Schlüssel}
+
+% 1. Abschnitt: Was ist ein Schlüssel?
+
+Kryptowährungen verwenden Schlüsselpaare, die aus einem privaten und einem öffentlichen Schlüssel bestehen. Um den Sinn und Zweck beider Schlüssel des Schlüsselpaars zu verstehen, werden im folgenden drei Beispiele mit Bezug zu der realen Welt ausgeführt.\absatz
+Mit einem physischen Schlüssel kann der Besitzer ein bestimmtes Schloss öffnen. Durch den Besitz dieses Schlüssel authentifiziert er sich als derjenige, dem das Öffnen des Schlosses gestattet ist. Ein privater Schlüssel bildet bezüglich dieser Eigenschaft einen physischen Schlüssel ab. Um den privaten Schlüssel testen zu können wird ein Schloss benötigt, was durch den öffentlichen Schlüssel abgebildet wird. Verwendet man einen privaten Schlüssel mit einem ungeeigneten öffentlichen Schlüssel, verhindert die Mathematik die dahinter steht, eine erfolgreiche Authentifizierung. In anderen Worten, der Schlüssel passt nicht.\absatz
+Eine weitere Eigenschaft des Schlüsselpaars ist es, Verschlüsselungen zu ermöglichen. Stellen Sie sich vor, Sie hätten eine Kiste mit einem Schloss, welches allerdings zwei Schlüssel benötigt. Sie können mit beiden Schlüsseln die Kiste verschließend und öffnen, allerdings unter folgender Einschränkung: Wenn ein Schlüssel die Box verschließt, muss jeweils der andere Schlüssel diese öffnen. Den privaten Schlüssel behält der Besitzer der Kiste, den öffentlichen Schlüssel kann der Besitzer beliebig oft replizieren und verteilen. Stellen sie sich weiterhin vor, dass für jede Replikation des Schlüssels eine neue Kiste erzeugt wird, wobei das Schloss bei jeder Kiste identisch ist. Nun kann jeder, der einen öffentlichen Schlüssel besitzt, eine Kiste nehmen, eine Nachricht in diese Kiste platzieren und diese anschließend verschließen. Nur der Besitzer des privaten Schlüssels kann diese Kiste öffnen und die Nachricht lesen. Da diese mit dem öffentlichen Schlüssel verschlossen wurde kann sie konsequenterweise nur mit dem privaten Schlüssel geöffnet werden. Dieses Szenario ermöglicht, das an den Besitzer des privaten Schlüssels geheime Nachrichten mittels des dazugehörigen öffentlichen Schlüssels gesendet werden können. Umgekehrt funktioniert dieses Beispiel selbstverständlich auch: Der Besitzer des privaten Schlüssels kann sich eine Kiste nehmen, eine Nachricht darin platzieren und diese verschließen. Diese Kiste kann nun nur mit dem öffentlichen Schlüssel geöffnet werden. Das macht allerdings wenig Sinn, denn wie der Name schon sagt ist der Schlüssel öffentlich und somit bekannt, was dazu führt das im Grunde genommen jeder diese Kiste öffnen kann. An dieser Nachricht ist also nichts geheim.\absatz
+In diesem Beispiel geht es um die letzte Eigenschaft von Schlüsselpaaren. Diese ermöglichen das Signieren von Dokumenten. In der realen Welt platziert eine Person eine Unterschrift auf ein Dokument, um die Gültigkeit dieses Dokuments mit ihrer Identität zu bestätigen. Mit Schlüsselpaaren und geeigneter Mathematik ist das ebenfalls möglich. Ein feiner und doch maßgeblicher Unterschied besteht jedoch: Bei der Signierung mit einem privaten Schlüssel ändert sich die Unterschrift für jedes Dokument. Diese hängt nämlich vom Inhalt des Dokumentes ab. Hierbei ergibt sich implizit die Notwendigkeit eines öffentlichen Schlüssels. Denn wie soll es möglich sein eine Unterschrift zu überprüfen (verifizieren), die sich ständig ändert? Genau dafür wird der öffentliche Schlüssel in diesem Fall benötigt. Mit ihm ist es möglich zu prüfen, ob die Unterschrift erstens aus dem privaten Schlüssel abgeleitet wurde und zweitens es sich um das korrekte Dokument handelt.\absatz
+% 2. Abschnitt: Wofür braucht man das?
+Die Eigenschaften der Schlüsselpaare, einen Besitzer authentifizieren zu können und die Eigenschaft Dokumente signieren und diese Signaturen verifizieren zu können, stehen in Kryptowährungen im Vordergrund. Eine untergeordnete Rolle spielen Verschlüsselungen. Warum gerade diese Eigenschaften in Kryptowährungen wichtig sind, wird im Kapitel \glqq Transaktionen\grqq\ verdeutlicht.\absatz
+% 3. Abschnitt: Was wird der Leser erlernen?
+%TODO auskommentieren
+Nach der Bearbeitung dieses Kapitels sollten Sie folgende Fähigkeiten erworben haben. Sie werden wissen:
+\begin{itemize}
+\item welche Kriterien bei der Schlüsselerzeugung beachtet werden müssen und sollten in der Lage sein, diesen Prozess in einer Sprache ihrer Wahl zu implementieren, insofern die benötigten Kryptobibliotheken vorhanden sind.
+\item wofür jeder Schlüsselteil in Kryptowährungen verwendet werden kann.
+%\item welche unterschiedlichen Darstellungsformen der Schlüssel existieren und wie sie die Schlüssel in eine dieser Darstellungsformen umwandeln können und umgekehrt.
+\item wie der private Schlüssel aufbewahrt werden sollte.
+\end{itemize}
+
+
+%Was sind Schlüsselpärchen? Grundsätzlich sind es zwei Zahlen, wobei eine generiert wird und die andere aus dieser abgeleitet wird. Hierbei ist die Eigenschaft von besonderer Wichtigkeit, dass aus der abgeleiteten Zahl nicht (in annehmbarer Zeit) auf die generierte Zahl zurückgeschlossen werden kann, wenn die generierte Zahl eine Mindestlänge nicht unterschreitet. Im weiteren Verlauf wird die generierte Zahl als privater Schlüssel und die abgeleitete Zahl als öffentlicher Schlüssel bezeichnet. [Bild Schlüsselanhänger, Label priv. key und pub. key]
+%\absatz
+%Schlüsselpärchen werden oft dazu verwenden um einen geheimen Nachrichtenaustausch zu ermöglichen. So ist es möglich mit einem öffentlichen Schlüssel Nachrichten zu verschlüsseln (verschleiern), sodass die orignale Nachricht nur mit Hilfe des privaten Schlüssels (in annehmbarer Zeit) wiederhergestellt werden kann, insofern der private Schlüssel eine angemessene Länge hat. Die Wiederherstellung der Nachricht ohne des privaten Schlüssels wird auf Grund eines schwierigen mathematischen Problems (diskreter Logarithmus) mit aktuellen Rechnersystemen wesentlich länger dauern, als das Universum nach heutigen Erkenntnissen existiert. Quantencomputer könnten in Zukunft eine Gefahr darstellen, da das Problem des diskreten Logarithmus für aktuell als sicher geltende Schlüsselängen in annehmbarer Zeit lösbar sein wird. Gegeben einer angemessen Schlüssellänge kann man vorerst von einer sicheren Verschlüsselung ausgehen. Diese Eigenschaft der Schlüsselpärchen spielt in Kryptowährungen jedoch eine untergeordnete Rolle. [Bild Geheime Nachricht]
+%\absatz
+%Die Rolle der Schlüsselpärchen ist, im Falle der Kryptowährungen, die Identität eines Benutzers darzustellen. Der private Schlüsselteil ist geheim zu halten, denn mit diesem wird sich der Benutzer authentifizieren und gewisse Tätigkeiten authorisieren können. Hierbei spielen digitale Signaturen eine wesentliche Rolle. Genau wie eine reale Signatur auf einem phyisischen Dokument die Echtheit dieses Dokuments verifizieren soll, werden digitale Signaturen die Echtheit eines virtuellen Dokuments verifizieren, nur etwas verlässlicher. Der öffentliche Schlüssel wird letztendlich nur vom Besitzer benötigt und muss auch nur ihm bekannt sein. Das ist ungewöhnlich, denn üblicherweise ist das der Teil, der veröffentlicht werden sollte. Dennoch ist es nicht kritisch, wenn andere Benutzer den öffentlichen Schlüssel kennen, sie werden allerdings keine Verwendung dafür haben. Eventuell wird für andere Benutzer eine aus dem öffentlichen Schlüssel abgeleitete Adresse relevant sein, dieser Teil wird allerdings erst im nächsten Kapitel genauer betrachtet.
+%[Bild altes Dokument mit Signatur]
+%\absatz
+
+
+%* Was sind Schlüsselpärchen?
+% - Zahlen
+% - Eine generiert, eine abgeleitet
+% - aus der abgeleiteten kann nicht auf die generierte zurück geschlossen werden
+%* Welche Rolle spielen diese Schlüsselpärchen?
+% - Schlüsselpärchen stellen eine Identität für Benutzer da
+% - Ein Teil wird dabei verwendet, damit ein Benutzer sich authentifizieren und zu gewissen Tätigkeiten authorisieren %kann
+% - Der andere Teil wird dazu verwendet, gewisse Tätigkeiten auf einen eindeutig bestimmten Benutzer zu beschränken
+%* Was kann der Leser nach bearbeitung dieses Kapitels?
+% - Er weiß, wie Schlüssel korrekt erzeugt werden können und sollte in der Lage sein, diese selber (mit gegebenen %Libs) zu erzeugen
+%  - Er weiß, wofür jeder Schlüssel verwendet werden kann
+%  - Er weiß, welche unterschiedlichen Darstellungsformen der Schlüssel existieren und wie diese
+
+
+
+\section{Schlüsselerzeugung} \label{sec:keys-erzeugung}
+Die Schlüsselerzeugung beginnt mit der Generierung des privaten Schlüssels. Damit die Erzeugung dieses Schlüssels nicht deterministisch ist und eine Rekonstruktion dieses Schlüssels ausgeschlossen ist, wird dieser zufällig erzeugt. Kapitel \ref{sec:zufall} beschreibt Zufall und dessen Erzeugung. Der zufällig generierte private Schlüssel dient als Grundlage für die Ableitung des öffentlichen Schlüssels und muss stets geheim gehalten werden. In Kryptowährungen hat sich eine Schlüssellänge von 256 bit (32 Byte) für den privaten Schlüssel durchgesetzt. Diese Länge gilt zur Zeit als sicher, wenn geeignete elliptische Kurven verwendet werden um den öffentlichen Schlüssel aus dem privaten Schlüssel abzuleiten. \glqq secp256k1\grqq\ ist ein Standard für elliptische Kurven, welcher die Berechnung mit 256 bit langen Zahlen vorsieht. Dieser Standard wird vom \glqq National Institute of Standards and Technology\grqq\ (NIST) empfohlen und von den meisten Kryptowährungen verwendet, um den öffentlichen Schlüssel abzuleiten. Das Verfahren garantiert, dass der abgeleitete öffentliche Schlüssel zusammen mit dem privaten Schlüssel ein gültiges Schlüsselpaar mit den in der Einleitung beschriebenen Eigenschaften bildet.\absatz
+Die grundlegende Funktionsweise von ellpitischen Kurven wurde bereits in Kapitel \ref{sec:elliptisch} beschrieben. Gegeben einer Zahl $k$ berechnet der \ac{ECC} - Algorithmus einen Punkt $(x,y)$ auf der Kurve.
+\[ECC(k) = k \odot G\]
+$k$ entspricht in diesem Fall den privaten Schlüssel, $G$ entspricht einem Generatorpunkt auf der Kurve und $\odot$ ist die Punktmultiplikation in elliptischen Kurven. Der secp256k1 Standard \cite{sec2-v2} empfiehlt diesen Generatorpunkt und weitere Parameter. Das Resultat ist ein zweidimensionaler Punkt $(x,y)$ auf der Kurve. Es ist nicht möglich aus diesem Punkt auf den privaten Schlüssel zurück zu schließen. Der ECC-Algorithmus stellt somit eine Einwegfunktion dar. %Um aus dem Punkt den öffentlichen Schlüssel zu konstruieren, werden die beiden Koordinaten konkateniert:
+%\[public\_key =_{def} xy\]
+Der öffentliche Schlüssel ist mit 512 bit (64 Byte) Länge doppelt so lang wie der private Schlüssel. Üblicherweise kann der öffentliche Schlüssel ohne Probleme veröffentlicht werden. In Kryptowährungen ist das jedoch anders. Diese sind so aufgebaut, dass das Knacken von genau einem kryptographischen Verfahren, Beispielsweise des ECC-Verfahrens, nicht dazu führt, dass die Guthaben in Kryptowährungen unberechtigt ausgegeben werden können. Eine Konsequenz dieses Schutzmechanismus ist unter Anderem, dass ein Schlüsselpaar nach dem bekannt werden des öffentlichen Schlüssels als unsicher gilt und gewechselt werden sollte. Das bekannt werden des öffentlichen Schlüssels ist letztendlich unausweichlich, insofern eine ausgehende Überweisung von Guthaben vorgesehen ist, da bei dieser im Normalfall digitale Signaturen benötigt werden und somit der öffentliche Schlüssel bekannt wird. Die Beschreibung bezüglicher der Ableitung sicherer und relativ platzsparender Schlüsselpaare aus einem bestehenden Schlüsselpaar beschreibt Abschnitt \ref{subsec:hd-wallet-grundlangen}.
+\section{HD-Wallets}\label{sec:hd-wallet}
+Ein Wallet ist eine Software, welche die Kontoverwaltung (zumeist möglich benutzerfreundlich) ermöglicht. Dazu zählen mindestens das Erzeugen eines Kontos, somit implizit auch das Erzeugen eines Schlüsselpaars, das Ermitteln und Anzeigen von Guthaben und die Erstellung von Transaktionen. Es hat sich herausgestellt, dass die Schlüsselhandhabung sehr aufwendig wird, wenn man mehrere Konten verwenden möchte. Aus diesem Grund verwenden Wallets einen Mechanismus zur Schlüsselerzeugung, welcher es ermöglicht, aus einem Schlüsselpaar weitere Schlüsselpaare deterministisch abzuleiten. Die Wallets, die dazu in der Lage sind, werden \ac{HD} - Wallets genannt. 
+\subsection{Grundlagen}\label{subsec:hd-wallet-grundlangen}
+Im Folgenden wird die Algorithmik erklärt, mit Hilfe derer aus einem Schlüsselpaar weitere Schlüsselpaare deterministisch generiert werden können, sodass aus einem initialen Schlüsselpaar die gleichen Schlüsselpaare jederzeit abgeleitet werden können. Die Idee ist, mit Hilfe einer Konstante $c_{ijl}$ neue Schlüssel zu erzeugen. Im Folgenden wird der private Schlüssel als $k_{ij}$ und der öffentliche Schlüssel als $K_{ij}$ bezeichnet, wobei $ij$ den Index darstellt. $i$ steht dafür, in welcher Hierarchieebene sich das Schlüsselpaar befindet, also wie oft die Ableitung durchgeführt wurde. $j$ zeigt an, um welches Schlüsselpaar es sich auf einer Hierarchieebene $i$ handelt. Weiterhin existiert eine Konstante, im Folgenden chaincode $cc_{ij}$ genannt, welche zur Ableitung für die Konstante $c_{ijl}$ benötigt wird. $l$ gibt die Nummer des neu erzeugten Schlüssels an. Hieraus ergibt sich implizit eine Baumstruktur, welche in Abbildung \ref{fig:hd_tree} dargestellt ist.
+\begin{figure}[h]
+    \centerline{\Ovalbox{\includegraphics[scale=0.5]{pics/keys/hd_tree.pdf}}}
+    \caption{HD-Schlüsselbaum}
+    \label{fig:hd_tree}
+\end{figure}\newline
+Im Folgenden bezieht sich die Addition $\oplus$ auf die Addition zweier Punkte in elliptischen Kurven und die Multiplikation $\odot$ auf die Punktmultiplikation (Skalarmultiplikation) in elliptischen Kurven. Wir wissen bereits, dass eine Punktmultiplikation $a \odot (b,c)$ in elliptischen Kurven letztendlich die $a$-fache Punktaddition von $(b,c)$ ist:
+\begin{equation}\label{eq:HD-keys1}
+\begin{split}
+K_{ij} &= k_{ij} \odot G \\
+    &= \underbrace{G \oplus G \oplus ... \oplus G}_{k_{ij}-mal}
+\end{split}
+\end{equation}
+Diese Formel zeigt nicht nur wie die Punktemultiplikation in elliptischen Kurven in eine Punkteaddition umgewandelt wird, sondern auch wie aus dem ersten privaten Schlüssel der erste öffentliche Schlüssel erzeugt wird. Im nächsten Schritt werden wir die Konstante $c_{000}$ verwenden, um aus den privaten Schlüssel $k_{00}$ den ersten privaten Schlüssel $k_{10}$ auf der nächsten Hierarchieebene zu berechnen. Dieser Schritt
+ist besonders einfach, denn auf den privaten Schlüssel $k_{00}$ wird lediglich die Konstante $c_{000}$ addiert, um den neuen privaten Schlüssel $k_{10}$ zu erhalten:
+\begin{equation}\label{eq:HD-keys2}
+k_{(i+1)l} = k_{ij} + c_{ijl}
+\end{equation}
+Der erzeugte private Schlüssel ist gültig, solange $k_{(i+1)j} \neq 0$ gilt. Es ist nun möglich den öffentlichen Schlüssel $K_{10}$ mittels der ECC-Funktion $ECC(k_{10}) = k_{10} \odot G$ zu berechnen. Es gibt allerdings noch einen anderen Weg. Gegeben die Konstante $c_{ijl}$ und der öffentliche Schlüssels $K_{ij}$ kann der nächste öffentliche Schlüssel $K_{(i+1)j}$ berechnet werden. Somit ist es möglich einen gesamten Schlüsselbaum zu erzeugen, welcher nur aus öffentlichen Schlüssel besteht. Dafür muss nur der erste öffentliche Schlüssel auf der obersten Hierarchieebene $K_{00}$ sowie alle zur Ableitung notwendigen Konstanten $c_{ijl}$ bekannt sein. Diese lassen sich wenn es gewollt ist ebenfalls ableiten, und genau das geschieht in HD-Wallets, worauf später in diesem Kapitel etwas genauer eingegangen wird. Die folgende Formel zeigt, wieso es möglich ist aus einem öffentlichen Schlüssel und der richtigen Konstante den nächsten öffentlichen Schlüssel abzuleiten:
+\begin{equation}\label{eq:HD-keys3}
+\begin{split}
+K_{(i+1)l} &= (k_{ij} \oplus c_{ijl}) \odot G \\
+    &= k_{ij} \odot G \oplus c_{ijl} \odot G \\
+    &= K_{ij} \oplus c_{ijl} \odot G
+\end{split}
+\end{equation}
+In der letzten Zeile der Formel sieht man deutlich, dass für die Ableitung eines öffentliches Schlüssel $K_{(i+1)l}$ nur der öffentliche Schlüssel $K_{ij}$, die Konstante $c_{ijl}$ und der Generatorpunkt $G$ benötigt werden. Der öffentliche Schlüssel ist gültig, solange dieser nicht der Punkt in der Unendlichkeit ist.\absatz
+Sollte jemand in den Besitz eines öffentlichen Schlüssel $K_{ij}$ und dessen abgeleiteten öffentlichen Schlüssels $K_{(i+1)l}$ kommen, ist es ihm/ihr trotzdem nicht möglich in annehmbarer Zeit die zur Ableitung verwendete Konstante $c_{ijl}$ zu finden. Die Punkteaddition in elliptischen Kurven wurde extra so gestaltet, dass das Zurückrechnen der Punkteaddition schwierig ist. Damit ist gemeint, dass es sehr schwer ist den Faktor $n$ bei der Berechnung $P_2 = n \odot P_1$ zu finden, sprich wie oft die Punkteaddition durchgeführt ist. Das ist auch der Grund, warum aus dem öffentliche Schlüssel nicht der private Schlüssel in annehmbarer Zeit gefunden werden kann (es handelt sich um das Problem des diskreten Logarithmus).\absatz
+Weiterhin gilt zu beachten, dass es einen Fall gibt, der ermöglicht den Schlüsselbaum bis zur Wurzel des Baumes zu rekonstruieren. Dafür muss ein einziger privater Schlüssel sowie alle Konstanten, die für die Ableitung dieses privaten Schlüssel und aller seiner Vorgänger verwendet wurden, bekannt sein. Lassen sich die Konstanten ableiten, ist es sogar möglich den gesamten Schlüsselbaum (alle privaten und öffentlichen Schlüssel) zu rekonstruieren. Dies wird im folgenden erläutert:
+\begin{enumerate}
+\item Private Schlüssel der nächsten Hierarchieebene berechnen: siehe Gleichung \ref{eq:HD-keys3}
+\item Privaten Schlüssel der vorherigen Hierarchieebene berechnen:
+\end{enumerate}
+Das funktioniert, da die einfache Addition von Zahlen, anders als die Punkteaddition in elliptischen Kurven, leicht invertierbar ist:
+\begin{equation}\label{eq:HD-keys4}
+\begin{split}
+k_{il} &= k_{(i-1)j} + c_{(i-1)jl} \\
+k_{(i-1)j} &= k_{il} - c_{(i-1)jl}
+\end{split}
+\end{equation}
+\subsection{Mnemonic Codes}
+Mnemonic Codes bieten die Möglichkeit, vergleichsweise schwer lesbare Zahlenkombinationen (z.B. einen privaten Schlüssel) in eine Aneinanderreihung von lesbaren und eindeutigen Worten umzuwandeln. Der Grund das zu tun ist, dass beim Lesen von Zahlenkombinationen leichter (menschliche) Fehler passieren, als beim Lesen von Worten, die für den Leser eine Bedeutung haben. Die Worte können wieder in die originale Zahlenkombination zurückgewandelt werden. Diese Kodierung funktioniert nach dem \ac{BIP} 39 wie folgt \cite{bip39}: Die Zahlenkombination wird in 11 bit lange Gruppen unterteilt. Jeder dieser 11 bit langen Zahlen wird anschließend ein Wort aus einem (gezwungenermaßen) persistenten Wörterbuch zugewiesen. In diesem Wörterbuch existieren $2^{11} = 2048$ Worte, die jeweils mit einem Index von 0 bis 2047 versehen sind. Das heißt, jeder 11 bit Gruppierung wird durch den Index eindeutig ein Wort zugewiesen. Die Aneinanderreihung all dieser Wörter heißt im folgenden (mnemonic) Satz. Ein graphisches Beispiel, welches zeigt, wie eine 44 bit lange Zahl mit Hilfe des englischen BIP-39 Wörterbuches in einen mnemonic code umgewandelt wird, ist in Abbildung \ref{fig:mnemonic_generation} dargestellt.
+\begin{figure}[h]
+    \centerline{\Ovalbox{\includegraphics[scale=0.4]{pics/keys/mnemonic_generation.pdf}}}
+    \caption{Umwandlung einer 44 bit langen Zahl zu einem mnemonic code}
+    \label{fig:mnemonic_generation}
+\end{figure}\newline
+Um aus dem Satz die zugrunde liegende Zahlenkombination wiederherzustellen, ersetzt man alle Wörter des Satzes durch den entsprechenden Index im Wörterbuch. Die meisten Wallets verwenden das gleiche Wörterbuch für mnemonic codes \cite{bip39-wordlist}. Sollten mnemonic codes verwendet werden, ist es empfehlenswert eine Kopie des Wörterbuchs für alle Fälle zu haben.
+\subsection{Erzeugung des root seed - Einleitung}
+\begin{wrapfigure}{r}{3.5cm}
+	\vspace{-0.5cm}
+	\centerline{\Ovalbox{\includegraphics[scale=0.75]{pics/keys/generation_of_root_seed.pdf}}}
+	\caption{Erzeugung des root seed}
+	\label{fig:generation_of_root_seed}
+\end{wrapfigure}
+Der root seed ist eine Zahl, die dazu verwendet wird das erste Schlüsselpaar zu erzeugen. Abbildung \ref{fig:generation_of_root_seed} zeigt den Prozess der Ableitung des root seed aus einer Zufallszahl. Ursprünglich verwendete man einfach eine zufällig generierte Zahl. Seitdem die Verwendung von mnemonic codes unterstützt wird, mit Hilfe derer der root seed jederzeit wiederhergestellt werden kann, ist der Prozess der Erzeugung des root seed etwas komplizierter. Ungünstigerweise gibt es viele Möglichkeiten den root seed zu erzeugen. Es existiert kein allgemeiner Standard, an den sich Hersteller von Walletsoftware halten müssen. Das bedeutet, dass die Algorithmen zur Erstellung des root seed sich zwischen verschiedener Walletsoftware unterscheiden können, sodass keine Kompatibilität zwischen HD-Wallets besteht. Das bedeutet konkret, dass ein Schlüsselbaum aus einem HD-Wallet in einem anderen HD-Wallet nicht rekonstruiert werden könnte, womit ein Zugriff auf das eigene Guthaben ebenfalls in dem HD-Wallet ausgeschlossen ist. Daher empfiehlt sich eine Kopie der HD-Wallet Software in der Version aufzubewahren, in der jener Schlüsselbaum initial erzeugt wurde. Es existiert zwar kein Standard, jedoch gibt es einige Vorschläge dazu, wie der root seed erzeugt wird. Hauptsächlich konkurrieren hier die Standards vom Hersteller des Electrum Wallets \cite{electrum-mnemonic} und des BIP-39 \cite{bip39}.
+\subsection{Erzeugung des mnemonic code - BIP39}
+Der folgende Pseudocode zeigt die Erzeugung eines gültigen mnemonic Code nach dem BIP39-Standard. Die grundlegende Idee ist, dass aus einer Zufallszahl mit 128 bis 256 bit Länge die Abbildung auf ein mnemonic code erfolgt, wobei die Länge der Zufallszahl (in bits) ohne Rest durch 32 teilbar sein muss. Aus der Zufallszahl wird ein SHA-256 Hash gebildet. Die ersten (Länge der Zufallszahl / 32) bit von \ac{MSB} zum LSB des Hash werden als Checksumme hinter dem \ac{LSB} der Zufallszahl konkateniert. Die Zufallszahl mit Checksumme wird abschließend mit Hilfe eines Wörterbuches zu einem mnemonic code umgewandelt.
+\begin{lstlisting}[mathescape=true, caption={Erzeugung eines gültigen mnemonic nach BIP39 (Stand 03.10.2017)}, label=lst:mnemonic_bip39]
+bip39_create_valid_mnemonic(bits):
+	# Prüfe Funktionsparameter
+	if (bits < 128 or bits > 256):
+		exception("Invalid length of random number")
+	if ((bits mod 32) != 0):
+		exception("length of random number must be divisible by 32")
+		
+	# Erzeuge Zufallszahl mit bits bit Länge
+	ent = random(bits)
+	
+	# Berechne Länge der Checksumme (in bits)
+	cs = bits/32
+	
+	# Erzeuge SHA-256 Hash der Zufallszahl
+	hash = sha256(ent)
+	
+	# Konkateniere nach dem LSB der Zufallszahl
+	# cs bits (von MSB zu LSB) vom Hash
+	ent_new = concat_bits(ent, hash, cs)
+	
+	# Teile ent in 11 bit Teile und bilde alle Teile auf ein Wort
+	# mit Hilfe eines Wörterbuches (mit 2048 Worten) ab
+	mne = mnemonic_encode(ent_new)
+		
+	return mne
+\end{lstlisting}
+
+\subsection{Erzeugung des mnemonic code - Electrum}
+Der folgende Pseudocode zeigt die (vereinfachte) Version der Erzeugung eines gültigen mnemonic Code im Electrum wallet. Die grundlegende Idee ist, dass aus einer Zufallszahl mit 132 oder 143 bit Länge die Abbildung auf ein mnemonic code erfolgt. Je nach dem um welchen Accounttyp es sich handelt, muss der HMAC-SHA-512 Hash des mnemonic code die Bedingung erfüllen, mit einer dem Accounttyp zugeordneten, konstanten Versionsnummer zu beginnen. Wird die Bedingung nicht erfüllt, wird die Zufallszahl um einen Nonce-Wert erhöht. Anschließend wird wieder ein mnemonic code und dessen Hash erzeugt. Das passiert solange, bis der Hash mit einer gültigen Versionsnummer beginnt. Der Pseudocode ist in dem Sinne vereinfacht, dass die Länge der Zufallszahl hartcodiert ist. Electrum verwendet tatsächlich die gleiche Anzahl an bits für die Zufallszahl, allerdings ist deren Implementierung in der Lage, eine beliebig lange Zufallszahl zu einem gültigen mnemonic umzuwandeln.
+\begin{lstlisting}[mathescape=true, caption={Erzeugung eines gültigen mnemonic in Electrum 3.0.5}, label=lst:mnemonic_electrum]
+electrum_create_valid_mnemonic(accounttype="standard"):
+	# Erzeuge Zufallszahl mit (maximal) 132 oder 143 bit Entropie
+	if (accounttype == "standard"): 
+		ent = random(bits=132)
+	else if (accounttype == "Segwit" or accounttype == "2FA"): 
+		ent = random(bits=143)
+	else: 
+		exception("Invalid accounttype")
+		
+	nonce = 0
+	mh = 0
+	
+	# Solange der Hash vom mnemonic keinen gültigen Präfix enthält,
+	# addiere nonce auf ent und probiere es noch mal
+	while (not mh.startswith(getVersionNumber(accounttype))):
+		ent += nonce
+		nonce += 1
+		
+		# Teile ent in 11 bit Teile und bilde alle Teile auf ein Wort
+		# mit Hilfe eines Wörterbuches (mit 2048 Worten) ab
+		mne = mnemonic_encode(ent)
+		
+		# Erzeuge einen HMAC-SHA-512 Hash vom mnemonic code
+		# Anmerkung: "Seed version" wird wortwörtlich 
+		# genau so verwendet
+		mh = hmac_sha512("Seed version".encode("utf8"),
+						 mne.encode("utf8"))
+		
+	return mne
+\end{lstlisting}
+\subsection{Erzeugung des mnemonic code - Vergleich}
+Beide hier gezeigten Methoden der HD-Schlüsselgenerierung haben sowohl Vor- als auch Nachteile, welche im Folgenden aufgezählt und begründet werden. \absatz
+Durch die Verwendung der Electrum-Variante ist keine feste Wortliste notwendig, da der kodierte mnemonic code nicht wieder dekodiert wird, um die Checksumme zu prüfen. Die Entwickler von Electrum partizipierten damals bei der Entwicklung von BIP-39 und schlugen folgendes vor: Um BIP-39 bezüglich des Wörterbuches flexibel zu gestalten, sollte der mnemonic Code selbst und nicht dessen dekodierte Variante, im folgenden Ablauf der Schlüsselerzeugung verwendet werden. An diesen Vorschlag hielten sich die Autoren von BIP-39. Allerdings erzeugten sie ein Problem an einer anderen Stelle. Als die Entwickler von Electrum erfuhren, dass zum Prüfen der Checksumme der mnemonic code dekodiert werden muss, war die Freude groß. Durch das erforderliche Dekodieren der mnemonic codes in BIP-39 wurde die Idee hinter dem Vorschlag von Electrum teilweise zu nichte gemacht, denn durch dieses Verfahren wird in BIP-39 immer das Wörterbuch notwendig sein, mit dem die mnemonic codes erzeugt wurden. Wenn jetzt festgestellt werden sollte, dass die Wahl der Wörterbuches aus welchen Gründen auch immer miserabel war und ein neues Wörterbuch verwendet wird, müssen, damit BIP-39 funktioniert, beide Wörterbücher dauerhaft in der Walletsoftware vorhanden sein. Eine Änderung des Wörterbuches ist somit sehr teuer. Dadurch, dass BIP-39 die Checksumme so prüft, hat das Verfahren gegenüber Elektrum einen Vorteil: Wenn jemand sich beim mnemonic code vertippt, kommt ein Wort heraus, das höchstwahrscheinlich nicht im Wörterbuch existiert, was automatisch zu einem Fehler führt, der (mit genauer Fehlerbeschreibung) an den Benutzer weitergegeben werden kann. Erst wenn alle Wörter dekodiert wurden, wird die (4-8 bit lange) Checksumme zum prüfen der Korrektheit der Eingabe verwendet. Bei Electrum ist das nicht so, denn da ist potentiell jedes erdenkliche Wort ein gültiges Wort, wie wir im nächsten Abschnitt sehen werden. \absatz
+Electrum verwendet eine Versionsnummer um erstens Vorwärtskompatibilität zu gewährleisten, das heißt, dass die Software anhand der Versionsnummer das Schlüsselableitungsverfahren feststellen kann und nicht alle bekannten Schlüsselableitungsverfahren ausprobieren muss. Dieser Vorteil existiert in BIP-39 nicht, denn in diesem Fall muss eine BIP-39 Software tatsächlich alle in der Vergangenheit bekannten Schlüsselableitungsverfahren ausprobieren, da BIP-39 mnemonic codes keine Information über die Version enthalten. Zweitens wird diese Versionsnummer als Checksumme verwendet. Electrum erreicht das dadurch, dass nur mnemonic codes gültig sind, deren HMAC-SHA-512-Hash (mit $K = $\glqq Seed version \grqq utf8-dekodiert) mit einer gültigen Versionsnummer beginnen muss. Das wird dadurch erreicht, dass solange mnemonic codes erzeugt und wieder verworfen werden, bis deren HMAC-SHA-512-Hash eben mit einer gültigen Versionsnummer beginnt. Wenn in Zukunft eine Software prüfen will, welches Schlüsselableitungsverfahren sie verwenden soll, bildet sie den HMAC-SHA-512-Hash des Electrum menmonic codes. Wenn eine Software prüfen will, ob die Eingabe fehlerfrei war, bildet sie ebenfalls den HMAC-SHA-512-Hash. Bei normalen Accounts kann der Benutzer durch eine beliebige 12-stellige Wortkombination mit einer Wahrscheinlichkeit von $1/2^8 \approx 0,39 \% $ einen Satz erzeugen, der durch die Fehlerkorrektur durchkommt, da dessen HMAC-SHA-512-Hash eine gültige Versionsnummer enthält. Bei 2FA/Segwit Accounts beträgt die Wahrscheinlichkeit $ 1/2^{12} \approx 0,024 \% $. Electrum muss für einen normalen Account durchschnittlich $2^8 = 256$ mnemonic codes und Hashes erzeugen. Für einen 2FA / Segwit Account sind es $2^{12} = 4096$. In dem ganzen Prozess der Erzeugung des ersten Schlüsselpaars ist (mit Abstand) der rechenintensivste Prozess der, in dem 2048 mal HMAC-SHA-512 ausgeführt wird. Durch die Versionierung in Elektrum müssen im Durchschnitt je nach Account zusätzlich entweder 256 oder 4096 HMAC-SHA-512 Operationen durchgeführt werden, was zum Gesamtaufwand etwa einen Zusatzaufwand von 12,5\% für einen normalen Account und 200\% für einen 2FA / Segwit Account hinzufügt. \absatz
+Zusammenfassung:
+\begin{itemize}
+\item Electrum benötigt keine feste Wortliste und kann diese ändern, BIP-39 muss bei Änderung der Wortliste alte Versionen beibehalten.
+\item Electrum ermöglicht eine Versionierung, wodurch diese Variante gegenüber BIP-39 gut vorwärtskompatibel ist.
+\item BIP-39 hat eine härtere und effektivere Prüfung der Checksumme als Electrum.
+\item BIP-39 rechnet gegenüber Electrum einen gültigen mnemonic code im Schnitt je nach Account 12,5 \% oder 200 \% schneller aus.
+\end{itemize}
+
+\subsection{Erzeugung des root seed}
+Der root seed ist eine Zahl, aus der direkt das erste Schlüsselpaar des Schlüsselbaumes (die Master-Schlüssel) abgeleitet wird. Diese Zahl entspricht mindestens einer zufällig generierten Zahl, kann aber auch vorher durch verschiedene Algorithmen verändert werden, so wie es beispielsweise HD-Wallets machen um einen mnemonic code zu erzeugen. Nach der Erzeugung des mnemonic codes fehlt nur noch ein Schritt, der den mnemonic code zu einem root seed macht. Mit Hilfe der PBKDF2-Funktion (Kapitel \ref{sub:pbkdf}) wird aus dem mnemonic code sowie einem optionalen zusätzlichen Passwort der root seed. Da in dieser Funktion etliche Male die Eingabe gehashed wird, erschwert sie brute force Attacken maßgeblich. Nach der erfolgreichen Erzeugung des mnemonic codes, fragen HD-Wallets zusätzlich den Benutzer nach einem Passwort (kann leeres Passwort \glqq \grqq\ sein) und führen anschließend die PBKDF2-Funktion mit folgenden Parametern aus:
+\begin{itemize}
+\item HMAC = SHA-512
+\item hLen = 64
+\end{itemize}
+Die Eingabe sieht wie folgt aus:
+\begin{itemize}
+\item C = 2048
+\item kLen = 64
+\item P = Der mnemonic code
+\item S =
+\begin{itemize}
+\item Electrum: \glqq electrum\grqq\ $\parallel$ Passwort
+\item BIP-39: \glqq mnemonic\grqq\ $\parallel$ Passwort
+\end{itemize}
+\end{itemize}
+Der mnemonic code und das Passwort werden als utf8-String dekodiert. Die Erzeugung der Master-Schlüssel setzt das Bestehen des root seeds voraus. Wie Wallets die Master-Schlüssel erzeugen, wird im nächsten Kapitel \glqq Schlüsselableitung\grqq\ erklärt.
+\subsection{Schlüsselableitung}\label{subsubsec:hd-wallet-ableitung}
+Der Vorgang der Ableitung ist nicht immer identisch. Die Ableitung der Master-Keys sowie des ersten chaincode aus dem root seed unterscheidet sich von der Ableitung weiterer Schlüssel und chaincodes aus bereits abgeleiteten Schlüsseln und chaincodes. Zunächst wird im Folgenden die Ableitung der Master-Keys und des ersten chaincode beschrieben. \absatz
+Was die Schlüsselableitung betrifft, halten sich Wallethersteller zumeist an BIP-32 \cite{bip32}. Aus dem root seed erzeugt man das Master-Schlüsselpaar $k_{00}$ und $K_{00}$. Die dafür notwendige Funktion ist HMAC-SHA-512. Die Parameter sehen wie folgt aus:
+\begin{itemize}
+\item H = SHA-512
+\item B = 64
+\item L = 64
+\item ipad = 0x36
+\item opad = 0x5C
+\end{itemize}
+Die Eingabe sieht wie folgt aus:
+\begin{itemize}
+\item K = \glqq Bitcoin seed\grqq\
+\item M = Der root seed
+\end{itemize}
+Die Eingabe K wird als utf8-String dekodiert. Bislang gibt es keinen Standard bezüglich der Eingabe K, weshalb alle Implementierungen von HD-Wallets, welche sich bei der Schlüsselableitung an BIP-32 halten, als Schlüssel \glqq Bitcoin seed\grqq\ verwenden, auch wenn das HD-Wallet ein Schlüsselpaar für Ethereum, Stellar oder irgendeine andere Kryptowährung erzeugt. Implementierungen von HD-Wallets können sich bezüglich der Eingabe K unterscheiden, wenn auch eine Verwendung des BIP-32 Standard als Eingabe K \glqq Bitcoin seed\grqq\ vorsieht. \absatz
+Die Anwendung der soeben beschriebenen HMAC-SHA-512 Funktion erzeugt eine 64 Byte lange Zahl $z_{00}$. Der private Schlüssel $k_{00}$ entspricht den höchstwertigen Bytes 63-32 von $z_{00}$. Sollte der private Schlüssel den Wert 0 haben, muss ein neuer root seed erzeugt werden. Die Bytes 31-0 von $z_{00}$ werden als sogenannter \glqq chaincode\grqq\ $cc_{00}$ gespeichert. Der chaincode wird dazu verwendet, die Konstanten $c_{ijl}$ zu erzeugen, wie im Folgenden Abschnitt erklärt wird. Zu jedem Schlüsselpaar im Schlüsselbaum gehört ein chaincode, ohne diesen ist es nicht möglich weitere Schlüssel abzuleiten. Aus dem privaten Schlüssel erzeugt man mittels der Punkteaddition den öffentlichen Schlüssel $K_{00} = ECC(k_{00}) = k_{00} \odot G$. 
+Abbildung \ref{fig:generation_of_master_keys} stellt dieses Vorgehen grafisch dar.
+\begin{figure}[h]
+    \centerline{\Ovalbox{\includegraphics[scale=0.6]{pics/keys/generation_of_master_keys.pdf}}}
+    \caption{Ableitung der Master-Keys und des chaincode aus dem root seed}
+    \label{fig:generation_of_master_keys}
+\end{figure}\newline
+Es folgt die Beschreibung der Ableitung weiterer Schlüsselpaare und chaincodes aus bereits abgeleiteten Schlüsselpaaren und chaincodes. Die Parameter der im folgenden verwendeten HMAC-SHA-512 Funktion sind identisch zu denen, die zur Erzeugung der Master-Keys und des ersten chaincodes verwendet wurden. \absatz
+$comp(K) =_{def}$ \glqq Komprimierte Darstellung des öffentlichen Schlüssel K\grqq
+\begin{equation}
+z_{il} = HMAC-SHA-512(K = cc_{ij}, M = comp(K_{ij}) \parallel l)
+\end{equation}
+Die komprimierte Darstellung von einem öffentlichen Schlüssel besteht aus einem Präfix konkateniert mit der x-Koordinate des öffentlichen Schlüssel. der Präfix lautet 0x02, falls die y-Koordinate des Punkts gerade ist, ansonsten 0x03. Kapitel \ref{sec:darstellungsformen_schluessel} geht genauer auf die Darstellungsformen von Schlüsseln ein. Der Wert $l$ entspricht einem Index, wodurch jedes abgeleitete Schlüsselpaar eindeutig nummeriert ist. Es gilt für diese (normale) Ableitung: $2^{31} > l \geq 0$. Aus der Zahl $z_{il}$ werden ebenfalls die höchstwertigen Bytes 63-32 genommen, diesmal stellen diese jedoch die Konstante $c_{ijl}$ dar. Die Bytes 31-0 aus $z_{il}$ ergeben den nächsten chaincode $cc_{(i+1)l}$.
+Mittels $c_{ijl}$ kann nun wie zuvor beschrieben ein privater und der dazugehörige öffentliche Schlüssel abgeleitet werden:
+\begin{equation}
+\begin{split}
+k_{(i+1)l} &= k_{ij} + c_{ijl} \\
+K_{(i+1)l} &= K_{ij} \oplus c_{ijl} \odot G
+\end{split}
+\end{equation}
+Abbildung \ref{fig:derivation_of_normal_keys} stellt die Ableitung weiterer Schlüsselpaare und chaincodes grafisch dar.
+\begin{figure}[h]
+    \centerline{\Ovalbox{\includegraphics[scale=0.4]{pics/keys/derivation_of_normal_keys.pdf}}}
+    \caption{Schlüsselableitung}
+    \label{fig:derivation_of_normal_keys}
+\end{figure}\newline
+Es gibt eine gesonderte Variante der Schlüsselableitung, welche \glqq gehärtete Schlüsselableitung\grqq\ genannt wird. Dabei wird die Zahl $z_{il}$, aus welcher die Konstante $c_{ijl}$ und der chaincode $cc_{(i+1)l)}$ berechnet werden, mit Hilfe des privaten Schlüssel anstelle des öffentlichen Schlüssel berechnet. Der Vorteil ist, dass ein Angreifer in diesem Falle nicht in der Lage ist den Schlüsselbaum zu rekonstruieren, wenn dieser im Besitz des öffentlichen Schlüssel $K_{ij}$ und des chaincode $cc_{ij}$ ist. Die Formel für die Berechnung der Zahl $z_{il}$ für die Ableitung eines gehärteten Schlüsselpaars sieht folgendermaßen aus:
+\begin{equation}
+z_{il} = HMAC-SHA-512(K = cc_{ij}, M = 0x00 \parallel k_{ij} \parallel l)
+\end{equation}
+Hierbei muss $l \geq 2^{31}$ gelten. \absatz
+Damit der Schlüsselbaum leichter rekonstruiert werden kann, wurde ein BIP (BIP-44) vorgeschlagen, welches eine Struktur für die Ableitung des Schlüsselbaumes angibt \cite{bip44}. 
+\section{Verwendung der Schlüssel} \label{sec:keys-verwendung}
+Es ist möglich Analogien zu bestehenden Kontosystemen zu finden, welche letztlich die Bedeutung der Schlüssel in Kryptowährungen veranschaulichen. In modernen Staaten kennt so ziemlich jeder das klassische Konto. Das Konto wird im Folgenden als Beispiel dienen, um den Gebrauch der Schlüssel in Kryptowährungen besser zu verstehen. \absatz
+Um das Beispiel verständlich zu erklären und die notwendigen parallelen zwischen Konto und Schlüsselpaar ziehen zu können, werden einige Einzelheiten aus den folgenden Kapiteln \ref{cpt:adressen} und \ref{cpt:Transaktionen} bereits an dieser Stelle angesprochen. Der öffentliche Schlüssel wird in seiner unveränderten Form zumeist nur vom Erzeuger dieses benötigt. Um zu prüfen, ob eine Überweisung von dem Besitzer des Kontos ausgeführt wurde, wird ein Hash aus dem öffentlichen Schlüssel benötigt, welcher als Adresse des Kontos behandelt wird. Dieser wird im Folgenden als Rohadresse bezeichnet. Weiterhin wird eine letzte und finale Umwandlung auf den Hash des öffentlichen Schlüssel durchgeführt, deren Resultat eine kodierte Adresse ist, im Folgenden Adresse genannt. Diese Umwandlung kann verwendet werden, um zusätzliche Informationen zu der Adresse hinzuzufügen sowie menschliche Fehler unwahrscheinlicher werden zu lassen und erkennen zu können. Mit diesem Wissen können wir nun in den nächsten Unterkapiteln genauer auf die Verwendung der Schlüssel eingehen.
+
+\subsection{Privater Schlüssel}
+Eine triviale Verwendung des privaten Schlüssels wurde bereits dargestellt. Es handelt sich hierbei um die Erzeugung eines geeigneten öffentlichen Schlüssels, sodass diese zusammen ein gültiges Schlüsselpaar ergeben. Eine weitere Verwendung des privaten Schlüssels ist von fundamentaler Bedeutung für Kryptowährungen, denn sie autorisiert den Besitzer dieses Schlüssels zu Überweisungen. Immer wenn eine ausgehende Überweisung durchgeführt werden soll, ist es notwendig, dass diese vom Besitzer des Kontos genehmigt wird. Für klassische Konten gibt es mittlerweile mindestens zwei Varianten die Gültigkeit einer Überweisung zu verifizieren:
+\begin{enumerate}
+\item Onlinebanking: Passwort und TAN (2-Faktor-Authorisierung)
+\item Überweisungsschreiben: Unterschrift
+\end{enumerate}
+In Kryptowährungen gibt es nur eine Variante. Man erzeugt eine Transaktion und signiert diese. Dementsprechend gibt es analog zu Konten nur Überweisungsschreiben im Kryptowährungen, welche mit einer korrekten Unterschrift valide werden. Das Überweisungsschreiben wird in allen Fällen lokal auf dem Rechner des Überweisenden erzeugt und signiert. Die Signatur erfolgt mit Hilfe eines auf elliptischen Kurven basierenden Algorithmus (siehe Kapitel \ref{sub:signaturen}), mit dem digitale Daten vom Besitzer eines privaten Schlüssel eindeutig und unverfälschbar signiert werden können. Wann die signierte Überweisung veröffentlicht wird ist irrelevant, insofern das zu verbrauchende Guthaben noch existiert. Weitere Einzelheiten zu diesem Prozess werden in Kapitel \ref{cpt:Transaktionen} beschrieben.
+	
+\subsection{Öffentlicher Schlüssel}
+Es ist nun bekannt, dass der private Schlüssel primär zur Autorisierung von Überweisungen benötigt wird. Weiterhin ist aus der Einleitung bekannt, dass der öffentliche Schlüssel unter anderem zur Verifizierung einer digitalen Signatur benötigt wird. Folglich ist somit die erste Verwendung des öffentlichen Schlüssels in Kryptowährungen bekannt: Dieser ist für Überweisungen von fundamentaler Bedeutung, da ohne diesen die Gültigkeit der Signatur einer Überweisung nicht überprüft werden kann. Dies ist die einzige Verwendung des unveränderten öffentlichen Schlüssels, so wie er aus dem ECC-Algorithmus erzeugt wird. Weiterhin ist bereits bekannt, dass aus diesem ein Hash erzeugt wird, welcher als Rohadresse bekannt ist. Analog zu klassischen Konten kann dieser als Kontonummer gesehen werden. In Kapitel \ref{sub:algopubkey} wird der öffentliche Schlüssel als Kontonummer betrachtet. Auch in Kryptowährungen wäre es vom funktionalen Aspekt her ausreichend gewesen, den öffentlichen Schlüssel als Kontonummer zu behandeln. Aus Sicherheitsgründen wird jedoch anstelle des öffentlichen Schlüssels ein Hash (Fingerabdruck) dessen als Kontonummer verwendet. In Kryptowährungen wird diese Rohadresse dazu benötigt, um zu prüfen, ob der zur Verifizierung der digitalen Signatur einer Überweisung angegebene öffentliche Schlüssel korrekt ist, genauer ob dieser zu dem Besitzer des Guthabens gehört. Eine weitere Verwendung der Rohadresse ist eine (kodierte) Adresse daraus zu erzeugen. Die Adresse ist nur eine besondere Kodierung der Rohadresse, die entweder wie im Fall von Bitcoin zusätzliche Informationen und Sicherheitsmechanismen durch eine geeignete Kodierung zum Hash hinzufügt, oder wie im Fall von Ethereum durch simples Weglassen eines Teil des Hashes den Informationsgehalt reduziert. Im Bezug auf klassische Konten kann man sich die Adresse wie eine IBAN vorstellen, die z.B. die Information des Kontotyps oder einer Prüfziffer enthalten kann. Genauso wie sich die IBAN von Land zu Land in ihrer Kodierung unterscheiden kann, kann sich die Adresse von Kryptowährung zu Kryptowährung ebenfalls in ihrer Kodierung (stark) unterscheiden.
+\section{Darstellungsformen von Schlüsseln}\label{sec:darstellungsformen_schluessel}
+Ein öffentlicher Schlüssel ist ein Tupel aus zwei Zahlen, welche in Kryptowährungen standardmäßig jeweils eine Länge von 256 bit haben. Somit hat ein öffentlicher Schlüssel in Kryptowährungen eine Gesamtlänge von 512 bit. Dieser wird in jeder Transaktion benötigt, in der Guthaben, das an den entsprechenden privaten Schlüssel gebunden ist, ausgegeben wird. Die Finalisierung einer Transaktion ist gleichzusetzen mit der Aufnahme dieser in die Blockchain einer Kryptowährung. Auf die Dauer kumuliert sich der Bedarf an Speicher für öffentliche Schlüssel innerhalb der Blockchain somit unvermeidbar.\\
+Um diesem Problem entgegenzuwirken verwenden Kryptowährungen mittlerweile eine komprimierte Variante des öffentlichen Schlüssels, welche fast nur die Hälfte an Speicher benötigt \cite{sec1-v2}. Abschnitt \ref{sub:uncomp_pubkey} beschreibt den Aufbau und die Konstruktion von unkomprimierten öffentlichen Schlüssels. Abschnitt \ref{sub:comp_pubkey} beschreibt die Idee, den Aufbau sowie die Konstruktion von komprimierten öffentlichen Schlüsseln.\\
+Vor Version 0.6 konnte der Bitcoin Core Client nur mit unkomprimierten öffentlichen Schlüsseln umgehen. Danach etablierte sich die Verwendung von komprimierten Schlüsseln in Bitcoin. Beide Varianten von öffentlichen Schlüsseln resultieren in unterschiedlichen Adressen. Damit Wallets die korrekte Adresse erzeugen und somit problemlos das verfügbare Guthaben berechnen können, ist eine zusätzliche Information bezüglich der Komprimierung des öffentlichen Schlüssel nützlich. Diese Information ist in einer kodierten Variante des privaten Schlüssel enthalten, dem WIF-Format. Neben dieser Information führt die Kodierung zu einer geringeren Fehlerrate beim menschlichen Übertragen des privaten Schlüssel sowie zur Möglichkeit Fehler zu erkennen. Abschnitt \ref{sub:WIF} beschreibt dieses Format.
+
+%* Zitat: \cite{sec1-v2}
+%* Unterschiedliche Darstellungsformen, beide Pub. Key Koordinaten oder nur eine.
+%* Historisch bedingt existieren beide in Bitcoin, in moderneren Kryptowährungen wie Ethereum ist nur die komprimierte Variante relevant
+%* Bitcoin früher: Unkomprimiert
+%* Bitcoin heute: Komprimiert
+\subsection{Unkomprimierter öffentlicher Schlüssel} \label{sub:uncomp_pubkey}
+%TODO In deinen Beispielen ist nicht ganz richtig, dass du hexzahlen konkatenierst.
+% Der Präfix 0x04 wird hierbei zu 4, die Null verschwindet
+% Denke darüber nach das in Stringrepräsentation anzugeben
+Ein unkomprimierter öffentlicher Schlüssel beinhaltet die gesamte Information des öffentlichen Schlüssels, welche aus zwei Koordinaten der elliptischen Kurve besteht. Zusätzlich sieht der \glqq Standard für effiziente Kryptographie\grqq\ \cite{sec1-v2} es vor dem öffentlichen Schlüssel einen Präfix hinzuzufügen, der kenntlich macht ob dieser komprimiert dargestellt wird. Der Präfix wird sowohl bei unkomprimierten als auch bei komprimierten öffentlichen Schlüsseln hinzugefügt. Der Pseudocode \ref{lst:uncompressed_pubkey} zeigt den Aufbau und die Konstruktion eines unkomprimierten öffentlichen Schlüssels.\\
+\begin{lstlisting}[mathescape=true, caption={Erzeugung eines unkomprimierten öffentlichen Schlüssels}, label=lst:uncompressed_pubkey]
+# Eingabe: Öffentlicher Schlüssel (x,y)
+# Ausgabe: Unkomprimierter öffentlicher Schlüssel
+# Gegeben: Funktion tohex(z), wandelt z in Hexdarstellung um
+# Gegeben: Binärer Operator ||, konkateniert zwei Werte
+			
+# Vorgehen:
+# 1. x- und y-Koordinate in Hexdarstellung umwandeln:
+x_hex = tohex(x)
+y_hex = tohex(y)
+
+# 2.a Präfix mit x- und y-Koordinate konkatenieren
+# 2.b Ergebnis ausgeben
+return 0x04 || x_hex || y_hex
+\end{lstlisting}
+Die Umwandlung von der unkomprimierten Variante zu einem Punkt auf der Kurve ist trivial: Der Präfix \glqq 0x04\grqq\ wird zunächst entfernt, anschließend ließt man die x-Koordinate aus und abschließend noch die y-Koordinate. Diese bündelt man als Zweitupel. Wie viele Bytes pro Koordinate zu lesen sind, hängt von der Ordnung der Kurve ab. Die Standardkurve \glqq secp256k1\grqq\ in Kryptowährungen hat eine Ordnung $p$ von fast $2^{256}$, weshalb die x- und y-Koordinate jeweils 32 Byte lang sind. Der unkomprimierte öffentliche Schlüssel aus einer \glqq secp256k1\grqq\ Kurve hat somit eine Länge von 65 Byte.
+\subsection{Komprimierter öffentlicher Schlüssel} \label{sub:comp_pubkey}
+% erster part: Was macht man hier und wieso geht das?
+In der elliptischen Kurven Kryptographie ist es möglich die y-Koordinate eines Punktes auf der Kurve zu verwerfen und mit Hilfe der x-Koordinate und einem Präfix bei Bedarf wiederherzustellen. Der Präfix enthält hierbei die Information über das Vorzeichen der y-Koordinate. Elliptische Kurven sind zur x-Achse symmetrisch, was zur Folge hat, dass immer genau zwei Punkte mit gleicher x-Koordinate auf der Kurve liegen: Genau wenn $(x,y) \in E(\mathbb{F}_{p})$, dann $(x,-y \; mod \; p) \in E(\mathbb{F}_{p})$. Die Elemente dieses endlichen Körpers $\mathbb{F}_{p}$, welcher der elliptischen Kurve zu Grunde liegt, haben keine Vorzeichen. Diese spiegeln sich stattdessen in der Parität der y-Koordinate wieder, also ob die Zahl gerade oder ungerade ist.
+\subsubsection{Komprimierung eines öffentlichen Schlüssels}
+Der Pseudocode \ref{lst:compressed_pubkey_compress} zeigt den Aufbau und die Konstruktion  eines komprimierten Schlüssels.
+\begin{lstlisting}[mathescape=true, caption={Erzeugung eines komprimierten öffentlichen Schlüssel}, label=lst:compressed_pubkey_compress]
+# Eingabe: Öffentlicher Schlüssel (x,y)
+# Ausgabe: Komprimierter öffentlicher Schlüssel
+# Gegeben: Funktion tohex(z), wandelt z in Hexdarstellung um
+# Gegeben: Binärer Operator ||, konkateniert zwei Werte
+# Gegeben: Binärer Operator &, verundet zwei Werte bitweise
+			
+# Vorgehen:
+# 1. x-Koordinate in Hexdarstellung umwandeln:
+x_hex = tohex(x)
+
+# 2. Parität von y prüfen (bit 0):
+# Wenn gerade: Präfix = 0x02
+# Wenn ungerade: Präfix = 0x03
+
+prefix = 0x02
+
+# Wenn y ungerade ist, ändere den Präfix
+if (y & 0x01 == 1):
+	# ungerade Parität
+	prefix = 0x03
+	
+# 3.a Prefix mit x-Koordinate konkatenieren
+# 3.b Ergebnis ausgeben:
+return prefix || x_hex
+	
+\end{lstlisting}
+% dritter Part: Wie macht man wieder eine Koordinate draus? Wieviel gespart?
+Durch die Verwendung eines komprimierten Schlüssels wird der für die Ablage dessen benötigter Speicher stark reduziert. Mit dem Präfix beträgt dessen Länge 33 Byte, was im Vergleich zu 65 Byte der unkomprimierten Variante fast die Hälfte beträgt.
+\subsubsection{Dekomprimierung eines öffentlichen Schlüssels}
+Vor der Beschreibung der Dekomprimierung eines öffentlichen Schlüssels sollte erwähnt werden, dass diese in Kryptowährungen normalerweise nicht notwendig ist. Alle in Kryptowährungen verwendeten kryptographischen Funktionen, die einen öffentlichen Schlüssel als Parameter enthalten, funktionieren sowohl mit komprimierten als auch mit unkomprimierten öffentlichen Schlüsseln. Dieser Abschnitt dient somit nur der Vervollständigung dieses Kapitels und der Vertiefung des Verständnisses über komprimierte Schlüssel.\\
+Um wieder aus dem komprimierten öffentlichen Schlüssel einen unkomprimierten öffentlichen Schlüssel zu erzeugen bedarf es einiger Schritte. Der erste Schritt ist die Kurvengleichung $E$ für $y$ zu lösen. Die Kurvengleichung sieht für secp256k1 Kurven folgendermaßen aus:
+\begin{equation}
+\begin{split}
+E: y^2 & \equiv x^3 + ax + b \; (mod \; p) \;\;\;\;\;\; mit \; a=0, \; b=7 \\
+y^2 & \equiv x^3 + 7 \; (mod \; p) \\
+\end{split}
+\end{equation}
+
+Somit gilt es folgende Gleichung nach y aufzulösen:
+
+\begin{equation}\label{eq:kurvengleichung_nach_y}
+y^2 \; (mod \; p) = x^3 + 7 \; (mod \; p) \\
+\end{equation}
+
+Die elliptische Kurve wurde so konstruiert, das folgende Bedingungen gelten:
+
+\begin{equation}
+\forall x \forall y: (x,y) \in E(\mathbb{F}_p) \implies \text{x ist ein quadratischer Rest bezüglich p}
+\end{equation}
+
+Weiterhin gilt:
+\begin{equation}
+p \equiv 3 \; (mod \; 4)
+\end{equation}
+
+Diese beiden Eigenschaften ermöglichen es eine von Lagrange gefundene Methodik anzuwenden um die y-Koordinaten wiederherzustellen \cite{residues}:
+
+\begin{equation}
+y \; mod \; p = \pm \; (x^3 + 7)^{((p+1)/4)} \; mod \; p
+\end{equation}
+
+Da die y-Koordinate aus einem Punkt rekonstruiert wird dessen Werte bereits Modulo $p$ reduziert und somit definitiv kleiner $p$ sind, muss nur nach dem kleinsten positiven oder größten negativen Repräsentanten für $y$ gesucht werden:
+
+\begin{equation}
+y = \pm \; (x^3 + 7)^{((p+1)/4)} \; mod \; p
+\end{equation}
+
+Der Pseudocode \ref{lst:uncompress_compressed_key} beschreibt den Prozess der Rekonstruktion des Punktes auf der Kurve mit Hilfe des komprimierten Schlüssels.\newline
+
+\begin{lstlisting}[mathescape=true, caption={Dekomprimierung eines komprimierten öffentlichen Schlüssels}, label=lst:uncompress_compressed_key]
+# Eingabe: Kompr. Schlüssel k (Präfix || Schlüssel)
+# Eingabe: Schlüssellänge s in bit (hier 256)
+# Ausgabe: Unkomprimierter öffentlicher Schlüssel
+# Gegeben: Funktion tohex(z), wandelt z in Hexdarstellung um
+# Gegeben: Funktion log2(z), berechnet Log. zur Basis 2 von z
+# Gegeben: Funktion ceil(z), rundet z auf
+# Gegeben: Binärer Operator ||, konkateniert zwei Werte
+# Gegeben: Binärer Operator &, verundet zwei Werte bitweise
+			
+# Vorgehen:
+# 1. Präfix und x-Koordinate separieren
+prefix = k >> s
+x = k & ((1 << s) - 1)
+
+# 2. Aus der x-Koordinate wieder die y-Koordinate herstellen
+$y = (x^3 + 7)^{((p+1)/4)} \; mod \; p$
+
+# 3. Prüfen ob Parität von y dem Präfix entspricht
+if (y & 0x01 != (prefix - 0x02)):
+	# Die Parität von y unterscheidet sich vom Präfix, anpassen
+	y = -y mod p
+	
+# 4. Ausgabe
+return 0x04 || tohex(x) || tohex(y)
+\end{lstlisting}
+\subsection{WIF-Format für private Schlüssel} \label{sub:WIF}
+Das WIF-Format eines privaten Schlüssels ist lediglich die Base58Check (siehe Abschnitt \ref{sec:BASE58Check}) kodierte Variante dessen mit einem bestimmten Präfix und optional einem Suffix, welche im Laufe dieses Abschnitts erklärt werden. Dieses Format bringt drei wesentliche Vorteile mit sich:
+\begin{enumerate}
+\item Die möglichen Fehlerquellen (bezüglich der Tippfehler) beim menschlichen Übertragen des privaten Schlüssel werden reduziert. 
+\item Tippfehler im privaten Schlüssel können erkannt, aber nicht korrigiert werden.
+\item Die Möglichkeit einen privaten Schlüssel mit der Information \glqq Aus diesem privaten Schlüssel soll ein komprimierter öffentlicher Schlüssel abgeleitet werden\grqq\ zu markieren.
+\end{enumerate}
+Das WIF-Format hilft Walletsoftware richtig mit dem privaten Schlüssel umzugehen.
+Um einen privaten Schlüssel $priv\_key$ in das WIF-Format umzuwandeln geht man folgendermaßen vor:
+\begin{equation}
+priv\_key_{WIF} = base58check(0x80 \parallel tohex(priv\_key))
+\end{equation}
+Dieses Format enthält nicht die zusätzliche Information, dass zu diesem privaten Schlüssel ein komprimierter öffentlicher Schlüssel verwendet wird. Der daraus resultierende kodierte private Schlüssel beginnt immer mit der Zahl fünf, woran man diesen erkennt.\\
+Ein weiteres Format wird \glqq WIF-komprimiert\grqq\ genannt. Das ist etwas irreführend, da der private Schlüssel nicht komprimiert wird. Dieses Format macht zusätzlich zum WIF-Format kenntlich, dass der zu dem privaten Schlüssel zugehörige öffentliche Schlüssel komprimiert werden muss. Der Unterschied zum WIF-Format bezüglich der Konstruktion ist, dass zusätzlich ein Suffix mit dem Wert 0x01 vor der Kodierung an den privaten Schlüssel konkateniert wird:
+\begin{equation}
+priv\_key_{WIF-Comp} = base58check(0x80 \parallel tohex(priv\_key) \parallel 0x01)
+\end{equation}
+Das Resultat hat immer den Präfix K oder L, woran man erkennt das es sich um einen WIF-komprimierten privaten Schlüssel handelt.\\
+Bitcoin und Kryptowährungen, die auf den Code von Bitcoin aufbauen, sowie einige weitere ältere Kryptowährungen verwendeten ursprünglich nur unkomprimierte öffentliche Schlüssel. Im Laufe der Zeit etablierte sich die Verwendung von komprimierten öffentlichen Schlüsseln. Um Abwärtskompatibilität zu gewährleisten war es notwendig kenntlich zu machen, welche Variante für einen bestimmten privaten Schlüssel verwendet wird. Neuere Kryptowährungen verwenden oftmals von Beginn an komprimierte Schlüssel, weshalb eine solche Unterscheidung nicht notwendig ist. Nichts desto trotz macht es Sinn die anderen Vorteile der Kodierung zu nutzen.
+\section{Aufbewahrung des privaten Schlüssel} \label{sec:keys-aufbewahrung}
+Die sichere Aufbewahrung des privaten Schlüssels steht an oberster Stelle. Wer seinen privaten Schlüssel verliert, der verliert die Kontrolle über sein Guthaben. Wem der private Schlüssel gestohlen wird, verliert seine bislang einzigartige Identität als Besitzer eines bestimmten Guthabens.\absatz
+Es wurden im Laufe der Zeit verschiedene Lösungsvorschläge entwickelt, um einen privaten Schlüssel möglichst sicher aufzubewahren, sodass der Diebstahl oder Verlust dessen sehr unwahrscheinlich werden. Prinzipiell gilt, wer alleinig über sein Guthaben Kontrolle mit einem möglichst geringen Risiko haben möchte, muss etwas Zusatzaufwand in Kauf nehmen. Dieser kann sich auf wenige Minuten belaufen, was keine besonders starke zusätzliche Sicherheit gewährleistet. Andererseits kann dieser sich auf Stunden oder im Extremfall gar auf Tage belaufen, was die größtmögliche zusätzliche Sicherheit gewährleistet, die durch die Handlungen eines Benutzers erreicht werden kann.\absatz
+In diesem Kapitel wird zwischen einem Sparkonto unterschieden, in dem große Teile eines Guthabens des Benutzers aufbewahrt werden und einer Geldbörse, in der das tägliche Guthaben aufbewahrt wird. Wie Sie sich sicherlich denken können, verlangt ersteres nach wesentlich mehr Sorgfalt bezüglich des Umgangs mit dem privaten Schlüssel als zweites. Eine Geldbörse, in der das tägliche Guthaben aufbewahrt wird, bedarf keiner besonderen Sorgfalt, schließlich ketten wir die Geldbörse auch nicht an uns an oder tragen diese in einem Tresor mit uns. Die Aufbewahrung von täglichen Guthaben in Kryptowährungen wird hier nicht weiter besprochen.
+\subsection{Aufbewahrung von größeren Guthaben (Sparkonto)}
+Bei der Einrichtung eines Sparkontos, auf dem letztlich größere Guthaben aufbewahrt werden sollen, gilt es einiges zu beachten. Der private Schlüssel sollte auf einem Gerät erzeugt werden, das nicht mit dem Internet verbunden ist. Bezüglich der Aufbewahrung des privaten Schlüssels sollte ebenfalls darauf geachtet werden, das dieser sich auf einem Gerät befindet, welches nicht mit dem Internet verbunden ist und es nach Möglichkeit auch niemals sein wird.\absatz
+Sollte das Vorhaben sein ein Sparkonto einzurichten, von dem aus letztlich keine ausgehenden Überweisungen in absehbarer Zeit getätigt werden, reicht es sich ein sogenanntes \glqq Paperwallet\grqq nach den im folgenden Kapitel beschriebenen Vorgehen einzurichten. Sind zusätzlich ausgehende Überweisungen von dem Konto beabsichtigt, empfiehlt sich ein sicheres Gerät für diesen Zweck, wie beispielsweise den Trezor \cite{trezor-docs} anzuschaffen.
+\subsubsection{Paperwallet}
+Der Name eines \glqq Paperwallet\grqq\ (zu Deutsch \glqq Papiergeldbörse\grqq) beschreibt bereits die Idee dieses Kontos. Der private Schlüssel wird auf Papier aufgeschrieben. Wenn es sich um einen einfachen Schlüssel handelt, aus dem keine weiteren Schlüssel abgeleitet werden sollen, so kann der Hexadezimalwert des Schlüssel aufgeschrieben werden. Handelt es sich um einen HD-Schlüssel, so bietet es sich an den mnemonic code aufzuschreiben, aus welchem der private Schlüssel jederzeit wieder erzeugt werden kann. Ansonsten müsste neben dem privaten Schlüssel ebenfalls der chaincode aufgeschrieben werden. Eine Kopie dessen sollte in der Bank und eine Kopie Zuhause, allerdings sicher verwahrt, aufbewahrt werden. Die grundlegende Idee dahinter ist sehr simpel: Daten auf Papier sind nur physisch erreichbar (insofern keine digitalen Abbilder davon existieren) und in den meisten Fällen beständiger als auf einem Speichermedium, was diese Art der Aufbewahrung extrem sicher macht. Es ist empfehlenswert diese Art der Aufbewahrung nur für Konten zu verwenden, für die für längere Zeit keine ausgehende Überweisung vorgesehen ist. Dies hat folgende Gründe:
+\begin{enumerate}
+\item Es ist etwas unhandlich ständig den Schlüssel oder den mnemonic code vom Papier einzugeben.
+\item Das System, das zum Signieren der Überweisung verwendet wird, muss stets offline sein und darf niemals mit externer Speicherperipherie verbunden werden (alternativ muss dieses anschließend gründlich formatiert werden).
+\begin{itemize}
+\item Die Gefahr ist zu groß, dass über das Internet oder das Speichermedium der private Schlüssel gestohlen wird.
+\end{itemize}
+\item Wird der private Schlüssel dennoch auf einem System verwendet, dass jenes vorhergehende Kriterium nicht erfüllt, muss der Sicherheit halber ein neues Konto erzeugt werden und der Aufwand beginnt von vorne.
+\end{enumerate}
+Es folgen einige Vorschläge bezüglich der Generierung des privaten Schlüssels, die für mehr Sicherheit sorgen sollen. Der private Schlüssel sollte auf einem Rechner generiert werden, der in Zukunft nicht mit dem Internet oder externen Speichermedien verbunden sein wird. Wird dies missachtet, könnte der private Schlüssel einerseits über das Internet übertragen werden oder andererseits über das Speichermedium bis zum nächsten mit dem Internet verbunden Computer befördert werden. Soll der Rechner in Zukunft doch verwendet werden, müssen die zum Zeitpunkt der Generierung verwendeten Festplatten (bestenfalls mehrfach) vollständig überschrieben werden. Nach der Generierung wird der private Schlüssel aufgeschrieben. Es sollte vermieden werden einen Drucker zu verwenden, da der private Schlüssel durch diesen gestohlen werden könnte, falls der Drucker infiziert ist. Beim Aufschreiben des Schlüssels könnten Fehler passieren, da eine zusammenhänge Zeichenkette aus Buchstaben und Ziffern, die keinen Sinn ergibt, leicht falsch abgeschrieben werden könnte. Sollte es sich um einen HD-Schlüssel handeln so ist zu empfehlen, den zu Grunde liegenden mnemonic code statt des privaten Schlüssels und des chaincodes aufzuschreiben um Fehler unwahrscheinlicher zu machen und eine Fehlerkorrektur zu vereinfachen. Handelt es sich um einen einfachen Schlüssel, so kann es durchaus sinnvoll sein, statt der Hexadezimalrepräsentierung vom Schlüssel eine Kodierung zu verwenden, welche eine Fehlerkorrektur ermöglicht.
+%\absatz
+%Führt man den Gedanken etwas weiter, könnte man zum Schluss kommen, dass es doch viel angenehmer sei den privaten Schlüssel gleich auf zwei Speichermedien zu speichern. Diese werden dann, genau wie die Papierzettel, an separaten jedoch sicheren Orten aufbewahrt. Der Vorteil wäre, dass man den privaten Schlüssel schneller zum signieren für Transaktionen auf einem dafür dedizierten offline Rechner verwenden könnte.
+%Führe das weiter: Das ist durchaus nicht abwegig, dann noch nachteile falls dir welche einfallen, und dann, warum nicht gleich gehärtete, darauf spezialiserte HW (z.B. Trezor) anstatt dedizierte Rechner + 2x Speicher (den man immer auf andere Speichermedium auf Grund von verfall übertragen muss). Bietet viel mehr features und security! (das ist der übergang ;))
+% END TODO %
+\subsubsection{Hardware Wallet}
+\begin{wrapfigure}{r}{3.5cm}
+	\vspace{-0.5cm}
+	\centerline{\Ovalbox{\includegraphics[scale=0.2]{pics/keys/trezor_selfmade_bearbeitet_scaled.png}}}
+	\caption{Trezor}
+	\label{fig:trezor}
+\end{wrapfigure}
+Die sichere Aufbewahrung von größeren Guthaben, welches ebenfalls des öfteren für ausgehende Transaktionen verwendet werden soll, ist die Aufgabe von Hardware Wallets. Bekannte Hardware Wallets sind Trezor \cite{trezor-docs} und Nano Ledger \cite{ledger-docs}. Im weiteren Verlauf dieses Kapitels wird auf die Funktionsweise und Eigenschaften des Trezor eingegangen.\absatz
+Der Trezor stellt ein möglichst sicheres Gerät dar, welches lediglich zum Erstellen/Wiederherstellen eines Kontos sowie zur Signierung von Transaktionen dient. Die Philosophie dahinter ist, allen Geräten und Personen bei der Verwendung zu misstrauen sowie ein minimalistisches Design zu verwenden, welches möglichst wenig Angriffsfläche bietet. Die einzige Kommunikationsschnittstelle mit Geräten ist eine USB-Verbindung, Benutzer kommunizieren über zwei Knöpfe mit dem Gerät.\absatz
+Der Benutzer des Trezor installiert vor der Verwendung dessen manuell die Firmware, um so sicherzustellen das keine Firmware verwendet wird, die von Angreifern beim Versand installiert wurde. Nach der Installation der Firmware wird der Benutzer aufgefordert ein HD-Wallet zu erzeugen. Dafür muss dieser sich ein mnemonic code aufschreiben und hat zusätzlich die Möglichkeit diesen mit eine Passwort zu schützen. Die Verwendung eines Passworts zusätzlich zum mnemonic code wird dringend empfohlen, da dass Passwort im falle eines Seitenkanalangriffs den einzigen Schutz bietet. Der mnemonic code und das Passwort sind die einzige Wiederherstellungsmöglichkeit im falle eines Verlustes oder Defekts des Geräts. Weiterhin wählt der Benutzer eine PIN, welche anschließend benötigt wird um den Trezor zum Signieren einer Transaktion zu autorisieren.\absatz
+Vor jeder Verwendung des Trezor muss dieser über eine USB-Verbindung an einen Computer angeschlossen werden. Um unautorisierten Zugriff zu erschweren folgt die Abfrage der Pin. Nach Eingabe der Pin steht der Trezor zur Verfügung. Am Computer kann nun eine Transaktion in Auftrag gegeben werden. Der Trezor empfängt die Transaktionsdetails und zeigt diese auf dem Display an. Der Benutzer hat hier die Möglichkeit, bevor die Transaktion finalisiert wird, die Transaktionsdetails (Empfänger, Menge, Gebühren) ein letztes Mal zu prüfen und zu akzeptieren oder abzulehnen. Es könnte sein, dass ein infizierte Computer die Transaktionsdetails verfälscht, bevor diese an den Trezor gesandt werden, weshalb eine abschließende Verifizierung unausweichlich ist. Wird die Transaktion bestätigt, signiert der Trezor diese und übermittelt die signierte Transaktion anschließend wieder an den Computer, von dem aus diese an das entsprechende Kryptowährungsnetzwerk versandt werden kann.\absatz
+Wenn ein Defekt des Geräts vorliegt, kann das vom Trezor verwendete Konto mit Hilfe des mnemonic codes und des Passworts wiederhergestellt werden. Geht das Gerät verloren, beginnt ein Wettlauf gegen die Zeit. Der mnemonic code und der Pin liegen auf dem Trezor im gesicherten Speicher. Wenn der Trezor in die Hände eines Angreifers gerät, kann dieser mittels eines Seitenkanalangriffs die Pin sowie den mnemonic code aus dem Speicher des Trezor extrahieren. Ein einfacher Brute-Force Angriff auf den Pin funktioniert nicht, da der Trezor die gespeicherten Daten nach 16 Fehlversuchen löscht. Ein Seitenkanalangriff beansprucht einige Zeit und genau dieses Zeitfenster steht dem Eigentümer des Trezor zur Verfügung, um sein Guthaben zu retten, insofern zusätzlich zum mnemonic code kein Passwort verwendet wird. In dieser Zeit sollte der Eigentümer ein neues Konto erstellen, sein mit dem Trezor gestohlenes Konto mit Hilfe des mnemonic code und des Passwort wiederherstellen und das Guthaben von diesem Konto auf das neu erstellte Konto überweisen. Selbst ein einfaches Passwort als Zusatz zu dem mnemonic Code erhöht die Dauer eines erfolgreichen Angriffes maßgeblich, da dieses Passwort sich nicht auf dem Gerät befindet und der mnemonic code sowie das Passwort 2048 mal mittels HMAC-SHA-512 gehasht werden.\absatz
+Die Verwendung von Hardware Wallets stellt eine der sichersten Methodiken für die Aufbewahrung und Verwendung von Guthaben dar. 
+% noch eine Frage: Wie gewährleistet man das im Falle von versehrung Familie oder jemand anderes der im engen Verhältnis zu einem Stand die Kohle einfordern kann?
+%\subsection{Aufbewahrung von kleineren Guthaben (Geldbörse)}
+%\subsubsection{Verwendung von Apps auf Smartphones}
+%\subsubsection{Verwendung von einem zum Internet verbundenen Rechner}
+%Nur verwenden was man zu verlieren verkraften kann. Betrachte dies als Geldbörse, die man bei sich hat.

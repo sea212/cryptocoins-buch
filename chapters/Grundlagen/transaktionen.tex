@@ -1,0 +1,352 @@
+% Copyright (c) 2020 Harald Heckmann, Thorsten Knoll
+% This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.
+% To view a copy of this license, visit http://creativecommons.org/licenses/by-nc-sa/4.0/
+
+\chapter{Transaktionen}\label{cpt:Transaktionen}
+%Wichtig: https://github.com/ethereum/wiki/wiki/Design-Rationale
+
+%\section{Einleitung}
+%Was sind Transaktionen?
+%Wofür braucht man die?
+
+Im einfachsten Sinne können Transaktionen analog zu Transaktionen in klassischen Banken betrachtet werden. Ein Kontoinhaber kann eine Transaktion ausfüllen um den Transfer von Guthaben an einen weiteren Kontoinhaber in Auftrag zu geben. Die Ausführung der Transaktion muss an zwei stellen beglaubigt werden. Die erste Instanz stellt der Auftraggeber dar. Dieser autorisiert die Bank zur Ausführung der Transaktion mittels einer Unterschrift oder mittels einer \glqq \acf{TAN}\grqq . Die zweite Instanz stellt die Bank dar, welche überprüft ob die Transaktion korrekt und ausführbar ist. Im Grunde genommen ist es genau so in Kryptowährungen, wobei die zentrale Bank durch eine dezentrale Bank ersetzt wird. Um eine Transaktion innerhalb einer Kryptowährung zu beglaubigen signiert der Auftraggeber diese digital. In einem dezentrale Netzwerk übernehmen die Teilnehmer die Aufgaben der zentralen Bank. Die Summe aller Teilnehmer kann als dezentrale Bank betrachtet werden. Somit liegt es in der Hand aller Teilnehmer des Netzwerkes die zweite Instanz der Beglaubigung darzustellen. Erst wenn alle Teilnehmer des Netzwerks einstimmig entscheiden das eine Transaktion gültig ist, wird diese im Netzwerk akzeptiert und ausgeführt. Es kann in Kryptowährungen, anders als in Banken, vorkommen das sich nicht alle Netzwerkteilnehmer darüber einig sind ob eine Transaktion gültig ist. In diesem Fall kommt es bestenfalls zu einer Konfliktlösung, schlimmstenfalls zu einer Teilung des Netzwerks (auch \glqq fork\grqq\ genannt, siehe Kapitel \ref{cpt:Konsensfindung}).\\
+Wofür braucht man Transaktionen in Kryptowährungen? Der erste Verwendungszweck ist mittlerweile trivial. Hierbei handelt es sich um den Transfer von Guthaben. Kryptowährungen sind jedoch noch weitaus mächtiger, denn sie ermöglichen zusätzlich den Transfer von Daten. Weiterhin sind einige Kryptowährungen in der Lage mittels einer Transaktion die Anweisung an das Netzwerk zu versenden, dezentral Berechnungen durchzuführen und die Ergebnisse zu speichern. Im weiteren Verlauf des Buches wird der Transfer von Guthaben oder etwas Anderem (z.B. Gutscheine, Prozessorzeit oder Daten im Allgemeinen) innerhalb der Kryptowährungen als der Transfer von Werten bezeichnet.
+
+
+\section{Definition der Transaktion}
+\begin{defin}{Transaktion}{Transaktion}
+In einer \acf{KW} ist eine Transaktion ein digitales Dokument. Das Format einer Transaktion ist durch das Protokoll der KW festgelegt, enthält jedoch stets ausführbare Anweisungen zur Übertragung von Werten innerhalb der KW. Eine Transaktion wird entweder ganz oder gar nicht ausgeführt.
+\end{defin}
+
+Die erfolgreiche Ausführung einer Transaktion führt zur Übertragung von Werten. Abstrakt betrachtet ist diese Übertragung eine Zustandsänderung innerhalb der KW\cite{ethereum_yellowpaper}.
+
+\begin{defin}{Zustandsüberführungsfunktion}{Zustandsüberführungsfunktion}
+Sei $\sigma_t$ ein Zustand innerhalb einer KW, wobei $t$ der Anzahl der bislang ausgeführten Zustandsänderungen ist. Und sei $T$ eine Transaktion in der KW, dann ist die Zustandsüberführungsfunktion $\Upsilon_T$ definiert als:
+\begin{equation}
+\Upsilon_T : \sigma_t \mapsto \sigma_{t+1}
+\end{equation}
+\end{defin}\mbox{}\\
+Beachte, dass $\Upsilon_T$ auch ungültige Zustandsübergänge berechnen kann. $\Upsilon_T$ differenziert nicht zwischen korrekten und inkorrekten Zustandsübergängen im Sinne des Protokolls einer Kryptowährung, sondern führt lediglich die ausführbaren Anweisungen innerhalb einer Transaktion aus. Beispiel: Nutzer A hat das Guthaben 5 und Nutzer B hat das Guthaben 0. Nutzer A könnte eine Transaktion erzeugen, die nach der Ausführung mittels $\Upsilon_T$ dazu führt das Nutzer A ein Guthaben von 5 und Nutzer B ein Guthaben von 5 hat. Es bedarf der Definition eines zusätzlichen Regelwerks um ungültige Zustandsübergänge auszuschließen. Dieses könnte Beispielsweise die Phrase \glqq Die Summe der Guthaben von Sender und Empfänger muss vor und nach einer Transaktion identisch sein\grqq\ vereitelt werden. Es folgt die Definition einer Äquivalenzrelation, die ein solches Regelwerk beinhaltet:
+\begin{defin}{Gültigkeit einer Transaktion}{Transaktionsgültigkeit}
+Sei $\sigma_t$ ein Zustand innerhalb der Kryptowährung, wobei $t$ der Anzahl der bislang ausgeführten Zustandsänderungen entspricht. Seien $T$ eine Transaktion, $\Upsilon_T$ die zugehörige Zustandsüberführungsfunktion und $R$ das Regelwerk, das die Gültigkeit einer Zustandsüberführung definiert. Dann ist die Gültigkeit von $T$ in Abhängigkeit von $\sigma_t$ durch folgende Äquivalenzrelation definiert:
+\begin{equation}
+\sigma_{t+1} \equiv_R \Upsilon_T(\sigma_t)
+\end{equation}
+\end{defin}
+Es gilt zu beachten, dass das Regelwerk je nach Situation variieren kann. Beispielsweise ist einer Bitcoin Client Implementierung überlassen ein \glqq schwaches Regelwerk\grqq\ zu definieren, welches neu erstellte Transaktion nicht im Netzwerk weiterleitet wenn eine der Bedingungen des schwachen Regelwerks nicht erfüllt ist. Dieses schwache Regelwerk kann jedoch nicht dazu verwendet werden eine Transaktion zu verifizieren, wenn diese bereits in einem Block enthalten ist, denn hier gilt nur das \glqq harte Regelwerk\grqq , auch \glqq Konsensregeln\grqq\ genannt.
+%Definition: Zustandswechsel, aber was genau?
+
+%TODO
+%\section{Buchhaltung mittels Blockchain}
+
+%Wie sieht eine Blockchain grob aus? Genaueres dann in dem Kapitel der Konsensmechanismen
+%Analogie Buchhaltung: Ein "erwählter" (Konsens) nimmt das Buch, macht einträge (Block), publiziert das er %änderungen gemacht hat (Block verteilen), jeder im Netzwerk kann das verifizieren (Regelset)
+
+%\subsection{Block}
+%Block Aufbau abstrakt. Geordnete auflistung von Transaktionen. Erstellt von Miner (Forwärtsreferenz auf %Konsensmechanismen)
+%\subsection{Blockchain}
+%Geordnete und persistente aneinanderreihung von Blocks. Enthält alle Zustandsänderungen der UTXO-Menge, abbritäre Daten und implizit den aktuellen Zustand in Bitcoin, der UTXO-Menge
+
+%\subsection{Transaktion}
+%In diesem Abschnitt befassen wir uns genauer mit Transaktionen innerhalb von Bitcoin und Ethereum. Die Erläuterung der Zustandstransitonsfunktion sowie deren Bestandteile steht hierbei im Mittelpunkt.
+%Was ist eine Transaktion? Formale definition:
+%Zustandstransitionsfunktion $\epsilon$: $\sigma$ -> $\sigma$
+%Welcher Zustand wird verändert?
+%Bitcoin: Der Zustand der UTXO-Menge (Überdenke: Wo haben abritrary data ihen platz bei dieser definition?)
+%Ethereum: Der Zustand der StateDB
+%Was ist (abstrakt) in einer Transaktion enthalten?
+%Beispiel.
+
+\section{Bitcoin}
+
+%Bitcoin nur implizite Guthaben.
+%Man schaut Seite für Seite in dem buchhaltungs Buch (persistenter Speicher) wieviel Übertrag nach jeder Transaktion übrig ist. Jeder Übertrag steht zur Verfügung. Eine Zusammenfassung merkt sich das Netzwerk, gesammelt in der UTXO-Menge (Hauptspeicher)
+
+Bitcoin kennt keine Konten, sondern nur Guthaben und dazugehörige kryptographische Puzzle (auch locking Script, witness Script oder ScriptPubKey genannt). Dieses zwei-Tupel wird auch \glqq Transaction Output\grqq\ genannt. Wenn das Guthaben noch nicht ausgegeben wurde spricht man von einem \ac{UTXO}. Die Zuweisung von Guthaben zu einem Besitzer geschieht implizit, denn im Besitz eines Guthaben ist nur, wer das dazugehörige kryptographische Puzzle lösen kann. Der nächste Abschnitt befasst sich mit der Darstellung von Transaktionen und UTXOs innerhalb der Blockchain. Anschließend wird die UTXO-Menge, deren Notwendigkeit, Inhalt und Konstruktion behandelt. Weiterhin werden die bislang nebulösen kryptographischen Puzzles konkretisiert und Anhand eines Beispiels veranschaulicht. Abschließend wird der Aufbau und die Serialisierung einer Transaktion erläutert.
+\subsection{Überblick}
+Transaktionen bestehen im wesentlichen aus Eingaben und Ausgaben. Die Eingaben sind hierbei Referenzen auf UTXOs älterer Transaktionen. Die Referenzierung eines UTXO genügt nicht, um die damit verbundenen Werte weiterleiten zu dürfen. An den UTXOs ist jeweils ein (kryptographisches) Puzzle gekoppelt, das gelöst werden muss um die daran gekoppelten Werte weiterleiten zu dürfen. Bei erfolgreicher Lösung des Puzzle darf der UTXO konsumiert (und somit invalidiert) und ein neuer UTXO erzeugt werden (Weiterleitung von Werten). Wer ein neues UTXO ausgeben darf, wird wieder durch ein (kryptographisches) Puzzle bestimmt. Abbildung \ref{fig:tx_ref_simple} stellt die Referenzen zwischen Transaktionen vereinfacht dar.
+
+\begin{figure}[h]
+    \centerline{\Ovalbox{\includegraphics[scale=0.44]{pics/transaktionen/transaction_references_simple.pdf}}}
+    \caption{Vereinfachte Darstellung von Referenzen zwischen Transaktionen}
+    \label{fig:tx_ref_simple}
+\end{figure}
+
+In Bitcoin sind Transaktionen innerhalb eines Blockes der Blockchain enthalten. Die Blockchain ist durch Hashpointer verkettet, was in Verbindung mit der Schwierigkeit einen Block zu erzeugen eine praktische Unveränderlichkeit gewährleistet (siehe Kapitel \ref{subsec:hashlinkedlist}). Die Unveränderlichkeit vererbt sich auf Transaktionen, da diese innerhalb der Blockchain enthalten sind. Die Veränderung einer Transaktion wird, ebenso wie bei einem Block, mit zunehmender Anzahl an darauf folgenden Blöcken unwahrscheinlicher. Referenzketten in Transaktionen sind somit, bis auf eine Ausnahme, ebenfalls unveränderlich und der Ursprung von Werten kann so bis zu deren Erzeugung zurückverfolgt werden. In Ausnahmesituationen müssen $n$ neuste Blöcke verworfen werden, wobei die Wahrscheinlichkeit das $n > 5$ Blöcke verworfen so gering ist, das dieses Szenario praktisch keine Relevanz hat (siehe Kapitel \ref{cpt:Konsensfindung}). Aus diesem Grunde ist empfohlen, beim Empfangen von Werten mindestens fünf Blöcke nach dem Block der die entsprechenden Transaktion enthält zu warten (Confirmation Time). Bis auf diesen Ausnahmefall sind Blöcke, Transaktionen, Referenzen zwischen Transaktionen und UTXOs unveränderlich. Anders als in der zuvor präsentierten Abbildung \ref{fig:tx_ref_simple}, müssen diese Referenzen nicht zwingend zwischen aufeinander folgenden Transaktionen erfolgen. Abbildung \ref{fig:tx_dag} stellt einen komplexeren DAG von Referenzen zwischen Transaktionen dar.
+
+\begin{figure}[h]
+    \centerline{\Ovalbox{\includegraphics[scale=0.40]{pics/transaktionen/tx_dag.pdf}}}
+    \caption{Referenzen zwischen Transaktionen}
+    \label{fig:tx_dag}
+\end{figure}
+
+\subsection{Die UTXO-Menge}
+Die UTXO-Menge enthält alle UTXOs. Überlege wie aufwändig es ist zu prüfen, ob es sich bei einem Transaction Output auch um ein UTXO handelt oder ob dieser bereits konsumiert wurde. Um herauszufinden ob dieser Transaction Output bereits konsumiert wurde ist es erforderlich alle Transaktionen zu prüfen, die auf die Transaktion folgen deren Transaction Output man überprüfen möchte. Der Aufwand ist somit enorm. Viel praktischer wäre es, eine Menge zu haben in der alle UTXOs enthalten sind. Ist es erforderlich zu prüfen ob ein UTXO existiert, kann in der UTXO-Menge nachgeschaut werden. Wurde ein UTXO innerhalb einer Transaktion konsumiert und ein neuer UTXO produziert, reicht es den konsumierten UTXO aus der UTXO-Menge zu entfernen und den produzierten UTXO zu dieser hinzuzufügen. Die Berechnung von Guthaben wird damit ebenfalls sehr erleichtert. Das gesamte Guthaben ergibt sich aus dem Guthaben aller Einträge, zu denen man die Lösung des kryptographischen Puzzles kennt. Abbildung \ref{fig:utxo_set} illustriert dies vereinfacht. \\
+
+\begin{figure}[h]
+    \centerline{\Ovalbox{\includegraphics[scale=0.48]{pics/transaktionen/utxo_set.pdf}}}
+    \caption{Die UTXO-Menge und das implizite Guthaben}
+    \label{fig:utxo_set}
+\end{figure}
+
+Eine erfolgreiche Transaktion führt zu einem Zustandswechsel der UTXO-Menge. Dies spiegelt sich darin wieder, dass mindestens ein UTXO konsumiert (Eingabe) und mindestens ein UTXO produziert (Ausgabe) wird. Das kann ultimativ dazu führen, das Werte übertragen werden. Somit ist der Zustand von Bitcoin $\sigma$, welcher von der Zustandsübergangsfunktion $\Upsilon$ verändert wird, der Zustand der UTXO-Menge.\\Die UTXO-Menge ist in Bitcoin Clients als im Hauptspeicher liegender Zwischenspeicher realisiert, wobei die Einträge mittels Transaktions-ID (Hash) und Index des Output indexiert sind. Die Anzahl der UTXOs kann viel größer werden als Hauptspeicher zu Verfügung steht, weshalb es in der Praxis Filtermechanismen geben muss um die UTXO-Menge klein zu halten. Weiterhin gibt es UTXOs die nicht konsumierbar und als solche gekennzeichnet sind, aber Daten enthalten können. Bitcoin Clients filtern auch solche UTXOs. Die Anwendung unterschiedlicher Filtermechanismen auf die UTXO-Menge hat zur Folge, dass die UTXO-Menge in der Praxis nicht den kompletten aktuellen Zustand in Bitcoin abbildet. Eine (theoretische) UTXO-Menge die alle UTXOs enthält, bildet den Zustand in Bitcoin jedoch vollständig und akkurat ab.\\
+\subsubsection{Erstellung der UTXO-Menge}\label{subsub:erstellung_utxo_menge}
+Jede ausgeführte Transaktion ist innerhalb eines Blockes enthalten, welcher wiederum innerhalb der Blockchain enthalten ist. Jede Transaktion enthält UTXOs (Guthaben + kryptographisches Puzzle) als Eingaben und als Ausgaben. Die erfolgreiche Ausführung einer Transaktion bezweckt, dass die UTXOs im Eingabefeld konsumiert und somit invalidiert und die UTXOs im Ausgabefeld produziert und gültig werden. Abbildung \ref{fig:simple_transaction} stellt eine Transaktion vereinfacht dar.
+\begin{figure}[h]
+    \centerline{\Ovalbox{\includegraphics[scale=0.48]{pics/transaktionen/transaction.pdf}}}
+    \caption{Vereinfacht dargestellte Transaktion}
+    \label{fig:simple_transaction}
+\end{figure}
+Mit diesem Wissen kann der Aufbau der UTXO-Menge und somit des Zustands von Bitcoin $\sigma$ beschrieben werden:
+\begin{lstlisting}[mathescape=true, caption={Algorithmus zur Erzeugung der UTXO-Menge}, label=lst:erzeugung_utxo_menge]
+Gegeben: Konsensregelwerk $R_k$, Blockchain BC, 
+		$\forall T \in \text{\{Transaktionen\}}: \Upsilon_T$
+Gesucht: Aktueller Zustand $\sigma$
+
+t = 0
+$\sigma_t$ = {}
+
+// Schleife über alle Blöcke in der gegebenen Reihenfolge
+Für alle B $\in$ BC:
+	// Für alle Transaktionen im Block in der gegebenen Reihenfolge
+	Für alle T $\in$ B:
+		$\sigma_{t+1} = \Upsilon_T(\sigma_t)$
+		// Ist dieser Zustandsübergang gültig?
+		Wenn $\Upsilon_T(\sigma_t) \notin [\sigma_{t+1}]_{R_k}$:
+			// Wenn nicht, breche ab
+			Abbruch: Ungültige Transaktion, Konsensregeln verletzt		
+		t = t+1	
+		
+$\sigma = \sigma_t$
+\end{lstlisting}
+Die Funktion $\Upsilon_T(\sigma_t)$ bezweckt in Bitcoin, das alle Eingaben der Transaktion T (UTXOs) aus $\sigma_t$ (der UTXO-Menge) entfernt und alle Ausgaben von T (UTXOs) hinzugefügt werden:
+\begin{equation}
+\Upsilon_T(\sigma_t) =_{def} (\sigma_t \setminus \{\text{Eingaben in T}\}) \cup \{\text{Ausgaben in T}\}
+\end{equation}
+Hin und wieder ist es für einen Bitcoin Client notwendig, einige der aktuellsten und bereits ausgeführten Transaktion rückgängig zu machen. Wenn die Rechenzeit irrelevant ist, kann die Methodik aus Abschnitt \ref{subsub:erstellung_utxo_menge} verwendet werden. Da mit der Zeit sehr viele Transaktionen ausgeführt werden, kann dies ein sehr ineffizienter und rechenintensiver Prozess sein. Stattdessen ist es sinnvoller die Veränderungen der einzelnen Transaktionen Rückgängig zu machen. Dafür kann die Umkehrfunktion von $\Upsilon_T(\sigma_t)$ verwendet werden. In Bitcoin ist die Umkehrfunktion von $\Upsilon_T$ leicht zu definieren:
+\begin{equation}
+\Upsilon_T^{-1}(\sigma_t) =_{def} (\sigma_t \setminus \{\text{Ausgaben in T}\}) \cup \{\text{Eingaben in T}\}
+\end{equation}
+\subsubsection{UTXO-Bloating}
+UTXO-Bloating bezeichnet den Prozess des stetigen Wachstums der UTXO-Menge auf Grund von nicht auszugebenden UTXOs. In Bitcoin kann Guthaben an eine Bedingung geknüpft werden, die nicht zu erfüllen ist. Das Problem dabei ist, dass die Bedingung so formuliert werden kann, dass deren Erfüllbarkeit nicht überprüfbar ist. Das Bedeutet, dass es UTXOs gibt die niemals auszugeben sind, was ein Bitcoin Client jedoch nicht feststellen kann. Solche UTXOs verbleiben bis alle Ewigkeit in der UTXO-Menge, wenn es nicht besondere Filtermechanismen gibt um solche UTXOs zu entfernen. Da die UTXO-Menge in dem zur Festplatte relativ teuren und begrenzten Hauptspeicher liegt, ist das UTXO-Bloating ultimativ mit hohen Kosten verbunden.\\
+Früher gab es kein Standardverfahren zum Speichern von Daten in Bitcoin, was dazu führte das Daten innerhalb von UTXOs versteckt waren. Das Problem war allerdings, dass diese UTXOs nicht als nicht auszugeben erkennbar waren, was ebenfalls zum UTXO-Bloating führte. Dies ist heute kein Problem mehr, mehr dazu im Abschnitt \ref{subsub:nulldata}.\\
+Einige mögen jetzt auf die Idee kommen, das man einen Angriff auf Bitcoin starten könne, indem man Transaktionen mit nicht auszugebenden UTXOs an das Netzwerk propagiert. Dies funktioniert theoretisch, ist allerdings auf Grund der Tatsache das die Ausführung einer Transaktion entsprechend ihrer Größe (in Bytes) Gebühren kostet nicht rentabel.
+\subsection{Script}\label{sub:Script}
+Die Anforderungen eines (kryptographischen) Puzzles innerhalb eines UTXO werden in der Sprache \glqq Script\grqq\ formuliert. Es existieren zwei gängige Standards (Teil des schwachen Regelwerks von Bitcoin Core), welche die Form und Länge von Scripts festlegen:
+\begin{enumerate}
+\item \acf{P2PKH}\footnote{\url{https://bitcoin.org/en/developer-guide#term-p2pkh}}
+\item \acf{P2SH}\footnote{\url{https://bitcoin.org/en/developer-guide#term-p2sh}}
+\end{enumerate}
+Im laufe dieses Abschnitts werden diese Standards genauer erklärt, zuvor soll jedoch Script als Sprache etwas genauer definiert werden.\\
+Script ist eine Stackbasierte Skriptsprache, die stark eingeschränkt und nicht Turing-Vollständig ist. Die Einschränkungen dienen der zusätzlichen Sicherheit. Instruktionen wie logische UND, ODER, XOR oder Negationen sind Beispielsweise nicht enthalten\footnote{\url{https://en.bitcoin.it/wiki/Script}}. Der Stack ist der einzige flüchtige Speicher. Ein Persistenter Speicher, der von Script ausgelesen oder beschrieben werden kann, existiert nicht. Diese Einschränkungen machen Script auf Kosten von Flexibilität zu einer sehr sicheren Sprache.\\
+Wann kann Script als erfolgreich ausgeführt betrachtet werden bzw. wann ist das kryptographische Puzzle gelöst?
+Eine erfolgreiche Ausführung des Script erfordert, dass der Stack nach Ausführung als oberstes Element einen Wert ungleich 0 enthält oder das der Stack leer ist. In allen anderen Fällen ist die Ausführung nicht erfolgreich gewesen. Dies schließt auch den expliziten Abbruch durch dazu fähige Instruktionen mit ein (solche Instruktionen sind mit dem Schlüsselwort \texttt{VERIFY} gekennzeichnet).\\
+Die kryptographischen Puzzles bestehen immer aus mindestens zwei Scripts, die nacheinander ausgeführt werden. Der Teil der zuerst ausgeführt wird, kann von demjenigen Angegeben werden der dieses Script zu lösen vermag. Der Teil der zuletzt ausgeführt wird ist unveränderlich und wurde in der Vergangenheit (innerhalb eines Transaction Output) festgelegt. Derjenige, der den unveränderlichen Teil angegeben hat wählte diesen so, dass möglichst nur der gewünschte Empfänger diesen erfolgreich ergänzen kann. Erklärende Beispiele dazu folgen in den nächsten Abschnitten.
+\subsubsection{Beispiel}
+In diesem Abschnitt wird ein beispielhaftes Script präsentiert, welches die grundlegende Funktionsweise von Script darstellen soll. Nehmen wir an es ist folgender unveränderlicher Teil des Script angegeben: \texttt{17 ADD 42 EQUAL}. Dieses Script legt 17 auf den Stack, addiert die zwei obersten Zahlen (beachte: Momentan liegt nur eine Zahl auf dem Stack), legt 42 auf den Stack und vergleicht die zwei obersten Zahlen (es vergleicht das Ergebnis der Addition mit 42). Wenn diese gleich sind wird True auf den Stack gelegt. In diesem Fall ist die Ausführung erfolgreich, da keine weiteren Anweisungen folgen und True auf dem Stack liegt. Verläuft der Vergleich der Zahlen erfolglos, so wird False auf den Stack gelegt. Da keine weiteren Anweisungen folgen, ist die Ausführung in diesem Fall erfolglos. Es liegt nun in unserer Hand dem Script einen Präfix hinzuzufügen, welcher dazu führt das die Addition erfolgreich 42 ergibt. In anderen Worten, wir müssen eine Zahl auf den Stack legen die zu 17 addiert 42 ergibt. In diesem Beispiel sieht man gut, dass die Schwierigkeit bezüglich der Lösung des Script von der erstellenden Person bestimmt werden kann. In diesem Fall kann jeder den UTXO ausgeben, der in der Lage ist die Gleichung $x + 17 = 42$ nach $x$ aufzulösen und das entsprechende Script zu formulieren. Im nächsten Abschnitt \ref{subsub:p2pkh} präsentieren wir eine Standardform für Scripts, welche die Schwierigkeit (mit Hilfe von Kryptographie) so hoch setzt, dass der UTXO ohne den privaten Schlüssel praktisch nicht ausgegeben werden kann. Es ist auch möglich ein unlösbares Script zu formulieren, was zur permanenten Sperrung des assoziierten Guthabens führt. Abbildung \ref{fig:script_add_example} zeigt das soeben besprochene Script-Beispiel, dessen Ausführung und den Zustand des Stacks.
+
+\begin{center}
+    \centerline{\Ovalbox{\includegraphics[scale=0.54]{pics/transaktionen/script_add_example.pdf}}}
+    \captionof{figure}{Script an Hand eines Beispiels: x + 17 = 42}\label{fig:script_add_example}
+\end{center}
+
+
+\subsubsection{P2PKH Script} \label{subsub:p2pkh}
+Es existieren verschiedene Standardformen für Scripts, wovon das P2PKH Script, nach dem veralteten Pubkey Script, die älteste und simpelste Variante ist. Diese Form wird zumeist gewählt, wenn ein Übertrag von Guthaben zwischen Privatnutzern stattfinden soll. Es besteht aus einem \glqq locking Script\grqq\ und einem \glqq unlocking\grqq\ Script. Wie man sich denken kann dient das locking Script dazu das Guthaben zu sperren und das unlocking Script jenes Guthaben zu entsperren und somit ausgeben zu können. Das locking Script hat folgende Form:\\
+\texttt{OP\_DUP OP\_HASH160 <20 Byte Rohadresse des Empfängers> \\OP\_EQUALVERIFY OP\_CHECKSIG}\\
+Das unlocking Script hat folgende Form:\\
+\texttt{<Digitale Signatur des Empfängers> <Öffentlicher Schlüssel des \\Empfängers>}\\
+Es wird zunächst das unlocking Script und anschließend das locking Script ausgeführt. Um das Guthaben auszugeben wird ein passendes unlocking Script zu einem bestehenden (bereits in der Vergangenheit erzeugtem) locking Script angegeben. Dazu muss der Empfänger im unlocking Script eine gültige digitale Signatur \texttt{<Digitale Signatur des Empfängers>} und den dazugehörigen öffentlichen Schlüssel \texttt{<Öffentlicher Schlüssel des Empfängers>} angeben. Das locking Script wird nach dem unlocking Script ausgeführt um die digitale Signatur mit dem angegebenen öffentlichen Schlüssel zu prüfen. Warum reicht dieser Schritt alleine nicht aus? Da das Guthaben an die Rohadresse \texttt{<20 Byte Rohadresse des Empfängers>} gebunden ist, muss geprüft werden ob die Umwandlung von \texttt{<Öffentlicher Schlüssel des Empfängers>} zu einer Rohadresse tatsächlich der Rohadresse \texttt{<20 Byte Rohadresse des Empfängers>} entspricht. Würde man dies nicht tun, so könnte man eine digitale Signatur mit einem beliebigen privaten Schlüssel erzeugen, den öffentlichen Schlüssel dazu angeben und so anschließend das Guthaben ausgeben. Somit prüft das locking Script zunächst, ob der im unlocking Script angegebene öffentliche Schlüssel zur gleichen Rohadresse wie der im locking Script angegebenen Rohadresse führt. Anschließend wird die angegebene digitale Signatur mit dem angegebenen öffentlichen Schlüssel validiert. Abbildung \ref{fig:script_p2pkh} stellt die erfolgreiche Abarbeitung eines gültigen P2PKH Script dar.
+
+\begin{center}
+    \centerline{\Ovalbox{\includegraphics[scale=0.50]{pics/transaktionen/p2pkh_script.pdf}}}
+    \captionof{figure}{Abarbeitung eines P2PKH Script}\label{fig:script_p2pkh}
+\end{center}
+
+\subsubsection{P2SH Script}
+Das P2SH Script\footnote{\url{https://github.com/bitcoin/bips/blob/master/bip-0011.mediawiki}} ist etwas anders strukturiert als ein P2PKH Script, denn das unlocking Script ist in diesem Fall in zwei Scripts unterteilt, dem redeem Script (äquivalent zum locking Script im P2PKH Script) und dem unlocking Script (äquivalent zum unlocking Script im P2PKH Script). Die Idee ist, dass das locking Script einen Hash enthält, der dem tatsächlichen anzuwendenden locking Script entspricht. Derjenige der das locking Script erstellt übergibt demjenigen der den UTXO ausgeben möchte die Aufgabe, jenes Script das die tatsächliche zu erfüllende Bedingung enthält (hier das redeem Script) zusätzlich zu dessen Lösung (hier das unlocking Script) anzugeben.\\
+Es folgt ein Beispiel, dass zeigt wie ein P2PKH Script als P2SH Script aussieht. Wir verwenden hierfür das P2PKH Script aus dem vorherigen Abschnitt. Das locking Script wird zum redeem Script:\\
+\texttt{OP\_DUP OP\_HASH160 <20 Byte Rohadresse des Empfängers> \\OP\_EQUALVERIFY OP\_CHECKSIG}\\
+Das unlocking Script bleibt identisch:\\
+\texttt{<Digitale Signatur des Empfängers> <Öffentlicher Schlüssel des \\Empfängers>}\\
+Abschließend kommt nun das locking Script hinzu, welches (praktisch) sicherstellt, dass das redeem Script nur ein bestimmtes Script sein kann:\\
+\texttt{OP\_HASH160 <Hash des redeem Script> OP\_EQUAL}\\
+Tatsächlich wird bei der Übertragung einer Transaktion über das Bitcoin Netzwerk nicht zwischen unlocking Script und redeem Script unterschieden, da diese konkateniert in folgender Form zusammen ein gemeinsames unlocking Script ergeben:\\
+Unlocking Script: \texttt{unlocking Script} $\parallel$ \texttt{redeem Script}\\
+Der Begriff redeem Script dient somit nur der Kommunikation über das Thema und ist kein tatsächlicher Bestandteil des Protokolls.\\
+Die Ausführung der Scripts erfolgt in zwei Stufen. In der ersten Stufe wird das serialisierte redeem Script auf den Stack gelegt und das locking Script ausgeführt. Dadurch wird der Hash des redeem Script mit dem im locking Script angegebenen Hash des erwarteten redeem Scripts verglichen, was dazu führt das der Ersteller des locking Scripts Kontrolle darüber hat, welches redeem Script akzeptiert wird. Sollte ein anderes redeem Script angegeben worden sein, bricht die Ausführung an dieser Stelle ab. In der zweiten Ausführungsstufe kommt es zur aufeinanderfolgenden Ausführung von unlocking Script und redeem Script. Dieser Schritt unterscheidet sich (abgesehen von Einschränkungen vom losen Regelwerk) nicht weiter von der Ausführung eines P2PKH Script, welches nur aus einem locking Script und einem unlocking Script besteht.
+\\
+Die Verwendung von P2SH Scripts bringt folgende Vorteile:
+\begin{itemize}
+\item Bitcoin Clients erfordern üblicherweise, dass Scripts eine Standardform haben (z.B. P2PKH oder P2SH). Wird ein P2SH verwendet, können das redeem Script und das unlocking Script eine beliebige Form haben.
+\item Die Aufgabe das locking Script und dessen Lösung anzugeben werden an den Empfänger übertragen. Das kommt dem Versender vor allem bei längeren Scripts zu gute, da das locking Script immer eine feste sowie relativ kurze Länge hat, was zu geringeren Transaktionsgebühren führt.
+\item Wird ein UTXO erzeugt, so verbleibt dieses in der UTXO-Menge (im Hauptspeicher) bis es ausgegeben oder aussortiert wird. Da das locking Script eines P2SH Script relativ kurz im Vergleich zu anderen Scripts ist, wird über längere Zeit der Hautspeicher effektiver genutzt.
+\item Jedes innerhalb einer gültigen und ausgeführten Transaktion erzeugtes UTXO verbleibt von dem Zeitpunkt der Erzeugung an permanent in der Blockchain (Festplatte) enthalten. Solange das UTXO nicht ausgegeben wird, erspart die Verwendung eines P2SH Script Festplattenspeicher. Das liegt daran das der Teil mit dem auf Grund der Scriptlänge höheren Speicherverbrauch (redeem Script und unlocking Script) noch nicht in einer ausgeführten Transaktion enthalten ist und somit noch nicht in der Blockchain gespeichert wurde.  
+\end{itemize}
+\subsubsection{Null Data (OP\_RETURN) Script (Daten speichern)}\label{subsub:nulldata}
+Das speichern von Daten in der Blockchain ist schon seit längerem von vielen Nutzer von Bitcoin erwünscht. Tatsächlich ist dies auch schon seit Bitcoin existiert möglich, allerdings hat sich das vorgehen etwas geändert. Zunächst wurden Daten in einem PubKey-Script (enthält öffentlichen Schlüssel an Stelle der Adresse im locking Script) oder einem P2PKH Script gespeichert. Das führte jedoch dazu, dass UTXOs mit kryptographischen Puzzles entstanden sind, die niemals erfüllbar waren, außer in dem Fall das jemand zufällig den privaten Schlüssel dazu und das entsprechende UTXO gefunden hat. Das führte ultimativ zu einem \glqq aufblasen\grqq\ der UTXO-Menge und somit des Hauptspeichers, in dem diese liegt. Um dem entgegen zu wirken wird darum gebeten, locking Scripts folgender Form für das Speichern von arbiträren Daten zu verwenden:\\
+\texttt{OP\_RETURN <Daten>}\\
+Der Befehl \texttt{OP\_RETURN}\footnote{\url{https://bitcoin.org/en/glossary/null-data-transaction}} führt zum Abbruch des Script. Ein UTXO, das als locking Script einen \texttt{OP\_RETURN} Befehl enthält, kann nicht ausgegeben werden. Diese Information machen sich Bitcoin Clients zu nutze indem sie das UTXO nicht in die UTXO-Menge aufnehmen, was konsequenterweise dem aufblasen der UTXO-Menge etwas entgegenwirkt. Hin und wieder kommt es vor, dass die permanente Zerstörung von Bitcoins erwünscht ist. Hierzu kann der \texttt{OP\_RETURN} Befehl ebenfalls genutzt werden.
+\subsubsection{Gültigkeitsbereich einer digitalen Signatur}
+Eine digitale Signatur wird über eine Nachricht gebildet. Im Falle von Transaktionen ist die Nachricht die serialisierte Transaktion, allerdings nicht immer die gesamte Transaktion. Es ist möglich zu spezifizieren welche Teile der Transaktion, im wesentlichen welche Eingaben und Ausgaben, signiert werden. Dadurch können unterschiedliche Szenarien abgebildet werden, Beispielsweise Crowdfunding oder unterschiedliche Arten von Checks. Um den Gültigkeitsbereich der digitalen Signatur zu spezifizieren wird dieser ein Suffix angehängt. Weiterhin wird der Suffix an die Nachricht, die letztendlich signiert wird, angehängt. So einen Suffix nennt man \glqq SIGHASH\grqq \cite{masteringbitcoin}, die Beschreibung der verschiedenen Varianten ist in Tabelle \ref{tbl:sighash} dargestellt. 
+
+\begin{table}[]
+\centering
+\begin{tabular}{@{}ccc@{}}
+\toprule
+\textbf{Sighash} & \textbf{Wert} & \textbf{Gültigkeit}                             \\ \midrule
+ALL              & 0x01          & Alle Eingaben und Ausgaben                      \\
+NONE             & 0x02          & Alle Eingaben, keine Ausgaben                   \\
+SINGLE           & 0x03          & Alle Eingaben, nur Ausgabe mit dem selben Index \\ \bottomrule
+\end{tabular}
+\caption{Sighash Variationen}
+\label{tbl:sighash}
+\end{table}
+
+Weiterhin existiert eine Variante des Suffix, die\\ \glqq SIGHASH\_ANYONECANPAY\grqq\ genannt wird. Durch die Verwendung von ANYONECANPAY wird die digitale Signatur nicht über alle Eingaben, sondern nur über die Eingabe in der die digitale Signatur enthalten ist, ausgeführt. ANYONECANPAY hat den Wert 0x80, eine logische veroderung mit SIGHASH aktiviert diese Einstellung.\\
+Die Kombination ALL$|$ANYONECANPAY (\glqq $|$\grqq\ ist hierbei die logische veroderung) ermöglicht eine Crowdfunding-Transaktion zu erstellen. Die Signatur wird hierbei nur auf die Eingabe in der die digitale Signatur enthalten ist, jedoch auf alle Ausgaben, erzeugt. Die initiale Transaktion enthält zunächst nur eine Ausgabe, das ist das Crowdfunding Ziel und enthält als Empfänger die Person oder Institution die mittels des Crowdfunding finanziert wird. Jeder der beim Crowdfunding partizipieren möchte kann nun eine Eingabe hinzufügen, welche eine digitale Signatur mit dem Suffix ALL$|$ANYONECANPAY enthält. Die Eingabe ist dadurch mit allen Ausgaben, in diesem Fall mit der Ausgabe die das Crowfunding Ziel und den Empfänger bestimmt, gekoppelt und somit nur in Kombination mit diesen gültig. Sollten genug solcher Eingaben sich angehäuft haben, sodass das Crowdfunding Ziel erreicht ist, kann die Transaktion durch Propagierung an das Netzwerk realisiert werden.
+\subsubsection{Weiterführende Konzepte}
+% Multisig wallets - https://github.com/bitcoin/bips/blob/master/bip-0011.mediawiki
+Script bietet die Möglichkeit, Guthaben an die Angabe von N gültigen Signaturen zu M vorgegebenen öffentlichen Schlüssel zu binden\footnote{\url{https://github.com/bitcoin/bips/blob/master/bip-0011.mediawiki}}. Dadurch ist Beispielsweise die Implementierung eines Treuhandvertrages möglich. Dafür wurde im Laufe der Zeit ein neuer Opcode eingeführt, der prüft ob N digitale Signaturen auf dem Stack vorhanden sind und mit jeweils einer der M öffentlichen Schlüsseln verifiziert werden können. Opcodes, die diese Prüfung vornehmen, lauten \texttt{OP\_CHECKMULTISIG} und \texttt{OP\_CHECKMULTISIGVERIFY}.\\
+% OP_IF OP_ELSE OP_ENDIF
+Es ist möglich komplexere Scripts zu erstellen, in dem man den Programmfluss an wenn-dann Bedingungen knüpft. Dafür stehen die Opcodes \texttt{OP\_IF}, \texttt{OP\_NOTIF}, \texttt{OP\_ELSE} und \texttt{OP\_ENDIF} zur Verfügung.\footnote{\url{https://en.bitcoin.it/wiki/Script}}\\
+% Locktime
+Viele Abläufe sind an einen Faktor gebunden, der hier im Kontext von Script noch nicht vorgestellt wurde: Zeit. Viele Ideen für komplexe Scripts entstanden im laufe der Zeit und einige waren nur umzusetzen, wenn es möglich ist die Ausführung eines UTXO vom erreichen eines Zeitpunktes abhängig zu machen. Es ist schon länger möglich die Ausführung einer Transaktion vom erreichen eines Zeitpunktes abhängig zu machen, dies umfasst jedoch alle UTXOs die in der Transaktion enthalten sind. Diese Notwendigkeit einzelne UTXOs an das erreichen eines Zeitpunkts zu binden führte dazu, dass im Oktober 2014 ein BIP veröffentlich wurde, welches einen neuen Opcode vorschlägt:\footnote{\url{https://github.com/bitcoin/bips/blob/master/bip-0065.mediawiki}} \texttt{OP\_CHECKLOCKTIMEVERIFY}. Dieser Opcode ermöglicht die Angabe eines verbindlichen Zeitpunktes in der Zukunft, der erreicht werden muss bevor das Script ausgeführt werden kann, was letztendlich den UTXO bis zu diesem Zeitpunkt sperrt. Zusätzlich stellte die Bitcoin Gemeinschaft fest, dass es oftmals Notwendig sei ein UTXO von einer relativen Zeitangabe abhängig zu machen, z.B. 14 Tage nach dem der UTXO in kraft getreten ist. Der Vorschlag zur Umsetzung eines Opcodes, der dies ermöglicht, fand im August 2015 als BIP statt.\footnote{\url{https://github.com/bitcoin/bips/blob/master/bip-0112.mediawiki}}. Der Vorschlag wurde akzeptiert und die Funktionalität ist seit je her durch den Opcode \texttt{OP\_CHECKSEQUENCEVERIFY} gegeben.
+% --> Payment channels (wird ersetzt von lightning network)
+Die Einführung dieser Opcodes führte zu der Entwicklung eines neuen Konzeptes in Bitcoin, den payment channels\footnote{\url{https://en.bitcoin.it/wiki/Payment_channels}}. Diese ermöglichen es einen von der Blockchain unabhängigen Zahlungskanal zu öffnen, über den in Vergleichsweise rasanter Geschwindigkeit und mit winzigen Gebühren Zahlungen zwischen zwei Parteien durchgeführt werden können. Diese Zahlungen sind zu dem Zeitpunkt noch nicht in Bitcoin umgesetzt, sondern existieren bislang nur in Form von gültigen Transaktionen, deren Propagierung an das Bitcoin Netzwerk es um durchgeführt zu werden bedarf. Der Zahlungskanal wird geschlossen, indem entweder ein Zeitfenster abläuft oder eine der beiden Parteien den aktuellen Stand in Form einer gültigen Transaktion an das Bitcoin Netzwerk propagiert.\\
+% Colored Coins - https://en.bitcoin.it/wiki/Colored_Coins
+Mit Colored Coins\footnote{\url{https://en.bitcoin.it/wiki/Colored_Coins}} ist es möglich, dem Übertrag eine Bedeutung anzuheften. Folgende Beispiele können als Colored Coins umgesetzt werden und sollen das Konzept veranschaulichen:
+\begin{enumerate}
+\item Gutscheine, die einen Rabatt für einen bestimmten Einkauf beinhalten
+\item Spielmünzen, mit denen es möglich ist Spielautomaten zu verwenden
+\end{enumerate}
+\subsubsection{Besonderheiten und Einschränkungen}
+Daten die auf den Stack gelangen sollen müssen im Script mit einem vorhergehenden Opcode \glqq angekündigt\grqq\ werden. Wenn Daten zwischen 1 und 75 Byte lang sind, kann folgende Form verwendet werden:\\
+\texttt{n <n Byte Daten>}, wobei $n \in [1, 75]$\\
+Ansonsten muss folgende Form verwendet werden:\\
+\texttt{OP\_PUSHDATAn <n Bytes, Anzahl der folgenden Bytes> <Daten>}, wobei $n \in {1,2,4}$. Daten die auf den Stack gelangen sind zunächst nur Byte-Arrays. Wenn diese als Zahlen interpretiert werden sollen, z.B. für eine Addition, dann erfolgt die Annahme das diese in little Endian Darstellung vorliegen. Weiterhin wird im diesen Fall das höchstwertigste Bit als Vorzeichen Bit interpretiert.\\
+Es gelten folgende Einschränkungen (schwaches Regelwerk) bei Verwendung des Bitcoin Core Client, welcher als Referenzclient gilt und am häufigsten verwendet wird\footnote{\url{https://github.com/bitcoin/bitcoin/blob/f09bc7ec9859bba6d1df765adb1030d276b8f626/src/script/script.h#L22-L39}} \footnote{\url{https://github.com/bitcoin/bitcoin/blob/f09bc7ec9859bba6d1df765adb1030d276b8f626/src/script/standard.h#L30-L34}}:\\
+\begin{itemize}
+\item Ein Script darf maximal 10000 Byte lang sein.
+\item Der Stack hat eine Größe von 1000 Elementen und jedes Element darf maximal 520 Byte lang sein.
+\item Abgesehen von Opcodes, welche anschließende arbiträre Daten ankündigen, darf ein Script maximal 201 Opcodes enthalten.
+\item Multisignature Scripts ermöglichen es $N$ öffentliche Schlüssel anzugeben, zu denen $M$ digitale Signaturen erforderlich sind um den UTXO ausgeben. Die maximale Anzahl an öffentlichen Schlüsseln $N$ ist auf 20 begrenzt.
+\item Ein Null Data Script darf maximal 80 Byte arbiträre Daten enthalten.
+\end{itemize}
+\subsection{Aufbau der Transaktion}
+%TODO Überlege: Deutsche Bezeichnungen für die Abschnitte?
+Eine Transaktion besteht im wesentlichen aus drei Teilen: Transaktionsübergreifende Informationen, Inputs und Outputs. Die Inputs enthalten UTXOs, welche letztendlich bei erfolgreicher Ausführung konsumiert werden, und das zugehörige unlocking Script. Die Outputs enthalten neu erzeugte UTXOs, die den gewünschten Übertrag der Werte enthalten. Die Transaktionsübergreifenden Informationen beinhalten Informationen über die Struktur der Transaktion und der Vorgehensweise bezüglich der Prüfung der Gültigkeit der Transaktion. Abbildung \ref{fig:transaction_overview} stellt eine Transaktion mit ihren Komponenten dar, welche in den folgenden Abschnitten genauer beschrieben werden.
+
+\begin{center}
+    \centerline{\Ovalbox{\includegraphics[scale=0.26]{pics/transaktionen/transaction_overview.pdf}}}
+    \captionof{figure}{Transaktion: Übersicht}\label{fig:transaction_overview}
+\end{center}
+
+%TODO Überlege: Übersicht Graphik / Tabelle?
+%Das Kapitel wird evtl. heftig.
+% Konsensregeln (z.B. max größe)
+% Aufbau
+% Verkettung von locking scripts
+% Gebühren
+\subsubsection{Transaktionsübergreifende Informationen}
+Die Versionsnummer enthält die Information, welche Konsensregeln bei der Verifikation der Transaktion zu berücksichtigen sind. Die Versionsnummer ist eine vier Byte lange Zahl in little Endian Darstellung und hat aktuell den Wert 2 (Stand 30.09.2018). Die Anzahl der Inputs und die Anzahl der Outputs geben an, wie viele UTXOs als Ein- und Ausgaben zu erwarten sind. Die Länge der Anzahl ist variabel und durch die CompactSize-Kodierung (siehe Kapitel \ref{sec:compactsize}) angegeben. Das Locktime ist eine vier Byte lange Zahl, welche die Möglichkeit bietet die Ausführung der gesamten Transaktion an das erreichen  eines Zeitpunktes zu binden.
+Die Interpretation von Locktime hängt von deren Wert ab. 
+\begin{wrapfigure}[12]{r}{4.2cm}
+	\vspace{-0.6cm}
+	\centerline{\includegraphics[scale=0.24]{pics/transaktionen/transaction_information.pdf}}
+	%\caption{Transaktionsübergreifende Informationen}
+	%\label{fig:transaction_information}
+\end{wrapfigure}
+Ist Locktime größergleich 500 Millionen, so wird Locktime als Unix Zeitstempel (Sekunden seit 01.01.1970) interpretiert. Locktime wird als Blockhöhe interpretiert, wenn deren Wert unter 500 Millionen liegt. Die Blockhöhe eines Blockes beschreibt, wie viele Blöcke diesem Block vorausgehen (siehe Kapitel \ref{cpt:blockchains}). Da die Erzeugung eines neuen Blockes im Schnitt alle 10 Minuten erfolgt, ist es möglich die Dauer $d$ bis zum erreichen der in Locktime angegeben Blockhöhe $b_l$ in Abhängigkeit der aktuellen Blockhöhe $b_a$ approximieren: $d = 10min \cdot (b_l - b_a)$.
+
+%TODO Tabelle mit allen Daten im Überblick: Name des Feldes | Größe | Byte-Order | Kurze Beschreibung
+%TODO Endianess untersuchen (juhu...)
+\subsubsection{Inputs}
+\begin{wrapfigure}[11]{r}{4cm}
+	\vspace{-1.2cm}
+	\centerline{\includegraphics[scale=0.4]{pics/transaktionen/input.pdf}}
+	%\caption{Transaktionsübergreifende Informationen}
+	%\label{fig:transaction_information}
+\end{wrapfigure}
+Ein Input besteht es aus vier Teilen. Das erste Feld enthält eine Referenz, die eindeutig auf einen erzeugten UTXO innerhalb einer Transaktion zeigt. Sie referenziert das UTXO, das entsperrt und ausgegeben werden soll. Das nächste Feld enthält die Scriptgröße (in Bytes) des signature Script. Das signature Script, auch als unlocking Script bezeichnet, enthält das zur Entsperrung des im ersten Feld referenzierten UTXO notwendige Script. Das letzte Feld dient zur Aktivierung und Umsetzung von absoluten und relativen zeitlichen Einschränkungen innerhalb des referenzierten UTXO, wobei zu beachten ist, dass in Zukunft diesem Feld weitere Bedeutungen zugeordnet werden könnten. Die Verwendung von zeitlichen Einschränkungen auf UTXO-Ebene kann durch die dafür benötigten Instruktionen, \texttt{OP\_CHECKLOCKTIMEVERIFY} und \texttt{OP\_CHECKSEQUENCEVERIFY}, innerhalb des locking Script des referenzierten UTXO festgestellt werden.\\
+Wir befassen uns nun genauer mit der Struktur der einzelnen Felder. Die Referenz zum UTXO ist eine 36 Byte lange Zahl, die sich aus zwei Komponenten zusammensetzt: \ac{TXID} $\parallel$ UTXO-Index. TXID (32 Byte) und UTXO-Index (4 Byte) müssen in little Endian Darstellung vorliegen. Mit diesem Format ist es möglich den Ursprung jedes UTXOs eindeutig anzugeben. Die TXID ist der Hash einer serialisierten Transaktion (siehe Abschnitt \ref{subsub:tx_serialisierung}), welcher diese somit (praktisch) eindeutig repräsentiert. Die TXIDs aller finalisierten Transaktionen sind in der Blockchain enthalten. Somit ist jede finalisierte Transaktion durch Angabe deren TXID zu finden. Dieser Prozess wird von Bitcoin Clients oft durch die Indexierung aller TXIDs optimiert. Der UTXO-Index ist die Position des UTXO in der Liste der UTXOs innerhalb der referenzierten Transaktion, beginnend bei 0. Mit Hilfe der Referenz holt jeder Client für die Verifikation einer Transaktion den UTXO selber. Somit sucht jeder Client selbständig nach dem Guthaben und dem dazugehörigen locking Script. Dies geschieht mit Hilfe der UTXO-Menge, denn das suchen nach einem UTXO in der Blockchain ist zeitintensiv. Wesentlich zeitintensiver ist jedoch der Prozess zu prüfen, ob ein UTXO nicht bereits ausgegeben wurde, da im Grunde genommen dafür alle nach der Erstellung des UTXO finalisierten Transaktionen untersucht werden müssen. Da die UTXO-Menge alle aktuell gültigen (und somit noch nicht ausgegebenen) UTXOs enthält, beschleunigt deren Verwendung diesen Prozess maßgeblich. Abbildung \ref{fig:transaction_reference} zeigt eine Referenz in einem Input einer Transaktion (die TXIDs existieren wirklich). Die Graphik soll im wesentlichen vermitteln, das UTXOs die ausgegeben werden immer in einer alten bereits finalisierten Transaktion enthalten sind und referenziert werden. Zusätzlich soll das Auffinden des UTXO mit Hilfe der Referenz veranschaulicht werden. Bei der Betrachtung fällt wahrscheinlich nebenbei auf, dass zu einem die TXID in den Überschriften in big Endian Darstellung, in der Referenz innerhalb des Inputs allerdings in little Endian Darstellung angegeben ist. Das liegt daran, dass die TXID ein Hash in big Endian Darstellung ist und Bitcoin Clients oder Blockexplorer diesen überlichweise auch so anzeigen. In den Inputs wird jedoch vom Bitcoin Protokoll vorgegeben, in welcher Darstellung die Daten zu halten sind. Daran sollte man sich auch halten, denn aus einer Transaktion eine valide TXID zu berechnen funktioniert nur, wenn die Darstellung der Transaktion intern dem Protokoll von Bitcoin entspricht. Die Unterschiede zwischen Darstellung und interner Repräsentation der Daten ist somit dringend zu berücksichtigen. \\
+
+\begin{figure}[h]
+    \centerline{\Ovalbox{\includegraphics[scale=0.26]{pics/transaktionen/transaction_reference.pdf}}}
+    \caption{Referenz innerhalb eines Input einer Transaktion}
+    \label{fig:transaction_reference}
+\end{figure}
+Das nächste Feld nach der Referenz enthält die Scriptgröße. Diese ist im CompactSize Format kodiert und hat somit eine Länge von 1,3,5 oder 9 Bytes, wovon 1,2,4 oder 8 Bytes die Scriptgröße des signature Script angeben. Man erinnere sich daran, dass die Kodierung bei einer Länge größer Eins einen Präfix $p$ enthält, gefolgt von der tatsächlichen Information $i$: $p \parallel i$. Die Scriptgröße wird im little Endian Format angegeben, wobei nur die Scriptgröße ohne den Präfix umgewandelt wird: $p \parallel little\_endian(i)$.\\
+Als nächstes folgt das Script mit der im vorherigen Feld angegeben Länge. Das Script wird vollständig unverändert (als Bytefolge) in dieses Feld eingetragen.\\
+Das letzte Feld \glqq Sequence\grqq\ ermöglicht den Umgang mit relativen zeitlichen Anforderungen auf Transaktionsebene und indirekt auch auf UTXO-Ebene. Relativ deshalb, da die Uhr erst zu ticken beginnt, sobald die Transaktion realisiert und somit an die Blockchain angefügt wurde. Weiterhin ist es Notwendig Sequence einen bestimmten Wert zuzuweisen, damit absolute zeitliche Anforderungen auf UTXO-Ebene ausgeführt werden können und die umschließende Transaktion gültig werden kann. Sequence hat einen Wert von $2^{32}-1$, falls keine dieser zeitlichen Anforderungen gegeben sind. Ist Sequence kleiner als $2^{32}-1$, wobei Bit 31 gesetzt ist, wird signalisiert das der referenzierte UTXO absolute Zeitanforderungen (Opcode \texttt{OP\_CHECKLOCKTIMEVERIFY}) enthält. Ist Sequence kleiner als $2^{31}$, wird signalisiert das relative zeitliche Anforderungen bestehen, welche in Sequence definiert sind. Sollten relative Zeitanforderungen gegeben sein, sind diese in den 16 niederwertigsten Bits von Sequence angegeben. Die Zeitanforderung ist als Vielfaches von 512 Sekunden zu interpretieren, falls Bit 22 gesetzt ist. Andernfalls handelt es sich um eine Anzahl an Blöcken, die nach dem Block in dem der UTXO sich befindet an die Blockchain angeheftet werden müssen. Man bedenke das diese Art der relativen Zeitanforderungen nicht verhindert, dass UTXOs in der Transaktion vor Ablauf der zeitlichen Vorgaben ausgegeben werden. Sie schützt lediglich davor, das Besitzer der (vollständig signierten) Transaktion diese in ihrer Gesamtheit ausführen, bevor das UTXO in dem Sequence gesetzt ist genügend gealtert ist. Es ist möglich einem UTXO bei der Erzeugung eine relative Zeitanforderung hinzuzufügen, indem man den Opcode \texttt{OP\_CHECKSEQUENCEVERIFY} dem Script hinzufügt. Man beachte, dass der Opcode alleine nicht die Zeitanforderung prüft, sondern sicherstellt das Sequence entsprechend gesetzt ist. Diese Erkenntnis ist wichtig, denn sie zeigt, das Sequence alleine für relative Zeitanforderungen relevant ist und der Opcode \texttt{OP\_CHECKSEQUENCEVERIFY} lediglich einen Abgleich mit Sequence und der im Script definierten Zeitanforderung durchführt. Es ist Möglich, das zukünftig weitere Informationen in dieses Feld kodiert werden, welche weitere Möglichkeiten eröffnen.
+% Merke:
+% nLocktime: absoluter Zeitlock Transaktion
+	% CLTV (absolut UTXO zeitlock) - vergleicht mit nLocktime, ABER: nLocktime ist der einzige Faktor der beim Minen geprüft wird
+% Sequence: relativer Zeitlock Transaktion
+	% Wird bei einem Input angegeben
+	% Gültig für Transaktion, aber gleicher UTXO kann in anderer Transaktion ausgegeben werden (deswegen Transaktionsübergreifend)
+	% Bedingung: UTXO_Mining_Time/block + Sequence_timelock < Current time/block
+	% CSV: UTXO-Level timelock
+		% PRÜFT NICHT SELBER !!!!
+		% CSV vergleich mit Sequence -> Sequence realisiert timelock!
+			% Gescheiteter Vergleich = Failure
+			% --> Das führt dazu, das das UTXO in keiner Transaktion vor Ablauf des Zeitkonstraint ausgegeben werden kann
+
+
+\subsubsection{Outputs}
+\begin{wrapfigure}[11]{r}{4cm}
+	\vspace{-1.2cm}
+	\centerline{\includegraphics[scale=0.4]{pics/transaktionen/output.pdf}}
+	%\caption{Transaktionsübergreifende Informationen}
+	%\label{fig:transaction_information}
+\end{wrapfigure}
+Ein Transaction Output enthält ein Guthaben und ein locking Script, dessen Lösung es zur Freigabe des Guthabens bedarf. Die Größe des locking Scripts ist enthalten, damit bei der Übertragung einer Transaktion gewiss ist, wie viele der folgenden Bytes das locking Script einnimmt und somit wo der Transaction Output endet. Obwohl es mittlerweile mehrere Standardformate für locking Scripts gibt (P2PK, P2PKH, P2SH, P2WSH, etc.), ist das Format nicht als Information im Transaction Output enthalten. Es liegt in der Verantwortung der Wallet-Software herauszufinden, um welchen Scripttyp es sich handelt und entsprechend mit den notwendigen Informationen ein geeignetes unlocking Script zu erzeugen.
+
+\subsubsection{Gebühren}
+Die Ausführung von Transaktionen stoßen freiwillige Teilnehmer (Miner) des dezentralen Netzwerks von Bitcoin (gegen eine potentielle Gebühr) an. Eine Transaktion ist finalisiert, sobald sie in einem gültigen Block der Blockchain enthalten ist. Wie das konkret abläuft wird in Kapitel \ref{cpt:blockchains} erklärt. Wer diesen Block erzeugt und somit die Transaktion bzw. die darin enthaltenen Zustandsänderungen am Bitcoin-Zustand $\sigma$ vorschlägt, ist genauer in Kapitel \ref{cpt:Konsensfindung} beschrieben. Für den Vorschlag eines gültigen Blocks erhält der Ersteller eine Belohnung, die sich aus einem (über lange Zeit stufenartigem ändernden) Festbetrag und der Transaktionsgebühren aller darin enthaltenen Transaktionen zusammensetzt.\\\\
+Wofür werden Transaktionsgebühren benötigt? In einem zentralen System bezahlt man Gebühren für die Dienstleistung des Geldtransfers, in der mehrere Finanzdienstleister die notwendigen Ressourcen dafür (Server, Software, Kundenservice, Kundenschutz, etc.) bereitstellen. In Bitcoin sind ebenfalls nur begrenzt Ressourcen verfügbar, was die mögliche Anzahl an Transaktionen pro Zeitraum ($t \approx 10$ Minuten in Bitcoin) limitiert. Das Beifügen einer Gebühr zur Transaktion versieht diese implizit mit einer Priorität. Diese ist durch die Höhe der Gebühr bestimmt, da dadurch die Belohnung für den Miner steigt, der diese Transaktion in einem gültigen Block inkludiert.\\\\
+Nach der Betrachtung der Transaktion und ihrer Bestandteile (siehe Abbildung \ref{fig:transaction_overview}) fällt auf, dass die Gebühren nicht explizit angegeben sind. Aus dem Wissen das Gebühren enthalten sein müssen folgt, dass diese implizit berechnet werden. Wie könnte diese Berechnung aussehen?\\
+Eine Transaktion enthält Inputs, welche jeweils einen UTXO referenzieren. An jedes UTXO ist ein bestimmtes Guthaben gebunden. Weiterhin enthält eine Transaktion Outputs, wobei jeder Output ein UTXO abbildet. Nachdem das Guthaben aller Outputs von dem Guthaben aller Inputs abgezogen wurde, ergibt sich ein Rest $\geq 0$. Dieser Rest ist die implizite Transaktionsgebühr. Gleichung \ref{eq:txfee} beschreibt diese Berechnung.
+\begin{equation}\label{eq:txfee}
+\begin{split}
+fee &= \Sigma_{i=0}^{\#inputs} \texttt{inputs[i]['reference']['value']}\\
+    &\hspace{0.4cm} - \Sigma_{j=0}^{\#outputs} \texttt{outputs[j]['value']}                
+\end{split}
+\end{equation}
+\subsubsection{Besondere Transaktion: Coinbase Transaktion}
+Nach dem letzten Abschnitt wissen wir, dass Gebühren implizit berechnet werden. Allerdings ist noch unklar, wie diese Gebühren dem rechtmäßigem Empfänger (dem Miner) zugeschrieben werden. Normalerweise bestimmen die in der Liste der inputs angegebenen UTXOs das potentiell übertragbare Guthaben. Bei den Gebühren ergibt sich das potentiell übertragbare Guthaben allerdings nicht aus explizit angegeben UTXOs, sondern aus dem nicht übertragenen Guthaben (siehe Gleichung \ref{eq:txfee}). Dementsprechend kann der Miner das Guthaben nach den bislang bekannten Konsensregeln nicht für sich beanspruchen. Aus diesem Grunde existieren weitere Konsensregeln, die es erlauben innerhalb einer besonders geformten Transaktion die Gebühren an einen oder mehrere UTXOs zu binden. Diese Konsensregeln gelten für die erste Transaktion in einem Block, die \glqq Coinbase Transaction\grqq (auch \glqq Generation Transaction\grqq ).\\\\
+Die Coinbase Transaction hat genau einen Input, die \glqq Coinbase\grqq . Syntaktisch folgt der Input den allgemeinen Regeln, semantisch gibt es jedoch Besonderheiten:
+\begin{enumerate}
+\item Der Input referenziert das UTXO mit dem Index ffffffff$_{16}$ (4 Bytes) aus der TXID 0 (32 Bytes).
+\item Das Unlocking Script fängt mit dem Opcode \glqq 0x03\grqq\ und anschließend der Blockhöhe (3 Bytes, little-endian unsigned integer) an.
+\item Das Unlocking Script enthält maximal 100 Bytes, davon sind die ersten 4 Bytes der Opcode und die Blockhöhe.
+\end{enumerate}
+%\subsubsection{Beispiel}
+\subsection{Serialisierung einer Transaktion}\label{subsub:tx_serialisierung}
+\subsubsection{Transaktions-ID (txid)}\label{subsub:txid}
+% Wird als eindeutige Referenz einer Transaktion verwendet
+% Wie wird sie gebildet?
+\subsection{Konsensregeln}
+
+\section{Ethereum}
+%Ethereum nur explizites Guthaben.
+%Ebenso wie in Bitcoin kann dieses rekonstruiert werden, allerdings stehen nicht die Überträge einzelnt zur Verfügung, sondern der kumulierte Betrag.
+%Die aktuelleste Version aller Guthaben hat jeder Netzwerkknoten, wenn er so konfiguriert wurde im World-State abgespeichert
+\subsection{Die StateDB und der World-State}
+%Schon in Adressen beschrieben, aber hier nochmal darauf eingehen.
+\subsection{Aufbau der Transaktion}
+\subsection{Besondere Transaktion: Interaktion mit Smart Contracts}
+%Definition Smart Contract.
+%Was unterscheidet sich? Man bring einen weltweiten dezentralen Computer zu laufen und bezahlt diesen dafür mit Gebühren. NUR ZUSAMMENFASSEN, DIE EVM UND SMART CONTRACTS SOLLTEN IN EINEM SEPARATEN KAPITEL BESCHRIEBEN WERDEN.
+
+\section{Erweiterte Techniken}
+%Transaktionen offerieren einige, möglicherweiße nicht offensichtliche, zusätzliche Möglichkeiten.
+\subsection{Daten speichern}
+%Wie verewige ich Daten in der Blockchain? Ist das gut oder schlecht, bzw. entspricht das der Idee der Blockchain? Was gilt es zu beachten (z.B. Einschränkungen)
+% Diskussion: Ist das gut? Bloating der Blockchain, dezentrale nodes Zahlen dafür das irgendjemand daten bei ihnen speichert.
+\subsection{Transaktionen invalideren}
+%Wenn das Netzwerk meine Transaktion erstmal empfangen ist diese nicht mehr revidierbar ... oder?
+\subsubsection{In Bitcoin}
+\subsubsection{In Ethereum}
+\subsection{Offline Transaktionen signieren}
+%Wer sich mit Krypto beschäftigt wird entweder paranoid oder paranoid. Moment mal...

@@ -1,0 +1,87 @@
+% Copyright (c) 2020 Harald Heckmann, Thorsten Knoll
+% This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.
+% To view a copy of this license, visit http://creativecommons.org/licenses/by-nc-sa/4.0/
+
+\chapter{Netzwerk} \label{cpt:netzwerk}
+\section{Einleitung}
+\subsection{Eine kleine Geschichte über große Netzwerke}
+Verschiedene Netzwerke, Kommunikationsmedien- und protokolle im zeitlichen Verlauf darstellen.
+\paragraph{Nachrichtenbasierte Kommunikation:}
+Post -> eMail -> Messenger / soziale Netzwerke
+\paragraph{Sprachbasierte Kommunikation:}
+Morsen -> Telefon -> Mobilfunk
+\paragraph{Bild- und Videobasierte Kommunikation:}
+Fernsehen -> Youtube -> Twitch/Skype
+\paragraph{Multifunktionale Netzwerkstrukturen:}
+Internet (TCP/IP) -> Hypertext/WWW -> Web 2.0 und 3.0 (semantik Web)\\
+\\
+Gemeinsamkeiten und Unterschiede:\\
+Unidirektional (Broadcast) -> bidirektional\\
+Live -> Auf Abruf\\
+Schneller, mehr Funktionalität, Services dezentralisiert (Bsp. Twitch)\\
+Globale eindeutige Empfänger IDs\\
+\\
+What's next?\\
+Zentralisiert -> Dezentral (Bsp. Filesharing P2P: robust, gut verfügbar, besser als Single-download)\\
+Werte routen + senden\\
+Internet der Werte\\
+Bitcoin: Eigenschaften aus Kapitel 2.2\\
+\subsection{Bitcoin vs. Ethereum}
+\section{Peer-to-Peer (P2P)}
+\subsection{Topologie}
+- Einzelne Netzwerkknoten sind Peers\\
+- Peers sind lose miteinander gekoppelt (dynamisch)\\
+- Peers haben nicht die kürzesten geographischen Strecken\\ 
+- Struktur als Karte ist eher chaotisch, ein wirres Spinnennetz
+\subsection{Eingehende Verbindungen}
+\subsection{Ausgehende Verbindungen}
+\subsection{Ports}
+- Mainnet\\
+- Testnet3\\
+- Stratum\\
+- Relay Netzwerk\\
+\subsection{Entdecken, vergessen und die Peerliste}
+\subsection{Lokale Datenspeicher}
+- Blockchain\\
+- Mempool\\
+- Waisen\\
+- UTXO-Menge\\
+- Schlüssel
+\subsection{Genesisblock}
+\subsection{Am Netzwerk teilnehmen}
+\newpage
+\section{Gossip Protokoll}
+\subsection{Neuigkeiten von der Kaffeemaschine}
+\subsection{Vollständigkeit und Konvergenz}
+\section{Alles wird verifiziert}
+\subsection{Nur das Protokoll zählt}
+\section{Die Relay Netzwerke}
+\section{Das Stratum Protokoll}
+- Basis ist das getwork-Protokoll für polled mining.\\
+- Ursprünglich als Lightweight Protokoll für Electrum entwickelt.\\
+- Gute Verwendbarkeit auch für Mining Aufgaben.\\
+- TCP-sockets, JSON-RPCs, zeilenbasiert -> also so einfach wie möglich\\ 
+- BIP in writing\\
+\section{Konfiguration eines Knotens}
+\subsection{Vollständiger Knoten}
+\subsection{Validator Knoten}
+\subsection{Mining Knoten und Pools}
+\subsection{Simple Payment Verfifcation Knoten (SPV)}
+\section{Nachrichten}
+\newpage
+\section{Kommunikation}
+\subsection{Handshake}
+\subsection{Inventory}
+\subsection{Block-Veröffentlichung}
+\subsection{Alarmsystem}
+\subsection{ZeroMQ}
+\subsection{IRC-Channels}
+\section{Remote Procedure Calls (RPC)}
+\subsection{Ports}
+\subsection{Bitcoin Core Client}
+\subsection{Eigene Anwendungen}
+\section{Lightning Network}
+\subsection{Die Idee}
+\subsection{Der RFC}
+\subsection{Ausblick}
+

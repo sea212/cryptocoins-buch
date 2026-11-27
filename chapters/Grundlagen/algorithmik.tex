@@ -1,0 +1,886 @@
+% Copyright (c) 2020 Harald Heckmann, Thorsten Knoll
+% This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.
+% To view a copy of this license, visit http://creativecommons.org/licenses/by-nc-sa/4.0/
+
+\chapter{Algorithmik} \label{cpt:algorithmik} \index{Algorithmik}
+Die ersten Bausteine auf dem Weg zur kryptografischen Währung sind Algorithmen. Für die meisten Kryptowährungen wurden keine grundlegend neuen Algorithmen entwickelt, sondern auf bekannte und bewährte Algorithmen aufgebaut. Die in diesem Kapitel vorgestellteten Algorithmen sind in der Informatik weit verbreitet, gut dokumentiert und analysiert. An manchen Stellen mag daher die hier gewählte Darstellungstiefe nicht zum vollständigen Verständnis der Algorithmen ausreichen. Für intensivere Recherche zu einzelnen Algorithmen können die referenzierten und im Anhang aufgelisteten Quellen zugezogen werden. Viele Beispiele sollen an den schwierigen Stellen zum allgemeinen Verständnis helfen.\\
+\begin{wrapfigure}{r}{3.6cm}
+	\centerline{\Ovalbox{\includegraphics[scale=0.08]{pics/wuerfel.pdf}}}
+	\caption{Würfel}
+	\label{fig:wuerfel}
+\end{wrapfigure}	
+Da die Basis vieler kryptographischer Verfahren auf der Erstellung möglichst guter Zufallszahlen beruht, fängt der Einstieg in die Algorithmik hier mit der allgemeinen Betrachtung von Zufall, Entropie und der Erstellung von zufälligen Zahlen an: Wie kann ein deterministisch rechnender Computer gute Zufallszahlen bereitstellen? Und was sind überhaupt gute Zufallszahlen? \newline
+\\
+Die Verwendung von Hashalgorithmen ist der vielleicht am häufigsten verwendete Bestandteil in Kryptowährungen. Hashing wird für Adressen, Transaktionen, Blöcke, Blockchains, Suchbäume, Proof-Systeme und noch so einiges Weiteres in Kryptowährungen verwendet. Hier werden im zugehörigen Kapitel die Problemstellung von Hashalgorithmen und deren wichtigsten Eigenschaften besprochen. Die Algorithmen der SHA-Familie werden ausführlich beschrieben und daraus Ableitungen für andere Hash-Funktionen aufgezeigt.\newline
+\\
+Mit Public Key Kryptographie können nicht nur Informationen verschlüsselt und entschlüsselt, sondern auch Signaturen und deren Verifikationen durchgeführt werden. Signieren und verfizieren ist eine der Grundlagen jeder einzelnen Transaktion in Kryptowährungen. Nur wer im Besitz eines privaten Schlüssels (Private Key) ist, kann eine gültige Transaktion unterzeichnen (signieren). Dieser Mechanismus sichert unter anderem die Kontrolle jedes Benutzers über sein Guthaben. Das Konzept von Signaturen und Verfikationen wird anhand von Beispielen und mit möglichst geringem Einsatz von Mathematik anschaulich erläutert. So ganz ohne Matehmatik geht es dann aber auch nicht.\newline
+\\
+Elliptische Kurven Kryptographie (ECC) wird in Kryptowährungen hauptsächlich für die Erzeugung der öffentlichen Schlüssel (Public Key) und für Signaturen verwendet. Das Konzept von Signaturen in Verbindung mit ECC wird als ECDSA (Elliptic Curve Digital Signature Algorithm) bezeichnet. Eine anschauliche Erläuterung mit geometrischen Konstruktionen über elliptische Kurven zeigt die Addition und Multiplikation von Punkten in den Kurven. Die Signatur und Verifikation mittels ECDSA wird analog zu den vorherigen Signatur-Beispielen aufgebaut und erklärt.\newpage
+\section{Zufallszahlen} \label{sec:zufall} \index{Zufallszahlen}
+\subsection{Einleitung}
+Die meisten Verfahren der modernen Kryptographie setzen zufällig gewählte Zahlen als notwendige Bedingung voraus. Menschen haben für die Erzeugung von zufälligen Zahlen bewährte Methoden und Hilfsmittel entwickelt. Für Ja-/Nein-Entscheidungen ist das Prinzip eines Münzwurfs bekannt. Die eine Seite der Münze wird auf die Antwort "`Ja"' und die andere Seite auf die Antwort "`Nein"' abgebildet. Für Gesellschaftsspiele sind 6-seitige Würfel beliebt und in Rollenspielen werden sogar Würfel mit wesentlich mehr Seiten verwendet (z.Bsp. W20 mit 20 Seiten). Somit könnte für Erzeugung einer computerverwendbaren Zufallszahl mit 256 Bit Länge durchaus eine Münze 256 mal geworfen, die einzelnen Ergebnisse notiert ("`0"' für Kopf, "`1"' für Zahl) und zu einer Zufallszahl konkateniert werden. Dieses Vorgehen ist aber nur schlecht automatisierbar und ein Computer kann es nicht (oder nur mit sehr großem Aufwand, Bsp. Münzwurf-Roboter) alleine ausführen. Daher stellt sich die Frage, ob und wie Computer würfeln können. Im Folgenden Kapitel gehen wir dieser Frage etwas genauer nach. Über allgemeine Betrachtungen zu Zufall lernen wir die Definition von Entropie nach Claude Shannon kennen. Aus der Entropie können sogenannte Entropiequellen für Computer definiert werden. Und aus einem Vergleich dieser Entropiequellen mit den notwendigen Eigenschaften für kryptographisch sichere Zufallszahlen ergibt sich die Algorithmik für Zufallszahlengeneratoren. Verschiedene Klassen von Algorithmen zur Zufallserzeugung (Random Number Generators, RNGs) werden erläutert und daran weitere, notwendige Eigenschaften für diese Algorithmen definiert. Das Beispiel eines kryptographisch sicheren Zufallszahlengenerators im Kernel von Linux-Systemen (\texttt{/dev/urandom}) beschliesst dieses Kapitel.
+\subsection{Zufall} \index{Zufall} 
+Eine gute ausgeprägte menschliche Fähigkeit ist das Erlernen und Erkennen von visuellen Strukturen und Mustern. Oft reichen hierbei unvollständige Informationen zur Identifizierung. Von alltäglichen Gegenständen (z.Bsp. Haus, Baum, Auto) sind Teile eines Umrisses ausreichend, um diese zu erkennen. Weniger intuitiv für Menschen ist die Erkennung von mathematischen Strukturen und Mustern. Ganze Bücher mit Knobel- und Rätselaufgaben zum Thema der Erkennung und Fortführung mathematischer Reihen wurden veröffentlicht. Ein visuelles Beispiel dafür ist in Abbildung \ref{fig:mustererkennung} dargestellt. Das linke und mittlere Muster ist jeweils recht einfach zu identifizieren. Aber erkennen Sie das auf der rechten Seite dargestellte Muster und könnten die nächste Zeile bestimmen?
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.6]{pics/mustererkennung.pdf}}}
+	\caption{Menschliche Mustererkennung}
+	\label{fig:mustererkennung}
+    \index{Mustererkennung}
+\end{figure}\\  
+Das Muster auf der rechten Seite ist eine Darstellung der Primzahlen bis zur Zahl 24 (2, 3, 5, 7, 11, 13, 17, 19, 23). In einer Formel ausgedrückt wäre das: \[x + 5*y = Primzahl\]
+Immer wenn Menschen kein Muster erkennen, stellt sich die Frage nach der eventuellen Zufälligkeit des Dargestellten oder Beobachteten. Im obigen Beispiel ist das Wissen um die Berechnung der Muster der Unterschied zwischen der Wahrnehmnung als Zufall oder Nicht-Zufall. Somit ist Zufall oft eine subjektive Größe, abhängig von der Wissensbasis um das zugrunde liegende Berechnungsmodell. Je weniger über das Berechnungsmodell bekannt ist, umso zufälliger erscheinen die Ereignisse. Ob das Ergebnis eines fairen Würfelwurfs echter Zufall ist oder nicht, ist eine hier nicht zu klärende und teils philosophische Fragestellung. Für uns reicht allerdings die Beobachtung aus, dass wir mit unseren Mitteln keine Vorhersage über den Ausgang des Würfelwurfs treffen können. In Worten der Informatik ausgedrückt, gibt es keinen effizient berechenbaren Algorithmus (in polyniomeller Zeit berechenbar) für die Vorhersage der zukünftigen Würfelergebnisse. Die Unvorhersehbarkeit reicht also in diesem Fall als Annahme einer Zufälligkeit.\index{Zufälligkeit} Damit haben wir auch die erste Eigenschaft für kryptographisch sichere Zufallszahlen gefunden, die Unvorhersehbarkeit. Im Folgenden wird, basierend auf der Unvorhersehbarkeit eines fairen Würfels, die Kenngröße der Entropie eingeführt.
+\subsection{Entropie}\label{sub:entropie}\index{Entropie}
+Sei $W$ ein fairer 6-seitiger Würfel mit den Ereignissen (Einzelne Würfe)
+\[e_{i} = i \text{ ,mit } i = 1,...,6\]
+$W$ ist eine gedächtnislose Quelle, da das Ereignis jedes einzelnen Wurfs nicht von vorherigen Würfen abhängt. Durch die Fairness des Würfels sind die Auftrittswahrscheinlichkeiten $p$ der 6 Ereignisse\index{Gedächtnislose Quelle} 
+\[p_{i} = p(e_{i}) = \frac{1}{6} \text{ mit } i=1,...,6 \text{ und } \sum\limits_{i=1}^6{p_{i}}=1\text{ .}\]
+Schon im Jahr 1948 hat Claude E. Shannon mit seiner Arbeit zu Informationstheorien \cite{shannon1948} den Begriff der Entropie geprägt. Entropie ist ein Maß für den mittleren Informationsgehalt einer Nachricht und kann auch als Kenngröße für die Zufälligkeit einer Quelle interpretiert werden. Nach ihm ist auch die Grundeinheit der Entropie als 1 Shannon benannt.\index{Mittlerer Informationsgehalt}\index{Zufälligkeit}\newline
+\begin{defin}{Entropie einer gedächtnislosen Quelle}{entropie}
+Sei $X$ eine gedächtnislose Quelle, mit $n$  möglichen Ereignissen $e_{1},e_{2},...,e_{n}$ und deren Auftrittswahrscheinlichkeiten $p_{1},p_{2},...,p_{n}$. Dann ist
+\[H(X) = \sum\limits_{i=1}^n{(p_{i} log_{2}(\frac{1}{p_{i}}))}\]
+die \textbf{Entropie xon $X$ (Einheit: Shannon)}.
+\end{defin}
+\noindent Für einen fairen Münzwurf $M$ mit den Auftrittswahrscheinlichkeiten\\ $p_{Kopf} = p_{Zahl} = \frac{1}{2}$ ergibt sich: 
+\[H(M)=\text{1 Shannon (Sh)}\]
+Für den weiter oben definierten fairen Würfel W ergibt sich: 
+\[H(W) = \sum\limits_{i=1}^6{\frac{1}{6} log_{2}(\frac{1}{\frac{1}{6}})} = log_{2}(6) \approx{ 2,584963 \text{ Sh}}\]
+Eine faire Münze hat also die Entropie 1 Shannon und ein fairer 6-seitiger Würfel ca. 2,58 Shannon. Das entspricht auch in etwa der intuitiven Erwartung, dass ein Würfel mit 6 Ausgangsmöglichkeiten mehr Zufall liefern kann als eine Münze mit nur 2 Ausgangsmöglichkeiten. Außerdem ist 2,58 die rechnerische Anzahl an benötigten bits, um 6 mögliche, verschiedene Zahlen zu kodieren. Für einen Münzwurf (zwei mögliche Ergebnisse) ist ein bit zur Kodierung ausreichend.\newline\newline
+\textbf{Anmerkungen zu Herleitung und Interpretation der Entropie: }\newline
+In \cite{shannon1948} leitet Shannon die Entropie aus der "`Verringerung der Ungewissheit"' her. Dabei entsteht der Bezug zur Logarithmusbasis 2. Prinziell würden alle Betrachtungen zur Entropie auch zu anderen Logarithmusbasen funktionieren. Ein Vorteil der Basis 2 ist die Interpretation der Entropie als mittlerer Informationsgehalt im Bezug zum Binärsystem. Die Grundeinheit 1 Shannon ist damit gleich 1 bit Information. Der Wurf des fairen Würfels W enthält einen Informationsgehalt von ca. 2,58 Sh = 2,58 bit und der Wurf der fairen Münze $M$ enthält genau 1 bit Informationsgehalt.
+\subsection{Entropiequellen in Computern} \label{sub:entropiequellen} \index{Entropiequellen}
+Albert Einstein schrieb in seinen Diskussionen mit Max Born über Quantenmechanik den berühmten Satz "`Gott würfelt nicht."'. Auch Computer würfeln nicht. Bei gleichen Eingaben berechnen Algorithmen immer wieder reproduzierbare, gleiche Ausgaben. In der Algorithmik ist diese Eigenschaft als Determiniertheit bezeichnet.\index{Determiniertheit} Es kann also keinen rein algorithmisch begründeten Zufallszahlengenerator geben. Für computerbasierte Zufallsgeneratoren werden daher spezielle Entropiequellen benötigt \cite{paar2016krypto}. Als Entropiequellen können Ereignisse mit zeitlich messbarem, nicht vorhersehbaren Abständen verwendet werden. So zum Beispiel 
+\begin{itemize}
+	\item{Netzwerkverkehr in Computernetzwerken}
+	\item{Benutzereingaben, Maus, Tastatur}
+	\item{Festplattenzugriffe und Interrupt Timings}
+	\item{Physikalische Vorgänge in elektronischen Schaltungen}
+	\item{Takt-Jitter, thermisches Rauschen}
+\end{itemize}
+Um die Entropie aus diesen Quellen nutzen zu können, sind sehr genaue zeitliche Messungen notwendig. Diese werden im Besten Fall vom Betriebssystem über taktgenaue Zähler realisiert. So werden zum Beispiel bei Festplattenzugriffen die einzelnen Suchzeiten für einen Datenblock gemessen. Diese sind bei herkömmlichen Hard-Disk-Drives (HDDs, mechnische Festplatten) von Zugriff zu Zugriff ausreichend unterschiedlich (durch physikalische Vorgänge in der HDD) um von einer Entropiequelle zu sprechen. \\ \\
+\textbf{Entropiepools:}\index{Entropiepools}\\
+Entropiepools sind Sammelbecken für Entropie. Die Entropie aus einzelnen Quellen wird in Entropiepools zusammengemischt. Jedesmal, wenn eine Quelle neue Entropie liefern kann, wird diese über einen Algorithmus zum pool gemischt. Die Mischalgorithmen sollten schnell berechenbar sein, möglichst den gesamten Wertebereich des Entropiepools ausgeben und eine Verschleierung der Eingabedaten bieten. Hierfür werden gerne schnell berechenbare Hashfunktionen, Stream-Ciphers oder CRC-ähnlichec Funktionen (Cyclic Reduncancy Codes) verwendet.\\ \\ 
+\textbf{Beispiel: Random.org}\\
+Eine beliebte Webseite für die einfache Erzeugung von Zufallszahlen ist\\ \url{https://random.org}.\\
+Dort können seit 1998 Zufallszahlen in beliebiger Menge erzeugt werden. Die Entropiequelle für die erzeugten Zahlen ist atmosphärisches Rauschen. Dieses Rauschen ist nicht vorhersehbar und und bietet beliebig viel Entropie für die Erzeugung von echten Zufallszahlen. Seit 1998 wurden mit random.org mehr als 1,6 Billionen Zufallszahlen erzeugt.
+\subsection{Eigenschaften von kryptographisch sicheren Zufallszahlen} \label{sub:zufallseigenschaften}
+Mit dem Wissen um Zufälligkeit und Entropie können nun Eigenschaften für kryptographisch sichere Zufallszahlen definiert werden:\newline\newline
+\textbf{Gleichverteilt (uniform):}\index{Gleichverteilt}\index{Uniform}\\
+Für Zufallszahlen wird ein Wertebereich definiert, in dem die zu erzeugenden Zufallszahlen liegen sollen. In der Kryptographie wird der Zahlenraum der natürlichen, positiven Zahlen ($\mathbb{N}$) bis zu einer oberen Grenze verwendet. Diese obere Grenze wird als Länge der Zahl in Bits angegeben. Der Wertebereich einer Zufallszahl $z$ der Länge $n$ Bit ist somit definiert als:
+\[z \in \mathbb{N}, 0 \leq z < 2^{n}\]
+\begin{satz}{Entropie-Maximum eines Münzwurfs}{maxentropie}\index{Entropie-Maximum}
+Sei $z_{i}$ eine Zufallszahl der Länge $n$ Bit. Die maximale Entropie ergibt sich, wenn die Auftrittswahrscheinlichkeiten $p(z_{i})$ für alle möglichen Zahlen $z_{i}$ gleichverteilt sind:
+\[p(z_{i}) = \frac{1}{2^{n}} \text{ mit } 0 \leq i < 2^{n}\]
+\end{satz}
+Dieser Satz lässt sich einfach an dem Beispiel einer beliebig unfair manipulierbaren Münze $X$ verdeutlichen. Seien die Auftrittswahrscheinlichkeiten für Kopf ($p_{K}$) und Zahl ($p_{Z}$) frei bestimmbar mit $p_{K} + p_{Z} = 1$.\\ \\
+Aus der Definition für die Entropie ergibt sich durch Einsetzen der Wahrscheinlichkeiten:
+\[H(X, p_{K}) = -p_{K} \cdot log_{2}(p_{K}) - (1 - p_{K}) \cdot log_{2}(1 - p_{K})\]
+In Abbildung \ref{fig:münzwurfentropie} sind zwei wichtige Eigenschaften der Entropie dieses manipulierbaren Münzwurfs zu erkennen. Erstens erreicht die Entropie das Maximum genau bei Gleichverteilung der Auftrittswahrscheinlichkeiten ($p_{Kopf} = p_{Zahl} = 0,5$). Weiterhin sinkt die Entropie des Systems, je wahrscheinlicher eine Seite der Münze bevorzugt wird. Die Entropie entschwindet vollständig, wenn die Münze immer nur auf Kopf oder immer nur auf Zahl fällt ($p_{K} = 1$ oder $p_{K} = 0$).\\
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.45]{pics/coinentropy.png}}}
+	\caption{Münzwurf-Entropie $H(X, p_{K})$}
+	\label{fig:münzwurfentropie}
+    \index{Münzwurf}
+\end{figure}\\
+Das entspricht auch der intuitiven Vorstellung über die Entropie eines Münzwurfs. Wenn immer nur eine Seite der Münze geworfen wird, ist das Ergebnis vollständig vorhersehbar und es tritt kein Zufall auf.\\ \\
+\textbf{Unvorhersehbar (unpredictable) und nicht zurückrechenbar:}\index{Unvorhersehbar}\index{Unpredictable}\index{Nicht zurückrechenbar}\\
+Sei eine Zufallszahl oder eine Folge von Zufallszahlen bekannt, darf es nicht möglich sein die Vorgänger oder Nachfolger dieser Zahlen zu berechnen. Diese Eigenschaft passt intuitiv zur Definition der gedächtnislosen Quelle in Kapitel \ref{sub:entropie}.\\ \\
+\textbf{Unbeschränkt (unlimited):}\index{Unbeschränkt}\index{Unlimited}\\
+Die Anzahl der erzeugbaren Zufallszahlen darf nicht beschränkt sein. Es müssen beliebig viele Zufallszahlen erzeugbar sein.\\ \\
+\textbf{Testsuiten:}\\
+Außer den bisher genannten Eigenschaften sind noch weitere, meist statistische Eigenschaften für kryptographisch sichere Zufallszahlen notwendig. Im Folgenden ist eine Auswahl von Testprogrammen (Testsuites) für erzeugte Zufallszahlen aufgelistet.\\ \\
+\textbf{DieHard und DieHarder:}\index{DieHard}\index{DieHarder}\\
+Im Jahr 1995 veröffentlichte George Marsaglia eine CD voll mit Zufallszahlen. Zusätzlich war auf der CD eine ganze Sammlung von Tests für Zufallszahlen enthalten, die sogenannte "`DieHard"'-Testsuite \cite{diehard1995}. Robert G. Brown hat diese Testsuite unter dem Namen "`DieHarder"' weiterentwickelt und veröffentlicht \footnote{\url{https://webhome.phy.duke.edu/~rgb/General/dieharder.php}}. Die "`DieHarder"'-Testsuite ist sehr umfangreich und gilt als das schweizer Taschenmesser der Zufallszahlentests.\\ \\ 
+\textbf{Maurers Universal Test:}\index{Maurers Universal Test}\\
+Die zu prüfende Eigenschaft in Maurers Universal Test \cite{Maurer92auniversal} ist die Komprimierbarkeit einer Zahlenfolge. Eine stark komprimierbare Zahlenfolge enthält weniger Zufall, als eine nicht (oder wenig) komprimierbare Folge.\index{Komprimierbarkeit}\\
+Der russische Mathematiker Kolmogorow hat Betrachtungen über die Komprimierbarkeit von Informationen und den darauf basierenden Folgerungen über ihre Zufälligkeit entwickelt. Diese Betrachtungen sind als die Kolmogorow Komplexität bekannt.\index{Kolmogorow Komplexität} Ein kurzes Beispiel verdeutlicht die Idee. Seien $m_{1}$ und $m_{2}$ die Bitfolgen
+\[m_{1} = 001100011001000101110011111011000001101111100101110001111010\]
+\[m_{2} = 010101010101010101010101010101010101010101010101010101010101\]
+In $m_{2}$ fällt sofort die Regelmäßigkeit der Wiederholung von $01$ auf. Die Folge könnte auch durch eine Angabe wie (30,"'01"') ausgedrückt werden. Sie ist damit komprimierbar. Für $m_{1}$ ist eine solche Komprimierung nicht einfach zu erkennen. Der Informationsgehalt von $m_{2}$ ist vermutlich höher. Inituitiv sieht $m_{1}$ "`zufälliger"' aus als $m_{2}$. Diese Eigenschaft der Komprimierbarkeit von beliebigen Objekten ist die Idee der Kolmogorov Komplexität. Sie ist nicht als Zahl zu berechnen, aber es kann bewiesen werden, dass untere Schranken existieren. Die Kolmogorov Komplexität ist, im Gegensatz zur Entropie von Shannon, nicht an eine Objektmenge (z.Bsp. Ausgabe-Wertebereich einer Funktion) gebunden, sondern ist Objekt inhärent.\\ \\ 
+\textbf{NIST-Liste:}\\
+NIST pflegt eine Zusammenstellung bekannter Tests für Zufallszahlen.
+\footnote{\url{https://csrc.nist.gov/projects/random-bit-generation/documentation-and-software/guide-to-the-statistical-tests}}
+\subsection{Zufallszahlengeneratoren (RNGs)}\index{Zufallszahlengeneratoren}\index{RNG}
+Zufallszahlengeneratoren (Random Number Generator, RNG) sind Algorithmen, um Zufallszahlen zu erzeugen. Wie weiter oben beschrieben, sind Algorithmen deterministisch und können daher keine Entropie selbst erzeugen. Ein RNG erzeugt also keinen Zufall, sondern nutzt Eingaben (sogenannte seeds, z.Bsp. Entropiequellen) um daraus Zufallszahlenfolgen mit den oben beschriebenen Eigenschaften zu erzeugen.\index{Seed} In den nächsten Kapiteln werden verschiedene Varianten von RNGs beschrieben und es wird aufgezeigt, welche davon für kryptographische Anwendungen (z.Bsp. Kryptowährungen oder Public-Key-Kryptographie) verwendbar sind.\\ \\
+Bevor wir uns diese RNG-Algorithmen ansehen, werden in zwei Beispielen die prinzipiellen Fehlermöglichkeiten in der Entwicklung von RNGs besprochen. Für beide Beispiele nehmen wir wieder einen fairen 6-seitigen Würfel als Entropiequelle an. Diesmal sollen größere Zufallszahlen als die Würfelergebnisse $1,..,6$ erzeugt werden. Dazu wird der Würfel jeweils zwei mal nacheinander geworfen und danach mit einem Algorithmus zu einer größeren Zufallszahl verarbeitet.\\ \\
+\textbf{Beispiel 1: Schlechter RNG aus 2 Würfelwürfen:}\\
+Sei $W$ ein fairer 6-seitiger Würfel, der zweimal geworfen wird und die Entropiequelle für den $RNG_{schlecht}$ ist. Außerdem seien $w_{1}$ und $w_{2}$ die einzelnen Ergebnisse der Würfe. Der Algorithmus zur Bestimmung einer Zufallszahl sei 
+\[RNG_{schlecht} = w_{1} + w_{2} \text{  (Einfache Addition der Ergebnisse).}\]
+Damit ergeben sich die Auftrittswahrscheinlichkeiten aus $RNG_{schlecht}$ zu:
+\begin{center}
+\begin{tabular}{c|c|c|c|c|c|c|c|c|c|c|c}
+$RNG_{schlecht}$ & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12\\
+\hline
+$p(RNG_{schlecht})$ & $\frac{1}{36}$ & $\frac{2}{36}$ & $\frac{3}{36}$ & $\frac{4}{36}$ & $\frac{5}{36}$ & $\frac{6}{36}$ & $\frac{5}{36}$ & $\frac{4}{36}$ & $\frac{3}{36}$ & $\frac{2}{36}$ & $\frac{1}{36}$\\ 
+\end{tabular}
+\end{center}
+Die Entropie von $RNG_{schlecht}$ ist:
+\begin{align*}
+H(RNG_{schlecht}) &= 2\frac{1}{36}log_{2}(36) + 2\frac{2}{36}log_{2}(18)\\
+		          &+ 2\frac{3}{36}log_{2}(12) + 2\frac{4}{36}log_{2}(9)\\
+		          &+ 2\frac{5}{36}log_{2}(\frac{36}{5}) + 1\frac{6}{36}log_{2}(6)\\
+                  &\approx 3,27 \text{ bit}
+\end{align*}
+Der $RNG_{schlecht}$ erzeugt Zahlen aus dem Wertebereich von 2 bis 12, wobei die Zahl 7 die höchste Auftrittswahrscheinlichkeit hat. Die Gesamtentropie beträgt 3,27 bit. Es fällt auf, dass die Eigenschaft der Gleichverteilung nicht gegeben ist und die Gesamtentropie nur wenig über der Entropie eines einzelnen Würfelwurfs ($\approx 2,58$ bit) liegt.\\ \\   
+\textbf{Beispiel 2: Guter RNG aus 2 Würfelwürfen:}\\
+Wieder sei $W$ ein fairer 6-seitiger Würfel, der zweimal geworfen wird und die Entropiequelle für den $RNG_{gut}$ ist. Außerdem seien $w_{1}$ und $w_{2}$ wieder die einzelnen Ergebnisse der Würfe. Der Algorithmus zur Bestimmung einer Zufallszahl sei 
+\[RNG_{gut} = w_{1} \cdot 6^{1} + w_{2} \cdot 6^{0} \text{ .}\]
+Damit ergeben sich die Auftrittswahrscheinlichkeiten aus $RNG_{gut}$ zu:
+\begin{center}
+\begin{tabular}{c|c|c|c|c|c|c|c|c|c|c|c}
+$RNG_{gut}$ & 11 & 12 & 13 & 14 & 15 & ... & 62 & 63 & 64 & 65 & 66\\
+\hline
+$p(RNG_{gut})$ & $\frac{1}{36}$ & $\frac{1}{36}$ & $\frac{1}{36}$ & $\frac{1}{36}$ & $\frac{1}{36}$ & ... & $\frac{1}{36}$ & $\frac{1}{36}$ & $\frac{1}{36}$ & $\frac{1}{36}$ & $\frac{1}{36}$\\ 
+\end{tabular}
+\end{center}
+Die Entropie von $RNG_{gut}$ ist:
+\begin{align*}
+H(RNG_{gut}) &= \sum\limits_{i=1}^{36}{\frac{1}{36}log_{2}(36)}\\ 
+             &\approx 5,17 \text{ bit}
+\end{align*}
+$RNG_{gut}$ erzeugt einen Wertebereich der Zahlen 11 bis 66 zur Zahlenbasis 6. Das sind 36 mögliche, verschiedene Zahlen.
+Im Vergleich zu $RNG_{schlecht}$ ist zu bemerken, dass die Entropie von $RNG_{gut}$ beim Doppelten der Entropie eines einzelnen Würfelwurfs ($\approx 2,58$ bit) liegt, die Auftrittswahrscheinlichkeiten gleichverteilt sind und der Ausgabe-Wertebereich mehr als drei mal so groß ist. Somit "`verliert"' $RNG_{schlecht}$ vorhandene Entropie aus den zwei Würfelwürfen, während $RNG_{gut}$ die gesamte Entropie algorithmisch in Zufallszahlen umwandelt.\\ \\
+Diese Beispiele sollen verdeutlichen, wie einfach vorhandene Entropie aus einer guten Entropiequelle durch ungeschickte Algorithmen verloren gehen kann. Ein Algorithmus kann keine Entropie erzeugen, aber sehr schnell verlieren.
+\subsection{Pseudo-Zufallszahlengeneratoren (PRNGs)}\index{Pseudo-Zufallszahlengen.}\index{PRNG}
+Die einfachste Gruppe von Algorithmen zur Erzeugung von Zufallszahlen sind Pseudo-RNGS (PRNGs). Mit PRNGs werden Zahlenfolgen erzeugt, die zufällig erscheinen, aber nicht alle oben definierten Eigenschaften erfüllen. Die Eigenschaft der Gleichverteilung kann mit PRNGs erreicht werden. Da sie aber in den meisten Fällen einfach vorhersehbar und zurückrechenbar sind, sind sie nicht kryptographisch sicher und können nicht für kryptographische Anwendungen verwendet werden.\\ \\
+Ein bekanntes Beispiel für PRNGs sind lineare Kongruenzgeneratoren (\cite{paar2016krypto}).\index{Lineare Kongruenzgeneratoren} Die Ausgabe-Zahlenfolge wird induktiv über eine parametrisierbare Geradengleichung definiert:
+\[s_{0} = seed\]
+\[s_{i+1} \equiv a \cdot s_{i} + b \mod m \text{  , mit } i \in \mathbb{N}, i \ge 0\]
+Die Parameter $a, b, m$ sind hierbei ganzzahlige Konstanten. Der Startwert der Zahlenfolge wird als seed bezeichnet. Als seed könnte eine Zahl aus einer, weiter oben beschriebenen, Entropiequelle verwendet werden. Die Ausgabe-Zahlenfolgen von linearen Kongruenzgeneratoren wiederholen sich periodisch. Und durch die Kenntnis weniger Zahlen aus einer Folge sind die Parameter und der seed einfach berechenbar. Dies ist anhand eines einfachen Beispiels schnell zu erkennen. Sei ein linearer Kongruenzgenerator $PRNG_{linKon}$ definiert als:
+\[s_{0} = 2\]
+\[s_{i+1} \equiv 3 \cdot s_{i} + 4 \mod 5\]
+Dann sind die ersten 10 Elemente der Ausgabefolge:
+\begin{center}
+\begin{tabular}{c|c|c|c|c|c|c|c|c|c|c}
+$s_{0}$ & $s_{1}$ & $s_{2}$ & $s_{3}$ & $s_{4}$ & $s_{5}$ & $s_{6}$ & $s_{7}$ & $s_{8}$ & $s_{9}$\\
+\hline
+2       & 0       & 4       & 1       & 2       & 0       & 4       & 1       & 2       & 0    \\ 
+\end{tabular}
+\end{center}
+Die Periodenlänge beträgt 4. Ist eine komplette Periode bekannt, sind auch alle weiteren Folgezahlen bekannt. Im Allgemeinen reichen meist 4 aufeinanderfolgende Elemente aus, um die Parameter eines beliebigen linearen Kongruenzgenerators zu bestimmen. \cite{schiestl1999}\\ \\
+Angriffe und Angriffsmethoden auf Kongruenzgeneratoren sind vielfältig bekannt und reichen bis zu Arbeiten von James Reeds aus dem jahr 1977 \cite{reeds1977} und Joan Plumstead (1982) \cite{plumstead1982} zurück.\\ \\
+Kongruenzgeneratoren sind in vielen Varianten entwickelt worden. So sind neben den linearen auch quadratische, rückgekoppelte und viele weitere Kongruenzgeneratoren bekannt. In den meisten Programmiersprachen sind Kongruenzgeneratoren in den Standard-Bibliotheken implementiert. Es ist unbedingt davon abzuraten, diese zur Erzeugung von Zufallszahlen für kryptographische Algorithmen zu verwenden. \\ \\
+Wegen der Wichtigkeit dieser Aussage, hier nochmal fettgedruckt:\\
+\textbf{Niemals einen einfachen PRNG für Kryptographie verwenden, auch nicht mit einer noch so guten Entropiequelle als seed!}\\ \\
+Außer Kongruenzgeneratoren gibt es noch viele weitere PRNGs, die auch nicht kryptographisch sicher sind. Eine weitere Beispielkategorie hierfür sind die linearen und rückgekoppelten Schieberegister.\index{Schieberegister} Auch diese Generatoren sind nicht für kryptographische Anwendungen geeignet und werden daher hier nicht ausführlicher behandelt.
+\subsection{Kryptogr. sichere Zufallszahlengen. (CSPRNGs)}\index{Kryptogr. sichere PRNGs}\index{CSPRNG}
+Was also zur Erzeugung von kryptographisch sicheren Zufallszahlen noch fehlt, ist die passende Algorithmik. Wir haben bisher festgestellt, dass eine Entropiequelle (oder ein Entropiepool) nicht ausreicht, um alle notwendigen Eigenschaften an kryptographisch sichere Zufallszahlen zu erfüllen. Hauptsächlich werden die Kriterien des Ausgabe-Wertebereichs und dessen Gleichverteilung von reinen Entropiepools noch nicht erfüllt. Außerdem wurde aufgezeigt, dass einfache PRNGs die Vorhersagbarkeits- und Zurückrechenbarkeits-Kriterien verletzen. Daher werden im Folgenden erst nochmals die notwendigen Eigenschaften von Zufallszahlen wiederholt und danach zusätzlich neue Anforderungen an kryptographisch sichere Algorithmen (Cryptographic safe random number generators, CSPRNGs) definiert. Wie diese Anforderungen zu erfüllen sind, wird in der Konstruktion solcher CSPRNGs beschrieben. Nach einer ausgewählten Übersicht über Standard-Algorithmen werden die besprochenen Punkte am Beispiel der Implementierung von \texttt{/dev/urandom} im Linux-Kernel (ab Version 4.8) aufgezeigt.\\ \\
+\textbf{Zufallszahlen-Eigenschaften:}\index{Zufallszahlen: Eigenschaften}\\
+Auch CSPRNGs müssen die Eigenschaften von kryptographisch sicheren Zufallszahlen erfüllen. Daher sind diese hier nochmals aufgelistet (ausführlichere Beschreibung in Kapitel \ref{sub:zufallseigenschaften}):
+\begin{itemize}
+    \item{Festgelegter, meist großer Ausgabe-Wertebereich}
+    \item{Gleichverteiltung über den Wertebereich}
+    \item{Unvorhersehbar und nicht zurückrechenbar}
+    \item{Unbeschränkt}
+\end{itemize}
+Weiterhin müssen die erzeugen Zufallszahlenfolgen die, auch in Kapitel \ref{sub:zufallseigenschaften} genannten, Testsuiten erfüllen.\\ \\
+\textbf{Anforderungen an den Algorithmus:}\\
+Wenn innere Zustände des Algorithmus aufgedeckt (oder erraten) werden, darf es nicht möglich sein (in polynomiellem Zeitaufwand, poly-Zeit) die vorherigen Zufallszahlen zu berechnen. Basiert der Algorithmus auf Entropiequellen als seeds, dürfen auch zukünftige Zufallszahlen nicht (in poly-Zeit) berechenbar sein.\\ \\
+CSPRNGs müssen resistent gegen den Next-Bit-Test sein.\index{Next-bit-Test} Unter der Annahme, dass der seed nicht bekannt ist, darf aus einer bekannten Bitfolge bis zum i-ten Bit nicht das nächste Bit (i+1) in poly-Zeit berechnbar sein. Dieser Test wurde von Andrew C. Yao im Jahr 1982 veröffentlicht \cite{Yao1982}. 1992 haben A.W.Schrift und A.Shamir eine Weiterentwicklung zum "`Universal Next Bit Test"' veröffentlicht \cite{NextBitText1992}.\index{Universal Next-bit-Test} Dieser Test bietet eine Erweiterung der Testmöglichkeiten für beliebige Entropiequellenmodelle, selbst wenn für die Quellen die Eigenschaft der Gleichverteilung nicht vollständig gewährleistet ist.\\ \\
+\textbf{Entropiequellen:}\index{Entropiequellen}\\
+Der Startwert (seed) eines CSPRNG muss aus einer guten Entropiequelle kommen.\index{Seed} Bestenfalls besteht diese Entropiequelle aus der Zusammenfassung mehrerer Entropiequellen zu einem (in Kapitel \ref{sub:entropiequellen} beschriebenen) Entropiepool. Auch hier hat die Gleichverteilung über den gesamten Wertebereich des Entropiepools Einfluss auf die Qualität der erzeugten Zufallszahlen. Es ist dringend zu vermeiden die Systemzeit, Unique-IDs oder ähnlich vorhersehbare Informationen als seed für einen CSPRNG zu verwenden. Üblicherweise wird der Entropiepool vom Betriebssystem durch Zeitmessungen auf der Hardwareebene realisiert (z.Bsp. im Linux-Kernel). Problematisch wird die Entwicklung von guten Entropiequellen auf Computersystemen mit wenig veränderlichen Eingaben. Als Beispiele seien hier eingebettete Systeme und Server-Computer ohne Benutzereingabegeräte genannt. Auch die modernen SSD-Festplatten (Solid-State-Disks) liefern nicht so viel Entropie, wie die bisher verwendeten HDDs (Hard-Disk-Drive).\\ \\
+Einmal mit einem Startwert (seed) initiert, kann ein CSPRNG-Algorithmus dauerhaft weitere Zufallszahlen generieren.\index{Seed} Wird der CSPRNG mit einem neuen seed erneut gestartet, wird dies als Re-seeden bezeichnet. Häufiges Re-seeden des CSPRNG aus einem Entropiepool wird empfohlen, ist aber nicht bei jeder Erzeugung einer neuen Zufallszahl notwendig. Eine etwas ausführlichere Betrachtung dieser Aussage findet im späteren Kapitel \ref{sub:urandom} statt.\\ \\
+\textbf{Konstruktion:}\\
+Durch die höheren Anforderungen ist die Konstruktion von CSPRNGs schwieriger, als die Konstruktion einfacher PRNGs. Während in einfachen PRNGs Kongruenzgeneratoren und Schieberegister als Funktionen ausreichend sind, besteht die Algorithmik für CSPRNGs meistens aus kryptographischen Einwegfunktionen. Im Kapitel \ref{sec:hashing} wird ausführlicher auf die Eigenschaften und Definitionen solcher Einwegfunktionen eingegangen. Die Kerneigenschaft besteht aus der effizienten und schnellen Berechnung eines Ausgabewertes, ohne die Möglichkeit, auch effizient und schnell den Eingabewert zurückrechnen zu können. In der Konstruktion von CSPRGNs häufig verwendete Eiwegfunktionen sind Stromchiffre, Hashfunktionen und speziell für CSPRNGs entwickelte Einwegfunktionen. Einige Beispiele dafür sind im Folgenden unter dem Punkt "`Beispielalgorithmen"' erläutert. In Abbildung \ref{fig:csprngscheme} ist beispielhaft das Schema eines CSPRNG dargestellt.\\ 
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.33]{pics/csprng_schema.pdf}}}
+	\caption{Beispielhafte, schematische Konstruktion eines CSPRNG}
+	\label{fig:csprngscheme}
+    \index{CSPRNG-Konstruktion}
+\end{figure}\\
+Die Entropie für das seeden des CRSPRNG wird häufig durch das Betriebssystem bereitgestellt. Genaue Zeitmessungen über hardwarenahe Ereignisse befüllen einen Entropiepool und aus diesem werden fortlaufend neue seeds für den CSPRNG entnommen (re-seeden). Auf Grund dieser benötigten, hardwarenahen Zeitmessungen ist es schwierig, manchmal sogar unmöglich, in stark abstrahierten Umgebungen sicheren Zufall durch einen CSPRNG zu erzeugen. Wenn die Hardwareereignisse durch virtuelle Maschinen oder gekapselte Interpreter von der Programmausführung enkoppelt sind, könnte das seeden des CSPRNG eventuell manipuliert werden, oder einfach keine sichere Entropie bereitstellen.\\ \\
+Zwischen den Entropiequellen und dem Entropiepool ist im Beispiel eine weitere Einwegfunktion (z.Bsp. SHA) eingefügt. Diese erreicht eine bessere Gleichverteilung der in den Entropiepool eingefügten Informationen und sichert die Nicht-zurückrechenbarkeit auf die Entropiequellen. Als weitere Eingabe in diese Funktion kann der aktuelle Zustand des Entropiepools mitgenutzt werden.\\ \\
+Es ist dringend davon abzuraten, CSPRNGs und Entropiepools selbst zu implementieren. Implementierungen in hohen, abstrakten Programmiersprachen (z.Bsp. PHP) sind immer zu hinterfragen und sollten ohne intensive Analyse und verlässliche Reviewquellen nicht leichfertig für Kryptographie verwendet werden.\\ \\ 
+\textbf{Beispielalgorithmen:}\\
+Im Folgenden werden drei oft verwendete Generatorfunktionen für CSPRNGs kurz vorgestellt. Für weitergehendes Verständnis dieser Generatoren sind jeweils eigene Quellenangaben enthalten.\\ \\ 
+\underline{ChaCha20}:\index{ChaCha20}\\
+ChaCha20 ist ein Stromchriffre Algorithmus (Stream Cipher) von Daniel J. Bernstein. Es gibt eine ganze Familie von ChaCha Algorithmen, welche alle auf Weiterentwicklungen der Salsa-Algorithmen aufbauen. Der interne Zustand wird in 16 Wörtern der Länge 32 Bit vorgehalten und rundenweise weiter berechnet. Die Rundenberechnungen baiseren auf den Funktionen XOR, Addition in $\mathbb{Z}_{32}$ und Bitshift. Die Vorteile von ChaCha20 sind schnelle Berechenbarkeit und einfache Implementierbarkeit. ChaCha20 wird unter anderem in Linux seit Kernel-Version 4.8 zur Zufallszahlenerzeugung mit \texttt{/dev/urandom}, in der Google Implementierung von TLS und in OpenSSH verwendet.\\ 
+Daniel J. Bernstein: The Salsa20 Family of Stream Ciphers. \cite{BernsteinSalsa20}\\
+Daniel J. Bernstein: ChaCha, a variant of Salsa20. \cite{BernsteinChaCha20}\\ \\
+\underline{Blum-Blum-Shub-Generator (BBS-Generaor)}:\index{Blum-Blum-Shub Generator}\\
+Der Blum-Blum-Shub-Generator (BBS) ist ein Kongruenzgenerator. In vorherigen Kapiteln wurde zwar dringend vor der Verwendung von einfachen  Kongruenzgeneratoren für kryptographische Anwendungen im allgemeinen gewarnt, für BBS wurde aber ein Kongruenzgenerator so modifiziert, dass er als kryptographisch sicher eingestuft werden kann. BBS benutzt das schwer zu lösende Problem der Primzahlfaktorisierung, für einen kryptographisch sicheren Kongruenzgenerator. Die induktive Definition dieses Generators ist wie folgend: 
+\[x_{0} = seed\]
+\[x_{i+1} = x^{2}_{i} \mod N\]
+$N$ ist das Produkt aus zwei Primzahlen $p$ und $q$ ($N = p \cdot q$). Außerdem muss $N \equiv 3 \mod 4$ gelten und der seed ($x_{0}$) muss co-prim zu $N$ sein.\\
+Lenore Blum, Manuel Blum and Michael Shub: Comparison of Two Pseudo-Random Number Generators. \cite{blumblumshub1983}\\ \\
+\underline{AES-CTR}:\index{AES-CTR}\\
+Der Adavanced Encryption Standard (AES) ist ein, von NIST standardisierter Blockchiffre Algorithmus. Für AES gibt es den Betriebsmodus "`Counter Mode"' (CTR) mit dem AES auch als Streamchiffre genutzt werden kann. AES CTR wird zwar auch für CSPRNGs verwendet, erfüllt aber nicht alle Anforderungen an die Nicht-zurückrechenbarkeit.\\
+NIST FIPS 197: Andvanced Encryption Standard. \cite{aes2001nist}\\ \\
+\textbf{Hintertüren (Backdoors):}\index{Backdoors}\\
+Der Dual\_EC\_DRNG (Dual Elliptic Curve Deterministic Random Bit Generator) ist ein von der NIST standardisierter Generator für CSPRNGs, der nach heutigem Wissen wahrscheinlich von der National Security Agency (NSA) mit einer Hintertür versehen und von RSA Security über knapp 10 Jahre hinweg als Standard Algorithmus für die Bibliothek BSAFE verwendet wurde. Erst nach den Snowden-Veröffentlichungen zog NIST den Algorithmus aus dem Standard zurück und RSA Security empfiehlt die nicht weitere Verwendung von Dual\_EC\_DRNG in BSAFE. 
+%\subsection{Hardware-Zufallszahlengeneratoren (HWRNGs)}
+\subsection{Beispiel im Linuxkernel: /dev/urandom} \label{sub:urandom}\index{/dev/urandom}
+Eine sicherer und viel verwendeter CSPRNG in Linux ist im Kernel enthalten. Er ist als Gerätedatei unter \texttt{dev/urandom} und \texttt{/dev/random} ins Dateisystem eingebunden und kann von dort ausgelesen werden. Der einzige Unterschied zwischen den beiden Implementierungen ist die Fähigkeit von \texttt{/dev/random}, zu blockieren, wenn der Entropiepool unter eine berechnete Schranke der enthaltenen Entropie fällt. Der Aufbau des CSPRNG entspricht weitestgehend der bisher vorgestellten Konstruktion aus der schematischen Abbildung \ref{fig:csprngscheme}. Im Folgenden wird diese Konstruktion beschrieben, wie sie in Linux ab Kernel-Version 4.8 implementiert ist. Weitere Informationen sind aus dem Quellcode (random.c \footnote{\url{https://github.com/torvalds/linux/blob/master/drivers/char/random.c}})und dessen Dokumentation zu entnehmen. Auf Grund seiner weiten Verbreitung mit dem Linux Betriebssystem ist dieser CSPRNG sehr gut analysiert und beschrieben. Im Internet finden sich viele weitere Quellen dazu.\\ \\
+\textbf{Entropiequellen:}\index{Entropiequellen}\\
+Es werden die vier folgenden Entropiequellen für die Befüllung des Entropiepools verwendet:\\
+\underline{Device Randomness:}\index{Device Randomness} MAC-Adressen, Seriennummern, Real-Time-Clock. Diese Quellen bieten zwar nicht viel Entropie, sind aber eventuell auf eingebetteten Systemen die einzig verfügbare Quelle.\\
+\underline{Input Randomness:}\index{Input Randomness} Benutzt Zeitmessungen über die Eingabe-Layer-Interrupts als Quelle.\\
+\underline{Interrupt Randomness:}\index{Interrupt Randomness} Benutzt die CPU-Takt-Zähler für die Zeitmessung von Interrupts und fügt damit ca. jede Sekunde Entropie in den Entropiepool hinzu.\\
+\underline{Disk Randomness:}\index{Disk Randomness} Benutzt die Suchzeiten der Block-Layer-Anfragen auf jeder im System verfügbaren Festplatte als Quelle für den Entropiepool. Solid-State-Disks (SSDs) erzeugen hier wesentlich weniger Entropie als HDDs, da die Zugriffs- und Suchzeiten weitgehend konstant sind.\\ \\
+\textbf{Entropiepool:}\\
+Die genannten Entropiequellen werden mit einer CRC (Cyclic Redundancy Code) ähnlichen Funktion in den Entropiepool gemischt. Jede Entropiequelle hat eine eigene Interface-Funktion für diesen Zweck:\index{Cyclic Redundancy Code (CRC)}\\
+\texttt{void add\_device\_randomness(const void *buf, unsigned int size);}\\
+\texttt{void add\_input\_randomness(unsigned int type, unsigned int code, unsigned int value);}\\
+\texttt{void add\_interrupt\_randomness(int irq, int irq\_flags);}\\
+\texttt{void add\_disk\_randomness(struct gendisk *disk);}\\
+Diese Funktionen rufen nach Extraktion der Entropie aus ihrer Quelle jeweils die Unterfunktion \texttt{mix\_pool\_bytes} auf, um die Entropie in den Pool einzumischen. Die jeweilige Funktionsweise ist im Quellcode ausführlich dokumentiert (zur Zeit ab Zeile 1065, "`Entropy input managment"'). Diese Funktionen führen Zähler über die geschätze Entropie-Menge, die dem Entropiepool zugemischt wird. Und diese Zähler wiederum werden für die in \texttt{/dev/random} implementierte Blockierung verwendet.\\ \\
+\textbf{Systemstart:}\\
+Die kritischste Phase des CSPRNG ist der Systemstart des Betriebsystems. Die meisten Vorgänge während des Starts sind deterministischer Natur und bieten wenig Entropie. Zum Beispiele fehlen beim Start die Benutzereingaben. Um trotzdem einen sicheren Start des CSPRNG zu ermöglichen sind in den Kommentaren zu \texttt{/random.c} zwei Skripte aufgeführt. Diese Skripte können automatisch den Entropiepool eines gerade herunterfahrenden Systems speichern und beim Systemstart wieder laden. Das erhöht die Sicherheit des CSPRNG beim Systemstart wesentlich. Ein Vorschlagsort für die Speicherung dieser Skripte ist \texttt{/etc/rc.d/init.d/random}\\ \\
+\textbf{CSPRNG:}\index{CSPRNG}\\
+Der eigentliche CSPRNG Algorithmus ist, der weiter oben vorgestellte, ChaCha20 Algorithmus. ChaCha20 wird, so oft wie möglich aus dem Entropiepool mit einem neuen seed versorgt (re-seeden). Diese seeds werden aus dem Entropiepool mittels eines SHA-Algorithmus erzeugt. Somit ist die Abfolge von der Entropiequelle bis zur Zufallszahl im Groben durch die folgenden Schritte abgebildet:\\ \\
+- Mischen von vier Entropiequellen mittels CRC Funktion in den E.-pool.\\
+- Mitzählen der eingemischten Entropie im Pool.\\
+- Hashen des Entropiepools zur Erzeugung der seeds für ChaCha20.\\
+- Mitzählen der entnommenen Entropie im Pool.\\
+- Zufallszahl mit ChaCha20 erzeugen und in Gerätetreibern bereitstellen.\\
+- In \texttt{/dev/random} eventuell blockieren, wenn Zähler zu gering.\\
+- Häufiges re-seeden von ChaCha20.\\ \\
+\textbf{random vs. urandom:}\index{/dev/random}\index{/dev/urandom}\\
+Ein häufiger Irrtum in der Verwendung dieses CSPRNG ist die Präferierung von \texttt{/dev/random}. Die blockeriende Funktionalität suggeriert, das die erzeugten Zufallszahlen wesentlich sicherer wären. Die Hauptidee dahinter ist, dass der Entropiepool "`leerlaufen"' könnte und der CSPRNG deswegen mit dem bisherigen seed weiterrechnen müsste. Dies ist aber für die praktische Anwendung kein relevantes Sicherheitsmerkmal. Daher sei hier ausdrücklich die Verwendung von \texttt{/dev/urandom} empfohlen. Einige der Argumentationen für die Verwendung von \texttt{/dev/urandom} können unter dieser Internetquelle \footnote{\url{https://www.2uo.de/myths-about-urandom/}} nachgelesen werden.\newpage
+
+%\textbf{Entropiequelle:}\\
+%\textbf{CSPRNG:}\\ \\ \\ \\ 
+%\subsection{Quantenzufall}
+%- Quantencomputer und Quantenzufall: 
+%- Exkurs: Quantenmechanik:\\
+%-- Kopenhagener Interpretation\\
+%-- objektiver Indeterminismus\\
+%-- Einsteins verborgene Variablen "`Gott würfelt nicht"'\\
+%- Bellsche Ungleichung\\
+%\newline
+\section{Hash-Funktionen} \label{sec:hashing} \index{Hash-Funktionen}
+\subsection{Hash-Funktionen in Beispielen} \label{sub:hashingexamples}
+Die Nutzung des Internets beinhaltet in den meisten Fällen auch die Nutzung von Hash-Funktionen. Viel davon wird "'unter der Haube"' ausgeführt und die Benutzer bemerken davon nichts. Die Eingabe und Überprüfung von Passwörtern ist ein solches Beispiel. Im Folgenden werden zwei Anwendungs-Beispiele für Hash-Funktionen dargestellt. Anhand dieser Beispiele werden grundlegenden Eigenschaften erarbeitet. Detailierte Beschreibungen der Eigenschaften und deren genaue Definitionen folgen dann im nächsten Kapitel. Die hier besprochenen Hash-Funktionen sind allesamt für kryptographische Anwendungen gedacht. Hash-Funktionen für nicht-kryptographische Anwendungen (z.Bsp Hashtabellen für Suchalgorithmik) werden hier nicht betrachtet.\newline\newline
+\textbf{Beispiel: Verfizierung - Überprüfung der Echtheit von Dateien.}\index{Verifizierung}\\
+\begin{wrapfigure}{r}{5.5cm}
+    \vspace{-4mm}
+	\centerline{\Ovalbox{\includegraphics[scale=0.22]{pics/hash_verification.pdf}}}
+	\caption{Verifikation mit MD5}
+	\label{fig:hashverification}
+\end{wrapfigure}
+Daten werden immer häufiger nicht mehr auf physischen Datenträgern verbreitet, sondern im Internet zum Download angeboten. Zum Beweis, das die Daten nicht modifiziert wurden, sind physische Datenträger durch Verpackungssiegel oder ähnliche Sicherheitsmechanismen geschützt. Sind diese Siegel bei Erwerb der Datenträger aufgebrochen, könnten die Daten manipuliert worden sein. Als vergleichbares Prüfinstrument hat sich für Download-Dateien die Angabe von Hashwerten (meist mit dem MD5-Hash-Algorithmus erstellt) durchgesetzt.\index{MD5} Zusätzlich zu den Dateien werden gesondert deren Hashwerte veröffentlicht. Nach einem Download kann der Benutzer selbst einen Hashwert über die heruntergeladene Datei erstellen und diesen Wert gegen den veröffentlichten Hashwert auf Gleichheit prüfen. Dieser Vorgang wird "'Verfizierung"' genannt. Aus diesem Beispiel zeigen sich zwei wichtige Eigenschaften von Hash-Funktionen. Die erste Eigenschaft ist die feste Länge der Hashwerte, unabhängig von der Länge der Eingabedatei. Egal, wie groß die zu verfizierende Datei ist, der Haswert hat immer die gleiche Länge. Es wäre nicht nützlich, wenn ein 10GB Installations-Image einen auch 10GB großen Hashwert hätte. Üblich sind Hashwert-Längen von mehreren hundert Bits. (z.Bsp. Sind SHA256-Hashwerte genau 256 Bit und MD5-Hashwerte genau 128 Bit lang). Die zweite Eigenschaft ist die effiziente Berechnung. Die Berechnung des Hashwertes einer großen Datei muss mit normalen Computern in kurzer Zeit möglich sein.\newline\newline
+\textbf{Beispiel: Authentifizierung - Login-Check auf Webseiten.}\index{Authentifizierung}\newline\newline
+Wird auf einer Webseite ein Login angeboten, besteht die Eingabe meistens aus Benutzernamen und Passwort. Aus diversen Sicherheitsaspekten heraus, werden diese Informationen auf den Servern des Anbieters nicht im Klartext gespeichert. Auch die Übertragung dieser sensiblen Daten sollte nicht im Klartext erfolgen. Eine verbreitete Variante ist die Übertragung und Speicherung von Hashwerten über den Benutzernamen und das Passwort. Dieser Vorgang ist in Abbildung \ref{fig:loginhash} schematisch dargestellt.\\ 
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.3]{pics/login_hash.pdf}}}
+	\caption{Hash-Funktionen für Authentifizierung}
+	\label{fig:loginhash}
+\end{figure}\\
+Für zwei unterschiedliche Kombinationen aus Benutzer und Passwort dürfen nicht die gleichen Hashwerte in der Datenbank gespeichert sein. Sonst könnte sich eventuell ein Benutzer in das Konto eines anderen Benutzers einloggen. Daraus ergibt sich eine weitere notwendige Eigenschaft für Hash-Funktionen: Die Kollisionsresistenz. Verschiedene Eigaben in die Hash-Funktion dürfen nicht zu gleichen Hashwerten berechnet werden. Das wäre eine Kollision.\index{Kollision}\\
+
+Würden die Hashwerte aus einer solchen Datenbank gestohlen, dürfen die ursprüglichen Daten (Benutzer und Passwort) nicht aus den Hashwerten wieder herstellbar sein. Ein Angreifer hat somit keine Chance die originalen Daten zu berechnen. Diese Eigenschaft heisst Urbildresistenz. Eine ausführlichere Betrachtung der Kollisions- und Urbildresistenzen findet in den folgenden Kapitel statt.
+\subsection{Eigenschaften und Definitionen}\label{sub:hasheigenschaften}
+Wie im Beispiel zur Verifizierung gezeigt, sind die charakteristischen zwei Eigenschaften für Hash-Funktionen die Abbildung von beliebig langen, endlichen Eingaben auf Ausgaben fester Länge und die effiziente Berechenbarkeit. Die formale Definition für Ein- und Ausgaben wird hier über die algebraische Gruppe $\mathbb{Z}_{2}$ geführt. $\mathbb{Z}_{2}^*$ sind Zeichenfolgen beliebiger Länge und $\mathbb{Z}_{2}^n$ zeichenfolgen der Länge $n$ mit $n \in \mathbb{N}$ \cite{willems2008code}.\\
+
+Die effiziente Berechenbarkeit ist mit Absicht nicht in genauen Werten angegeben. Aus Sichtweise der Komplexitätstheorie könnten Hash-Funktionen in Klassen mit niedrigem polynomiellem Aufwand eingeordnet werden ($O(n^{m})$ mit niedrigem $m$). Umgangssprachlich reicht hier die Aussage, das Hash-Funktionen auf handelsüblichen Computern in, für den Benutzer angemessen schneller Zeit ausführbar sein müssen.\\
+
+Die hier vorgestellten Definitionen können mit Ihrer Herleitung und weiteren Erläuterungen im "'Handbook for applied cryptography"' nachgelesen werden \cite{menezes1996handbook}.\\
+
+\begin{defin}{Hashfunktion}{hashfunktion}\index{Hash-Funktion}
+Sei $n \in \mathbb{N}$ fest. Eine Abbildung $\mathbb{Z}_{2}^{*} \to \mathbb{Z}_{2}^{n}$ die effizient berechenbar ist, heißt \textbf{Hash-Funktion}.
+\end{defin}
+
+Die Urbildresistenz für Hash-Funktionen wird in zwei Varianten definiert. In der ersten Urbildresistenz ist ein Hashwert $z$ gegeben. In den Beispielen ist dieses $z$ entweder der Hashwert einer Datei oder eines Passworts. Die Urbildresistenz besagt, dass es nicht möglich sein darf, daraus die Datei oder das Passwort zu berechnen. Das folgt der intuitiven Vorstellung von Sicherheit, denn sonst wäre die "'Verschleierung"' dieser Daten sinnlos und es könnten auch gleich die Klartexte gespeichert werden.\\
+
+\begin{defin}{Urbildresistenz}{urbildresistenz}\index{Urbildresistenz}\index{Einwegfunktion}
+Sei $h(x)$ eine Hash-Funktion. $h$ ist \textbf{urbildresistent}, gdw. es ist in vertretbarer Zeit rechnerisch nicht möglich, für einen gegebenen Ausgangwert $z$ einen Eingangswert $x$ zu finden, sodass $h(x)=z$ gilt.\\ $h(x)$ ist eine \textbf{Einweg-Funktion}. 
+\end{defin}
+
+Die Definition der zweiten Urbildresistenz lehnt sich näher an das Beispiel der Datei-Verifikation an. Ein Angreifer besitzt die erste Eingabe $x_{1}$ (im Beispiel die ISO Datei mit 10GB). Dieser Angreifer darf es nicht schaffen, eine zweite Datei $x_{2}$ zu erstellen, die den gleichen Hashwert wie die Orignaldatei besitzt. Wäre das möglich, könnte die verfälschte, eventuell schadhafte Datei $x_{2}$ als echt verifiziert werden.\\
+ 
+\begin{defin}{Zweite Urbildresistenz}{zweiteurbildresistenz}\index{Urbildresistenz, Zweite}
+Sei $h(x)$ eine Hash-Funktion. Dann hat $h$ die \textbf{zweite Urbildresistenz}, gdw. es ist in vertretbarer Zeit rechnerisch nicht möglich für einen gegebenen Eingangswert $x_{1}$ einen anderen Eingangswert $x_{2}$ zu finden, sodass $h(x_{1}) = h(x_{2})$.
+\end{defin}
+
+Wieder wird in den Definitionen eine Angabe über den Rechenaufwand gemacht. Und wieder ist keine feste Größe, sondern die Aussage "'in vertretbarer Zeit rechnerisch nicht möglich"' gegeben. Dies ist als gegenteilige Aussage zu "'effizient berechnbar"' zu verstehen. In Komplexitätsklassen eingeordnet, würden sich hier die NP-harten Klassen anbieten. Zusammengefasst sind Hash-Funktionen durch diese Eigenschaften als "'Ein-Weg-Funktionen"' definiert. Einfach in die eine Richtung zu berechnen, schwierig (in der Praxis unmöglich) in die andere Richtung zu berechnen.\\
+
+In der Definition der Kollisionsresistenz ist die Wahl zweier Eingabewerte $x_{1}$ und $x_{2}$ völlig freigestellt. Bei beliebiger Wahl dieser Werte darf es trotzdem nicht möglich sein, zwei Werte zu finden, die auf den gleichen Hashwert abbilden. Das ist die stärkste Eigenschaft von Hash-Funktionen und wird oft als einzige Eigenschaft in der Beschreibung von Hash-Funktionen genannt. Kollisionsresistenz impliziert die zweite Urbildresistenz. D.h. Wenn eine Hash-Funktion kollisionsresistent ist, dann hat sie auch automatisch die zweite Urbildresistenz. Die erste Urbildresistenz ist nicht impliziert.\\
+ 
+\begin{defin}{Kollisionsresistenz}{kollisionsresistenz}\index{Kollisionsresistenz}
+Sei $h(x)$ eine Hash-Funktion. $h$ ist \textbf{kollisionsresistent}, gdw. es ist in vertretbarer Zeit rechnerisch nicht möglich, zwei unterschiedliche Eingangswerte $x_{1} \neq x_{2}$ zu finden, sodass $h(x_{1}) = h(x_{2})$. $h$ hat dann auch die \textbf{zweite Urbildresistenz}.
+\end{defin}
+
+TODO:\\
+- Verteilung möglichst gleich über n ? Bisher nichts dazu gefunden... Aber es wäre doch besser, wenn gleichverteilt?!\\
+\subsection{Das Taubenschlagprinzip und das Geburtstagsparadoxon}\index{Taubenschlagprinzip}\index{Geburtstagsparadoxon}
+In ~\cref{th:hashfunktion} sind beliebig lange Eingaben für Hash-Funktionen erlaubt, aber nur feste Ausgabelängen (Länge $n$). Jede Hash-Funktion akzeptiert also unendlich viele Eingaben, bildet aber nur auf $2^{n}$ Ausgaben ab. Hier kommt das Taubenschlag-Prinzip zur Anwendung. Es besagt, dass in einer solchen Funktionen Kollisionen vorkommen müssen.\index{Kollision} In Abbildung \ref{fig:taubenschlagprinzip} ist dieses Prinzip mit vier Tauben dargestellt. Für die vier Tauben sind aber nur drei Plätze vorhanden. Die Eingangsmenge (Anzahl der Tauben) ist also größer als die Ausgangsmenge (Anzahl der Taubenschlagplätze). Daraus folgt, dass zwei Tauben sich einen Platz im Schlag teilen müssen. In der Abbildung sind das die Tauben $B$ und $C$, gemeinsam in Schlag $2$. Diese Konstellation wird Kollision genannt. Allgemein bedeutet dies: Eine Funktion, deren Eingabemenge mächtiger als deren Ausgabemenge ist, kann nicht injektiv sein.\\ 
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.25]{pics/taubenschlagprinzip.pdf}}}
+	\caption{Taubenschlagprinzip und Kollisionen}
+	\label{fig:taubenschlagprinzip}
+\end{figure}
+
+Nach diesem Prinzip müssen in Hash-Funktionen also auch Kollisionen vorkommen. \cref{th:kollisionsresistenz} setzt aber Kollisionsresistenz für Hash-Funktionen voraus. Wie passen diese beiden Definitionen zusammen, obwohl sie sich zu widersprechen scheinen? Der Trick liegt hierbei im Unterschied zwsichen Kollisionsfrei und Kollisionsresistenz. Kollisionsresistenz heisst nicht, dass es keine Kollisionen geben kann, sondern das es in vertretbarer Zeit rechnerisch nicht möglich ist Kollisionen zu finden. Zur Analyse der Kollisionsfindung, der dafür mindestens benötigten Anzahl von Eingaben und den daraus ableitbaren Ausgangelängen (in Bits) gibt das Geburtagsparadoxon Aufschluss.\newline\newline
+\textbf{Geburtstagsparadoxon:}\index{Geburtstagsparadoxon}\\
+Anstatt Tauben betrachten wir diesmal eine Menge von Personen. Jede Person hat an einem einzigen festgelegten Tag im Jahr Geburtstag. Ein Jahr wird mit fest 365 Tagen angenommen. Die Problemstellung des Geburtstagsparadoxon ist:\newline\newline
+Wie viele Personen ($m$ Personen) müssen zusammen in einem Raum sein, damit mit der Wahrscheinlichkeit $p$ mindestens zwei davon am gleichen Tag Geburtstag haben?\newline\newline
+Ein einfaches Szenario ergibt sich mit $p = 1$. Für die 100\%-tige Sicherheit müssen $m=366$ Personen anwesend sein. Genau eine Person mehr, als das Jahr Tage hat. Aber wieviele Personen werden für $p=0,5$ im Raum benötigt? Die intuitive Vermutung für 50\% ($p=0,5$) liegt bei der Hälfte von 365 Tagen (was $m=183$ Personen ergeben würde). Das wirkliche Ergebniss liegt weit unter diesem Wert, bei $m=23$ Personen. Es müssen also nur 23 Personen im Raum sein, damit zwei davon mit 50\%-iger Wahrscheinlichkeit am gleichen Tag Geburtstag haben. Und mit 40 Personen im Raum liegt die Kollisions-Wahrscheinlichkeit schon bei 90\%.\newline\newline
+
+Bezogen auf Hash-Funktionen werden die Anzahl der Tage im Jahr durch die Bits der Ausgabelänge ersetzt ($n$ Bit). Die Kollisionswahrscheinlichkeit wird als $\lambda$ und die Anzahl der benötigten Hashberechnungen als $t$ angegeben. In \cite{paar2016krypto} wird die folgende Formel für $t$ hergeleitet:\\
+
+\[t \approx 2^{(n+1)/2} \sqrt{\ln(\frac{1}{1-\lambda})}\]\\
+
+Für eine Beispiel-Ausgabelänge von $n=80$ Bit mit einer Kollosionswahrscheinlichkeit von $\lambda=0,5$ ergeben sich in etwa $t \approx 2^{40}$ benötigte Hashberechnungen. Das ist mit handelsüblichen Computern in wenig Zeit berechenbar. Daher sind die Ausgabelängen für Hash-Funktionen auch wesentlich größer als 80 Bit. Die folgende Tabelle \ref{table:kollisiontable} (\cite{paar2016krypto}) verdeutlicht diese Zusammenhänge für $\lambda=0,5$ und $\lambda=0,9$ mit verschiedenen Ausgabelängen.
+\begin{table}
+\begin{center}
+\begin{tabular}{c|c|c|c|c|c}
+& \multicolumn{5}{c}{Ausgabelänge $n$}\\
+\hline
+$\lambda$ & 128 Bit & 160 Bit & 256 Bit & 384 Bit & 512 Bit\\
+\hline
+0,5 & $2^{65}$ & $2^{81}$ & $2^{129}$ & $2^{193}$ & $2^{257}$\\
+\hline 
+0,9 & $2^{67}$ & $2^{82}$ & $2^{130}$ & $2^{194}$ & $2^{258}$\\ 
+\end{tabular}
+\end{center}
+\caption{Benötigte Hashberechnungen für Kollisionsfindung mit festem $\lambda$}
+\label{table:kollisiontable}
+\index{Kollisionsfindung}
+\end{table}
+Es ist ersichtlich, dass der Unterschied der benötigten Hashberechnungen zwischen $\lambda=0,5$ und $\lambda=0,9$ bei in etwa einer 2er Potenz liegt. Es wird also bei ca $2^{(n/2)+2}$ schon eine 90\%-ige Wahrscheinlichkeit für gefundene Kollisionen erreicht. Dieses Angriffsszenario ist unabhängig von der verwendeten Hash-Funktion. Für spezielle Hash-Funktionen existieren effizientere Angriffe. Aktuell verwendete Hash-Funktionen verwenden daher $>160$ Bit Ausgabelänge.
+\subsection{Bekannte Hash-Funktionen}
+Für kryptographische Anwendungen gibt es viele bekannte und gut untersuchte Hash-Funktionen. Das "'National Institute of Standards and Technology"' (NIST) in den USA veröffentlicht regelmäßig überarbeitete Standards zur Familie der SHA-Algorithmen. Das neueste Mitglied der SHA-Familie (SHA-3, Keccak) wurde im Rahmen eines Wettbewerbs mit öffentlicher Ausschreibung gefunden. Manche Hash-Funktionen (SHA-1, MD4 und MD5) sind über die Zeit als nicht mehr sicher zur Verwendung klassifiziert worden, andere sind in neue Standards aufgenommen worden. Es folgt ein Überblick über die meistgebräuchlichen und daher auch in Kryptowährungen verwendeten Hash-Funktionen.\newline\newline
+\textbf{MD4 und MD5:}\index{MD4}\index{MD5}\\
+Message-Digest-Funktionen (MD4 und MD5) basieren auf den Arbeiten von Ronald L. Rivest ab 1990 (\cite{rivest1990}). Diese blockbasierten Algorithmen wurden von der Merkle–Damgård Konstruktion (\cite{menezes1996handbook}) abgeleitet und gelten Heute beide als unsicher. Von der Verwendung in kryptographischen Anwendungen wird daher abgeraten. Trotzdem ist die Verwendung von MD5 zur Verifizierung von, aus dem Internet heruntergeladenen, Dateien immer noch weit verbreitet.\newline\newline 
+\textbf{Die SHA-Familie:}\index{SHA-Familie}\\
+Die Familie der SHA-Hash-Funktionen blickt auf eine lange Entwicklungs-Geschichte zurück. Die Generationen der SHA-Algorithmen sind nach ihrer Entstehungsreihenfolge als SHA-0, SHA-1, SHA-2 und SHA-3 numeriert. Die Veröffentlichung von SHA-0 im Jahr 1993 hatte durch konstruktionsbedingte Fehler nicht lange Bestand und wurde schnell durch SHA-1 abgelöst. Aber auch SHA-1 wird heute nicht mehr zur Verwendung empfohlen, sondern wurde durch die Algorithmen SHA-2 und SHA-3 ersetzt. Die finale Standarisierung von SHA-2 ist im Dokument "'Secure Hash Standard"' (FIPS 180-4, \cite{sha12015nist}) beschrieben. Für den Nachfolger SHA-3 wurde eine öffentliche Ausschreibung in Form eines Wettbewerbs von der NIST ausgerufen. Die Entwicklergruppe "'Keccak"' gewann diesen Wettbewerb im Jahr 2015 und ihr Algorithmus wurde in "'SHA3-Standard: Permutation-Based Hash and Extendable Output Functions"' (FIPS 202, \cite{sha32015nist}) zum Standard erklärt. Alle Algorithmen bis inklusive SHA-2 sind blockbasierte Algorithmen und von der Merkle–Damgård Konstruktion (\cite{menezes1996handbook}) abgeleitet. Erst mit SHA-3 hat sich die grundlegende Struktur geändert geändert. SHA-3 basiert auf einer "'Sponge-Konstruktion"' (Schwamm-Konstruktion) anstelle der Merkle–Damgård Konstruktion. Die Benennung der Hash-Funktionen innerhalb der SHA-Familie ist in Tabelle \ref{table:shafamiliy} dargestellt.
+\begin{table}[h]
+\begin{center}
+\begin{tabular}{c|c|c}
+\textbf{SHA-1}    & \textbf{SHA-2}   & \textbf{SHA-3}\\
+\hline
+SHA-1     & SHA-224 & SHA3-224\\ 
+(160 Bit) & SHA-256 & SHA3-256\\
+          & SHA-384 & SHA3-384\\
+          & SHA-512 & SHA3-512\\
+          & SHA-512/224 & SHAKE128\\
+          & SHA-512/256 & SHAKE256\\
+\end{tabular}
+\caption{Die SHA-Familie}
+\label{table:shafamiliy}
+\end{center}
+\end{table}
+
+Ab SHA-2 geben die Zahlen hinter dem Bindestrich die Ausgangslänge (Digest) in Bits an. So hat SHA3-256 zum Beispiel eine Ausgabelänge von 256 Bits. Die 224- und 384-Bit Versionen sind sowohl in SHA-2 uns auch SHA-3 nur leicht modifizierte und gekürzte 256- und 512-Bit Versionen. Hierfür existieren keine eigenen Algorithmen. SHAKE128 und SHAKE256 sind sogenannte "'Extendable Output Functions"' und werden hier nur zur Vollständigkeit aufgelistet.\newline\newline 
+\textbf{RIPEMD160:}\label{sub:ripemd160}\index{RIPEMD160}\\
+RIPEMD160 ist eine Weiterentwicklung des RIPEMD-Algorithmus von H. Dobbertin, A. Bosselaers und B. Preneel aus dem Jahr 1996 (\cite{dobbertin1996}). Interessant an RIPEMD160 ist die vollständige Entwicklung in Europa. Alle SHA-Algorithmen wurden von, in den USA ansässigen, Institutionen in Auftrag gegeben, begutachtet und standarisiert. Die ausschliessliche Standardisierung kryptograpischer Algorithmen durch die NIST wird ausserhalb der USA von manchen Kryptographen kritisch betrachtet. Hierzu stellt RIPEMD160 eine Alternative dar und wird zum Beispiel in Bitcoin zur Adressgenerierung zusammen mit SHA-256 verwendet. Die Designprinzipien gehen auch auf Merkle–Damgård zurück und sind blockbasiert.
+\subsection{Merkle–Damgård Konstruktion}\label{sub:merkledamgard}\index{Merkle–Damgård Konstruktion}
+Die Konstruktion der MD-, SHA- und RIPEMD-Familien (ausgenommen SHA-3) basiert, wie im vorherigen Kapitel angesprochen, allgemein auf blockbasierten Algorithmen und im Speziellen auf der Merkle–Damgård Konstruktion. Da sich die Konstruktion der darauf aufbauenden Hash-Familien ähnlich ist, werden hier die Grundlagen über Merkle–Damgård vermittelt. Diese Grundlagen eröffnen den Einstieg in die Welt der Hash-Algorithmik und werden für die Erläuterungen über SHA1 und SHA2 benötigt.\newline\newline
+Sei $M$ eine Nachricht der Länge $\vert M \vert$ und $M$ kann in Blöcke \[M = M^{1} \vert\vert M^{2} \vert\vert ... \vert\vert M^{n}\] unterteilt werden (Abbildung \ref{fig:nachricht1}). $\vert\vert$ ist hierbei die Konkatenation der Blöcke. Die Blöcke $M^{i}$ (mit $1 \leq i \leq n$) haben alle die gleiche Länge $a = \vert M^{i} \vert$. Ist die Länge $\vert M \vert$ kein Vielfaches von $a$, wird die Nachricht $M$ durch Auffüllen (Padding) erweitert, so dass $\vert M \vert = a \cdot n$.\index{Padding}
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.35]{pics/nachricht_1.pdf}}}
+	\caption{Nachricht M in Blöcken}
+	\label{fig:nachricht1}
+\end{figure}
+
+Sei $f:\mathbb{Z}_{2}^{a+z} \to \mathbb{Z}_{2}^{z}$ eine kollisionsresistente und komprimierende Funktion mit der Eingabelänge $a+z$ ($a=\vert M^{i} \vert$) und der Ausgabelänge $z$. Die Funktion $f$ ist eine Kompressorfunktion, da von einer Eingabe mit fester Länge $a+z$ auf eine kürzere Ausgabe der Länge $z$ komprimiert wird. Für die Erstellung einer Hash-Funktion müssen jedoch Eingaben beliebiger Länge akzeptiert werden (\cref{th:hashfunktion}). Durch die Aufteilung einer beliebig langen Nachricht $M$ in Blöcke fester Länge ($a= \vert M^{i} \vert$) wird die in Abbildung \ref{fig:merkledamgard} skizzierte Hash-Funktion nach Merkle–Damgård konstruiert.
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.3]{pics/merkle_damgard.pdf}}}
+	\caption{Merkle–Damgård Konstruktion}
+	\label{fig:merkledamgard}
+\end{figure}
+Die Konstruktion ist der Erstellung von Blockchiffren mit interner Verkettung sehr ähnlich. In der Praxis können tatsächlich auch Blockchiffren zur Erstellung von Hash-Funktionen nach Merkle–Damgård verwendet werden. Zu Beachten ist der Initialisierungvektor (in Abbildung \ref{fig:merkledamgard} ganz links). Hier kann für die Initialisierung ein fester oder benutzerdefinierter Vektor (Seed) verwendet werden.
+\subsection{SHA-1 Konstruktion}\label{sub:sha1}\index{SHA-1}
+Der SHA-1 Algorithmus ist in zwei Stufen unterteilt: Die Vorverarbeitung und die Hash-Berechnung. Die Vorverarbeitung beinhaltet die aus der Merkle–Damgård Konstruktion bekannten Teile:
+\begin{itemize}
+    \item{Padding der Nachricht}
+    \item{Aufteilen der Nachricht in Blöcke}
+    \item{Bestimmung des Initialisierungsvektors}
+\end{itemize}
+In der Hash-Berechnung durchläuft jeder Block 80 Berechnungsrunden nach einem festgelegten Schema. Für die 80 Runden werden die 16 32-Bit-Wörter des zu berechnenden Blocks auf 80 Wörter erweitert. Die Kompressionsfunktion verändert sich hierbei alle 20 Runden. Im Folgenden werden erst die Vorverarbeitungsschritte und danach die Hash-Berechnung detailiert betrachtet.\newline\newline
+\textbf{Vorverarbeitung - Padding:}\index{Padding}\\
+In SHA-1 sind die Nachrichtenblöcke $M^{i}$ auf die Länge 512 Bit festgelegt. Ist die Länge der Nachricht $l = \vert M \vert$ kein Vielfaches von 512 Bit, wird die Nachricht $M$ am Ende aufgefüllt (Padding). Das Padding setzt sich aus einer führenden $1$, gefolgt von $k$ Nullen und der Binärdarstellung der Nachrichtenlänge $l$ (in 64 Bit kodiert) zusammen. Das Padding wird an einem Beispiel mit Abbildung \ref{fig:paddingsha1} verdeutlicht:\newline\newline
+Sei $M$ eine Nachricht der Länge $l = \vert M \vert = 16 \text{Bit}$. Die Anzahl der Nullen berechnet sich zu 
+\[k = 512 - 64 - 1 - (l\mod 512) = 447 - (16\mod 512) = 431\]
+
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.35]{pics/padding_sha_1.pdf}}}
+	\caption{Padding in SHA-1}
+	\label{fig:paddingsha1}
+\end{figure}
+Aus dem Padding ergibt sich dann ein Vielfaches von 512 als neue Nachrichtenlänge.\newline\newline 
+\textbf{Vorverarbeitung - Aufteilen in Blöcke:}\\
+Nach dem Padding ist das Aufteilen der Nachricht in Blöcke ganz einfach. Vom Anfang der Nachricht an werden immer 512 Bit zu einem Block. Ein Block besteht dann aus 16 Wörtern mit jeweils 32 Bit Wortbreite. Die Wörter der Nachricht sind als $M_{j}^{(i)}$ ($1 \leq j \leq 15$ und $1 \leq i \leq n$) definiert. Die Nummer des Nachrichtblocks ist $i$, die Nummer des Wortes innerhalb des Blocks ist $j$ und die Gesamtanzahl der Nachrichtenblöcke ist $n$.\newline\newline  
+\textbf{Vorverarbeitung - Initialisierungsvektor:}\\
+Die Ausgangslänge eines SHA-1 Hashwertes beträgt 160 Bit. Daher muss auch der Initialisierungsvektor 160 Bit lang sein. Für SHA-1 ist dieser Initialisierungsvektor von der NIST in FIPS 180-4 (\cite{sha12015nist}) festgelegt. $H_{j}^{(i)}$ ist das $j$-te 32-Bit-Wort des $i$-ten Hashwerts. Und die fünf 32 initialen Bit-Wörter sind demzufolge definiert als $H_{0}^{(0)}$ bis $H_{4}^{(0)}$ (in Hex-Darstellung):
+\begin{itemize}
+\item[] {$H_{0}^{(0)} = $\texttt{67452301}}
+\item[] {$H_{1}^{(0)} = $\texttt{EFCDAB89}}
+\item[] {$H_{2}^{(0)} = $\texttt{98BADCFE}}
+\item[] {$H_{3}^{(0)} = $\texttt{10325476}}
+\item[] {$H_{4}^{(0)} = $\texttt{C3D2E1F0}}
+\end{itemize}
+\textbf{Hash-Berechnung:}\\
+Die Berechnung des SHA-1 Hashwertes wird hier anhand des Algorithmus besprochen. Für eine eher graphische Übersicht der Hash-Berechnung ist der Algorithmus im Anhang \ref{apx:sha1hashcalc} als schematisches Diagramm für die Berechnung eines Blocks $M^{(i)}$ enthalten.\\
+Eine äußere Schleife iteriert mit der Variablen $i$ über alle Nachrichtenblöcke. Die Schritte 1. bis 4. werden also für jeden einzelnen Nachrichtblock durchlaufen.\\ \\
+In \textbf{Schritt 1.} werden die 16 Wörter des aktuellen Blocks auf 80 Wörter ($W_{0...79}$) erweitert. Die ersten 16 Wörter werden aus dem Block übernommen und die weiteren 64 Wörter durch XOR- und RotateLeft-Funktionen ($\oplus$, $ROTL_{x}$) aus den vorherigen Wörtern erweitert.\\ \\
+In \textbf{Schritt 2.} werden die temporären Wortvariablen A,B,C,D,E mit dem Hashwert des vorherigen Blocks befüllt. Für den ersten Block ($H^{(0)}$) ist dies der Initialisierungsvektor aus der Vorverarbeitung.\\ \\
+In \textbf{Schritt 3.} folgen die 80 Berechnungsrunden ($t$) für den aktuellen Block. Abbildung \ref{fig:sha1round} zeigt eine einzelne Runde und die Verarbeitung der Wortvariablen. Die Variablen A,C,D werden einfach in die Variablen B,D,E umkopiert. Die Variable B wird nach Anwendung einer 30-Bit RotateLeft-Funktion ($ROTL_{30}$) nach C kopiert. Einzig die Berechnung des neuen Wortes für die Variable A ist ein wenig komplexer. In Zeile 20 wird die Hilfsvariable $T$ aus den aktuellen Werten der Wortvariablen berechnet. Hier finden die Funktion $f_{t}$, die erweiterten Wörter $W_{t}$ und die definierten Konstanten $K_{t}$ anwendung. $ROTL_{5}$ ist die RotateLeft-Funktion um 5 Bits. Die Operation $+$ ist als Addition modulo $2^{32}$ definiert. Die Funktion $f_{t}$ nimmt 3 Wortvariablen als Eingabeparameter, hat ein einzelnes Wort als Ausgabe und ändert ihre Berechnung in Abhängigkeit von $t$ nach jeweils 20 Runden. Die Definition von $f_{t}$ ist zusammen mit den Rundenkonstanten $K_{t}$ im Anhang \ref{apx:sha1funcconst} aufgelistet. Erst am Ende der Runde wird $T$ dann zum neuen Wert von $A$.\\ \\
+Der neue Hashwert für den aktuell berechneten Block $H^{(i)}$ wird in \textbf{Schritt 4.} durch Addition der Wortvariablen A,B,C,D,E mit den Hashwertworten des vorherigen Blocks $H^{(i-1)}$ bestimmt. Nach diesem letzten Schritt startet die nächste Iteration der äußeren Schleife mit der Verarbeitung des nächsten Nachrichtblocks. Der Algorithmus terminiert bei $i=n$ mit dem Hashwert der Nachricht in $H_{0...4}^{(n)}$, und wird durch Konkatenation zum Ergebnis $\text{SHA-1}(M)$ zusammengesetzt:\\ \[\text{SHA-1}(M)\ =\ H_{0}^{n}\ \vert\vert\ H_{1}^{n}\ \vert\vert\ H_{2}^{n}\ \vert\vert\ H_{3}^{n}\ \vert\vert\ H_{4}^{n}\]
+\begin{lstlisting}[mathescape=true, caption={SHA-1 Hash-Berechnung}, label=lst:sha1]
+for i = 1 to n:
+{
+  1. Block-Erweiterung auf 80 Wörter ($W_{t}$):
+
+     for t = 0 to 79:
+       if ($t \leq 15$):
+         $W_{t} = M_{t}^{(i)}$;
+       else:
+         $W_{t} = ROTL_{1}(W_{t-3} \oplus W_{t-8} \oplus W_{t-14} \oplus W_{t-16})$;
+
+  2. Temporäre Wortvariablen A,B,C,D,E 
+     mit vorherigem Hashwert ($H^{(i-1)}$) befüllen:
+
+     $A=H_{0}^{(i-1)}$; $B=H_{1}^{(i-1)}$; $C=H_{2}^{(i-1)}$; $D=H_{3}^{(i-1)}$; $E=H_{4}^{(i-1)}$;
+
+  3. 80 Berechnungsrunden:
+
+     for t = 0 to 79:
+     {
+       $T=ROTL_{5}(A) + f_{t}(B,C,D) + E + K_{t} + W_{t}$;
+       $E=D$;
+       $D=C$;
+       $C=ROTL_{30}(B)$;
+       $B=A$;
+       $A=T$;
+     }
+
+  4. Berechnung des i-ten Hashwertes $H^{(i)}$:
+
+     $H_{0}^{(i)} = A + H_{0}^{(i-1)}$
+     $H_{1}^{(i)} = B + H_{1}^{(i-1)}$
+     $H_{2}^{(i)} = C + H_{2}^{(i-1)}$
+     $H_{3}^{(i)} = D + H_{3}^{(i-1)}$
+     $H_{4}^{(i)} = E + H_{4}^{(i-1)}$
+}
+\end{lstlisting}
+
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.2]{pics/sha1_round.pdf}}}
+	\caption{Eine Runde in SHA-1}
+	\label{fig:sha1round}
+\end{figure}
+\subsection{SHA-2 Konstruktion}\label{sub:sha2}\index{SHA-2}
+Mit dem Wissen aus der Konstruktion von SHA-1 ist die Erläuterung der SHA-2 Funktion eher einfach. Auch SHA-2 basiert auf der Merkle–Damgård Konstruktion und der Algorithmus unterscheidet sich von SHA-1 nur in wenigen Punkten. Im Folgenden wird exemplarisch für die SHA-2 Algorithmen die Version SHA-256 besprochen. Andere Ausgabe-Hashlängen (SHA-224, SHA-384 oder SHA-512) folgen dem gleichen Schema. Es folgt eine Übersicht über die gleichen und geänderten Bestandteile von SHA-1 zu SHA-2:\newline\newline
+\textbf{Gleich zu SHA-1:}
+\begin{itemize}
+    \item{Merkle–Damgård Konstruktion.}
+    \item{Nachrichten-Blocklänge 512 Bit.}
+    \item{Vorverarbeitung: Padding, Aufteilung in Blöcke.}
+    \item{Struktur des gesamten Algorithmus.}
+\end{itemize}
+\textbf{Änderungen in SHA-256:}
+\begin{itemize}
+    \item{Ausgabe-Hashlänge von 256 Bit.}
+    \item{8 temporäre 32 Bit-Wortvariablen: A,B,C,D,E,F,G,H.}
+    \item{8 Hashwerte-Wörter mit jeweils 32 Bit ($H_{0..7}^{0..n}$).}
+    \item{Die Anzahl der Berechnungsrunden sinkt auf 64 Runden pro Nachrichtenblock.}
+    \item{Die Wort-Erweiterung benötigt nur 64 Wörter pro Runde.}
+    \item{Funktion $f$ wird ersetzt durch mehrere andere Funktionen}
+    \item{Initialisierungsvektor $H_{0..7}^{0}$.}
+    \item{64 definierte Rundenkonstanten $K_{0..63}$.}
+\end{itemize}
+Im Anhang sind die Funktionen (\ref{apx:sha256func}), die Konstanten (\ref{apx:sha256const}), der Intitialisierungsvektor (\ref{apx:sha256init}) und der Pseudocode-Algorithmus (\ref{apx:sha256algo}) aufgelistet. Bei Betrachtung des SHA-256 Pseudocodes fällt auf, das die Schritte 1.-4. aus SHA-1 genauso in einer äußeren Schleife bis $i=n$ ausgeführt werden und sich die Struktur nicht verändert hat. SHA-256 terminiert bei $i=n$ mit dem Hashwert der Nachricht in $H_{0...7}^{(n)}$, und wird durch Konkatenation zum Ergebnis $\text{SHA-256}(M)$ zusammengesetzt:\\ \[\text{SHA-256}(M)\ =\ H_{0}^{n}\ \vert\vert\ H_{1}^{n}\ \vert\vert\ H_{2}^{n}\ \vert\vert\ H_{3}^{n}\ \vert\vert\ H_{4}^{n}\ \vert\vert\ H_{5}^{n}\ \vert\vert\ H_{6}^{n}\ \vert\vert\ H_{7}^{n}\]
+\subsection{SHA-3 Konstruktion}\label{sub:sha3}\index{SHA-3}\index{Keccak}
+\textbf{Idee von SHA-3:}\\
+Wie schon erwähnt, wurde die Entwicklung von SHA-3 von der NIST als Wettbewerb ausgeschrieben, die Entwicklergruppe Keccak hat gewonnen und ihr Algorithmus wurde als SHA-3 Standard veröffentlicht (\cite{sha32015nist}). SHA-3 wurde von Grund auf neu konstruiert und basiert daher nicht mehr auf der Merkle–Damgård Konstruktion. Statt dessen ist das neue Funktionsprinzip für SHA-3 eine Sponge Konstruktion (Schwamm Konstruktion).\newline\newline
+\textbf{Sponge Konstruktion:}\index{Sponge-Konstruktion}\\
+Wie Flüßigkeit von einem Schwamm, wird die Nachricht $N$ (das Urbild) erst in einzelnen Blöcken ($P_{0}...P_{n-1}$) aufgesaugt und danach durch auswringen wieder abgegeben und zum Hashwert $Z$ konkateniert. In Englisch werden die beiden Vorgänge als "'absorbing"' und "'squeezing"' bezeichnet.
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.38]{pics/sha3_sponge.pdf}}}
+	\caption{SHA-3 Sponge Konstruktion}
+	\label{fig:sha3sponge}
+\end{figure}\\
+In Abbildung \ref{fig:sha3sponge} ist die Anwendung der Sponge Konstruktion von der Nachricht $N$ bis zum Hashwert $Z$ dargestellt. Wie in vorherigen Hashfunktionen findet eine Vorverarbeitung mit den Schritten Padding, Aufteilung in Blöcke und Setzen des Initialisierungsvektors statt. Die Nachrichtenblöcke werden durch XOR-Verknüpfung und jeweils nachfolgende Anwendung der Kompressionsfunktion $f$ aufgesaugt, bis alle Nachrichtblöcke verarbeitet wurden. Erst danach werden durch weitere Anwendung von $f$ die einzelnen Blöcke des Hashwertes $Z$ ausgewrungen und zusammengesetzt (konkateniert). Falls $Z$ länger als die gewünschte Ausgabelänge $d$ ($d=256$ Bit in SHA3-256) ist, wird mit der Trunc-Funktion gekürzt. Der Status $S$ zwischen den Funktionen $f$ hat in SHA3-256 die festgelegte Länge von $b=r+c=1600$ Bit, $c$ ist die Kapazität und ist auf $c=512$ Bit festgelegt. Damit ergibt sich $r=1088$ Bit. Wie in der Abbildung zu erkennen, wird nur der obere Teil des Status ($r=1088$ Bit) zum aufsaugen und auswringen verwendet. Dadurch ist der Wert $r$ für das Padding und die Aufteilung der Blöcke eine wichtige Größe.\newline\newline
+\textbf{Vorverarbeitung - Padding pad10*1:}\index{Padding}\\
+Vor dem Padding der Nachricht $N$ wird der Bitstring "'01"' an die Nachricht angehängt. Dieser Suffix ist zur Differenzierung von den SHA-3 SHAKE Funktionen notwendig. Damit wird erzwungen, dass die SHAKE256 Funktion nicht die selben Hashwerte wie SHA3-256 erzeugt. Aus $N$ wird $N'=N\ \vert\vert\ 01$. Erst jetzt wird mit Padding die Nachrichtenlänge auf ein Vielfaches des Wertes $r$ erweitert. Die erweiterte Nachricht $P$ wird wie folgend berechnet:
+\[m = \text{Länge von }N', r=1088\]
+\[j=(-m-2) \mod r\]
+\[P=N'\ \vert\vert\ 1\ \vert\vert\ 0^{j}\ \vert\vert\ 1\]
+In Abbildung \ref{fig:sha3padding} ist das Padding mit einer kurzen Nachricht von 16 Bit Länge dargestellt.
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.35]{pics/sha3_padding.pdf}}}
+	\caption{SHA-3 Padding der Nachricht $N$}
+	\label{fig:sha3padding}
+\end{figure}\\
+\textbf{Vorverarbeitung - Aufteilen in Blöcke:}\\
+Nach dem Padding werden vom Anfang der Nachricht an immer $r=1088$ Bit zu einem Block. Die Blöcke der Nachricht sind als $P_{i}$ (mit $0 \leq i \leq n-1$) definiert. Die Nummer des Nachrichtblocks ist $i$ und die Gesamtanzahl der Nachrichtenblöcke ist $n$.\newline\newline
+\textbf{Vorverarbeitung - Initialisierungvektor:}\\
+Der Initialisierungsvektor für den ersten Status $S$ in SHA3-256 besteht aus 1600 Nullen und setzt sich wie folgend zusammen:
+\[b\ =\ 1600,\ r\ = 1088,\ c\ =\ 512\]
+\[S\ =\ 0^{r}\ \vert\vert\ 0^{c}\ =\ 0^{b}\]
+\textbf{Sponge Konstruktion als Pseudocode:}\\
+Im Listing \ref{lst:sha3sponge} ist die Sponge Konstruktion als Pseudocode aufgeführt. Am Anfang sind die vorher beschriebenen Konstanten für SHA3-256 ($d,\ r,\ c$) nochmals extra definiert. Für die anderen SHA3 Algorithmen weichen diese Konstanten ab. Der Pseudocode ist in die Schritte der Vorverarbeitung, des Aufsuagens und des Auswringens aufgeteilt. Im Vergleich mit Abbildung \ref{fig:sha3sponge} sollte damit die Sponge Konstruktion verständlich werden.
+\begin{lstlisting}[mathescape=true, caption={SHA3-256 Sponge Konstruktion}, label=lst:sha3sponge]
+0. SHA3-256 Konstanten:
+  
+  d = 256;  (Ausgabelänge in Bit)
+  r = 1088; (Blöcklänge in Bit)
+  c = 512;  (Kapazität)
+
+1. Vorverarbeitung - Suffix und Padding:
+
+  N' = N $\vert\vert$ 01;
+  P = N' $\vert\vert$ pad10*1;
+  n = len(P) / r;
+  Aufteilen von P in $\text{P}_{0}, \text{P}_{1},... ,\text{P}_{n-1}$;
+  S = $\text{0}^{b}$;
+
+2. Aufsaugen (absorbing):
+
+  for i = 0 to n-1:
+    S = f(S $\oplus$ ($\text{P}_{i} \vert\vert \text{0}^{c}$));
+
+3. Auswringen (squeezing):
+
+  Z = ""; (empty string)
+  loop:
+    Z = Z $\vert\vert\ \text{Trunc}_{r}$(S);
+    if ($d \leq \vert Z \vert$):
+      return $\text{Trunc}_{d}$;
+    S = f(S);
+\end{lstlisting}
+Es bleibt die Kompressionsfunktion $f$ übrig, welche bisher noch nicht besprochen wurde. Mit dem Verständnis des Schwamms gehen wir nun die Erläuterung der Funktion $f$ an. Hierfür wird für den State $S$ eine 3-dimensionale Datenstruktur $A$ definiert und dann darauf mehrere Permutationsfunktionen angewendet. Der Großteil der Permutationsfunktionen ist mit einfachen graphischen Repräsentationen erklärbar.\newline\newline
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.27]{pics/sha3_state.pdf}}}
+	\caption{SHA-3 State mit x,y,z - Koordinaten und Unterteilungen}
+	\label{fig:sha3state}
+\end{figure}\\ 
+\textbf{Status $S$ (state) und Status-Quader $A$:}\\
+Der Status $S$ (state auf Englisch) in SHA3-256 besteht aus 1600 Bit Information. Für die Repräsentierung dieser 1600 Bit wurde eine Quader-Struktur mit 3 Dimensionen festgelegt. Dieser Status-Quader $A[x,y,z]$ ist in Abbildung \ref{fig:sha3state} mit den x-, y-, z-Achsen, den Achsenindexen und den Unterteilungen dargestellt. Die x- und y- Achsen haben jeweils genau 5 Felder und in der Aufsicht von Vorne (auf den Quader in z-Richtung gesehen) ergibt sich eine 5x5 Scheibe (slice). Die z-Tiefe berechnet sich zu $w = 1600 / 25 = 64$ in SHA3-256. Damit hat der SHA3-256 Quader also die Abmessungen 5 * 5 * 64 [x,y,z]. Wichtig zu bemerken ist die Indexierung der x- und y-Achsen. Die x- und y-Indexe sind nicht linear auf den Achsen aufgetragen, sondern fangen mit Index 0 in der Mitte des Quaders an und sind dann wie in der Abbildung definiert. Die z-Achse ist linear von vorne nach hinten ($0...w-1$) indexiert.\\ \\
+Die Befüllung des Status-Quaders $A[x,y,z]$ erfolgt pro Spur (lane) von vorne nach hinten. Zuerst werden die Spuren $A[0,0,z]$ bis $A[4,0,z]$ befüllt, dann y hochgezählt bis zu $A[4,4,z]$. In einer geschlossenen Formel ist das:
+\[A[x,y,z]\ =\ S[w \cdot (5 \cdot y + x) + z]\]
+\[\text{mit } 0\leq x\leq 4,\ 0\leq y\leq 4,\ 0\leq z\leq w-1\]
+Zum Auslesen des Status $S$ wird dieser Vorgang einfach umgekehrt. Die Reihen werden in der gleichen Zuordnung aus dem Quader $A$ zurück in den Status $S$ geschrieben.\newline\newline
+\textbf{Kompressionsfunktion $f$:}\index{Kompressionsfunktion}\\
+Die Kompressionsfunktion $f$ aus der Sponge Konstruktion führt 24 Berechnungsrunden auf den Status-Quader $A[x,y,z]$ aus. In jeder Runde werden 5 Permutationsfunktionen nacheinander ausgeführt. Die Permutationsfunktionen sind mit den griechischen Buchstaben $\theta$ (Theta), $\rho$ (Rho), $\pi$ (Pi), $\chi$ (Chi), $\iota$ (Iota) bezeichnet. Jede davon erhält $A$ als Eingabe und gibt $A'$ aus. Eine Ausnahme ist die $\iota$-Funktion, diese benötigt zusätzlich den Rundenindex $i_{r}$ der aktuellen Berechnungsrunde. Noch bevor wir uns die Definitionen dieser Permutationsfunktionen ansehen, kann jetzt die Funktion $f$ mit ihren 24 Runden als Pseudocode in Listing \ref{lst:sha3rounds} beschrieben werden:\\
+\begin{lstlisting}[mathescape=true, caption={SHA3-256 Kompressionsfunktion $f$ (Keccak-p\text{[}1600,24\text{]})}, label=lst:sha3rounds]
+Befüllen von $A[x,y,z]$ mit dem aktuellen Status $S$;
+for $i_{r}$ = 0 to 23:
+    $A$ = $\iota\ (\chi\ (\pi\ (\rho\ (\theta\ (A)))), i_{r})$;
+Befüllen des neuen Status $S'$ aus dem berechneten $A$;
+return $S'$;
+\end{lstlisting}
+Die Kompressionsfunktion $f$ in SHA-3 wird auch als KECCAK-p[1600,24] bezeichnet. Wobei die Parameter die Status-Größe (1600 Bit) und die Rundenanzahl (24 Runden) angeben. Die Beschreibung von SHA3-256 ist damit auf der Zielgeraden angekommen. Es folgen nun nur noch die Definitionen der Permutationsfunktionen.\newline\newline
+\textbf{Permutationsfunktion $\theta(A)$:}\index{Permutationsfunktion $\theta$}\\
+In $\theta(A)$ wird jedes einzelne Bit in $A$ mit den Paritäten zweier benachbarter Spalten durch XOR verknüpft. In Abbildung \ref{fig:sha3theta} ist diese Verknüpfung für ein Bit $A[x_{0}, y_{0}, z_{0}]$ exemplarisch aufgezeigt. Die benachbarten Paritätsspalten sind durch die x-Koordinaten 
+\[x'=(x_{0}-1)\ mod\ 5\]
+\[x''=(x_{0}+1)\ mod\ 5\]
+und die z-Koordinaten 
+\[z'=z_{0}\]
+\[z''=(z_{0}-1)\ mod\ w\] 
+\[\text{mit $w=64$ für SHA3-256}\] 
+festgelegt.
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.35]{pics/sha3_theta.pdf}}}
+	\caption{SHA3-256 Permutationsfunktion $\theta(A)$ Beispiel}
+	\label{fig:sha3theta}
+\end{figure}\\
+Die Parität einer Spalte:
+\begin{align*}
+Parity[x,z] = &A[x,0,z] \oplus A[x,1,z] \oplus A[x,2,z] \oplus\\
+              &A[x,3,z] \oplus A[x,4,z]
+\end{align*}
+Die XOR-Verknüpfung der beiden Nachbarspalten-Paritäten mit Bit A[x,y,z]:
+\begin{align*}
+A'[x,y,z] = &A[x,y,z] \oplus\\ 
+            &Parity[(x-1)\ mod\ 5, z] \oplus\\ 
+            &Parity[(x+1)\ mod\ 5, (z-1)\ mod\ 64]
+\end{align*}
+Die Funktion $\theta(A)$:
+\[\theta(A) = A'\]
+\[\text{für alle } x,y,z \text{ mit } 0\leq x\leq 4,\ 0\leq y\leq 4,\ 0\leq z\leq w-1\] \\
+\textbf{Permutationsfunktion $\rho(A)$:}\index{Permutationsfunktion $\rho$}\\
+Die Funktion $\rho(A)$ führt eine bitweise Rotation auf jede Spur (lane) in $A$ aus und gibt den neuen Status-Quader $A'$ aus. Für jede Spur wird ein eigene Rotationslänge verwendet, der Offsetwert. Der Offsetwert für jede Spur hängt von deren x- und y-Koordinaten ab. In Listing \ref{lst:sha3rho} ist der Pseudocode für $\rho(A)$ und den enthaltenen Rotations-Algorithmus angegeben. In $A$ gibt es 5*5=25 Spuren. Die Spur $A[0,0,z]$ wird unverändert übernommen und die restlichen 24 Spuren in einer Schleife (über $t$) rotiert. Durch geschickte Arithmetik in Zeile 5 werden alle Spuren erreicht. Der Offset für jede Spur wird in Zeile 4 aus der Schleifenvariable $t$ berechnet und als z-Koordinate verwendet. 
+\begin{lstlisting}[mathescape=true, caption={SHA3-256 Permutationsfunktion $\rho(A)$}, label=lst:sha3rho]
+A'[0,0,z] = A[0,0,z]; für 0$\leq$z$\leq$w-1
+x = 1; y = 0;
+for t = 0 to 23:
+    A'[x,y,z] = A[x,y,(z-(t+1)(t+2)/2) mod w]; für 0$\leq$z$\leq$w-1 
+    x = y; y = (2x + 3y) mod 5;
+return A';
+\end{lstlisting}
+In Tabelle \ref{table:sha3thetaoffset} sind die Offset-Werte für alle 25 Spuren mit ihren x- und y-Koordinaten angegeben.
+\begin{table}[h]
+\begin{center}
+\begin{tabular}{c|c|c|c|c|c}
+             & \textbf{x=3} & \textbf{x=4} & \textbf{x=0} & \textbf{x=1} & \textbf{x=2} \\
+\hline
+\textbf{y=2} & 153          & 231          & 3            & 10           & 171          \\
+\hline
+\textbf{y=1} & 55           & 276          & 36           & 300          & 6            \\
+\hline
+\textbf{y=0} & 28           & 91           & 0            & 1            & 190          \\
+\hline
+\textbf{y=4} & 120          & 78           & 210          & 66           & 253          \\
+\hline
+\textbf{y=3} & 21           & 136          & 105          & 45           & 15           \\
+\hline
+\end{tabular}
+\caption{SHA3-256 Permutationsfunktion $\rho(A)$, Offsetwerte} 
+\label{table:sha3thetaoffset}
+\end{center}
+\end{table}
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.35]{pics/sha3_rho.pdf}}}
+	\caption{SHA3-256 Permutationsfunktion $\rho(A)$ Beispiel}
+	\label{fig:sha3rho}
+\end{figure}\\
+Ein Beispiel für die Spur $A[0,2]$ (x=0, y=2) mit dem Offsetwert $3$ ist in Abbildung \ref{fig:sha3rho} gezeigt. Jedes Bit der Spur wird um 3 Stellen nach hinten verschoben. Die hinten "`herausfallenden"' Bits werden von vorne wieder in die Spur eingfügt. Im Algorithmus ist dies durch die Stellenberechnung für die z-Koordinate modulo $w$ in Zeile 4 repräsentiert.\newline\newline
+\textbf{Permutationsfunktion $\pi(A)$:}\index{Permutationsfunktion $\pi$}\\
+In $\pi(A)$ werden die Positionen der Spuren vertauscht. Jede Spur bleibt in sich erhalten, bekommt aber eine neue Position zugewiesen. Einzige Ausnahme ist die mittlere Spur ($A[0,0], x=y=0$). Abbildung \ref{fig:sha3pi} stellt die Änderungen aller Spur-Positionen in 6 einzelnen Ansichten dar. Die Darstellung ist eine Aufsicht von vorne auf die Scheiben des Status-Quader $A$.
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.30]{pics/sha3_pi.pdf}}}
+	\caption{SHA3-256 Permutationsfunktion $\pi(A)$: Spur-Permutationen}
+	\label{fig:sha3pi}
+\end{figure}\\
+Die Berechnung der Permutation aller Spalten kann in einer Zeile zusammengefasst werden:
+\[A'[x,y,z] = A[(x+3y)\ mod\ 5,x,z]\]
+Und die Funktion $\pi(A)$ ergibt sich dann zu:
+\[\pi(A) = A'\]
+\[\text{für alle } x,y,z \text{ mit } 0\leq x\leq 4,\ 0\leq y\leq 4,\ 0\leq z\leq w-1\]\\
+\textbf{Permutationsfunktion $\chi(A)$:}\index{Permutationsfunktion $\chi$}\\
+Die Funktion $\chi(A)$ verknüpft jedes Bit in $A$ mit seinen zwei rechten Nachbarbits in der selben Reihe. Ist kein Nachbarbit mehr vorhanden, werden mit modulo 5 die ersten Bits der Reihe verwendet. In Abbildung \ref{fig:sha3chi} ist die Art der Verknüpfung für ein einzelnes Bit aus $A$ dargestellt. Die beiden Nachbarbits werden durch ein boolsches AND und einem nachfolgenden XOR mit den Ursprungsbit (grau hinterlegt) verknüpft. Am Eingang des AND wird ein Bit invertiert.\\
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.30]{pics/sha3_chi.pdf}}}
+	\caption{SHA3-256 Permutationsfunktion $\chi(A)$}
+	\label{fig:sha3chi}
+\end{figure}\\
+Eine geschlossene Berechnung für $A'[x,y,z]$:
+\[A'[x,y,z] = A[x,y,z] \oplus ((A[(x+1) mod\ 5,y,z] \oplus 1) \cdot A[(x+2) mod\ 5,y,z])\]
+Die Funktion $\chi(A)$ ist dann
+\[\chi(A) = A'\]
+\[\text{für alle } x,y,z \text{ mit } 0\leq x\leq 4,\ 0\leq y\leq 4,\ 0\leq z\leq w-1\]\\
+\textbf{Permutationsfunktion $\iota(A,i_{r})$:}\index{Permutationsfunktion $\iota$}\\
+Die letzte der fünf Permutationsfunktionen in SHA3-256 ist die $\iota(A,i_{r})$ Funktion. Sie wirkt sich nur auf die mittlere Spur[0,0] in $A$ aus. Es ist die einzige Permutationsfunktion die die Rundenvariable $i_{r}$ als zusätzlichen Eingabeparameter erhält und verarbeitet. Zur Definition von $\iota(A,i_{r})$ kommt eine weitere Funktionsdefinition der Rundenkonstante $RC$ hinzu. Diese Rundenkonstante $RC$ wird dann auf die mittlere Spur[0,0] mit XOR angewendet. Es folgt zuerst der Pseudocode für die Berechnung von RC durch die Funktion $rc(t)$ in Listing \ref{lst:sha3iotarc}.
+\begin{lstlisting}[mathescape=true, caption={SHA3-256 Funktion $rc(t)$ in $\iota(A,i_{r})$}, label=lst:sha3iotarc]
+If t mod 255 = 0, return 1;
+R = $10000000_{2}$;
+for i = 1 to (t mod 255):
+    R = 0 $\vert\vert$ R;
+    R[0] = R[0] $\oplus$ R[8];
+    R[4] = R[4] $\oplus$ R[8];
+    R[5] = R[5] $\oplus$ R[8];
+    R[6] = R[6] $\oplus$ R[8];
+    R = $\text{Trunc}_{8}$[R];
+return R[0];
+\end{lstlisting}
+Die Rundenkonstante wird durch ein linear rückgekoppeltes Schieberegister (linear feedback shift register, LFSR) erzeugt. Die XORs sind für dieses Register an den Bitstellen 0,4,5 und 6 eingesetzt. Ausgegeben wird jeweils das 0-te Bit ($R[0]$) und der Initialwert ist $R=1000000_{2}$. Der Eingabeparameter $t$ bestimmt die Anzahl der Verschiebungen im Register.\\
+Mit dieser Rundenkonstante im Gepäck kann jetzt die Funktion $\iota(A,i_{r})$ definiert werden. Wieder ist der Pseudocode (Listing \ref{lst:sha3iota}) hierzu angegeben.
+\begin{lstlisting}[mathescape=true, caption={SHA3-256 Permutationsfunktion $\iota(A,i_{r})$}, label=lst:sha3iota]
+A'[x,y,z] = A[x,y,z]; für alle x,y,z, in $A$
+w = 64;  (in SHA3-256)
+$RC = 0^{w}$;
+for j = 0 to ($log_{2}(w)$):
+    $RC[2^{j}-1] = rc(j + 7i_{r})$;
+A'[0,0,z] = A[0,0,z] $\oplus$ RC[z];  für alle z mit $0\leq z\leq w-1$
+return A'
+\end{lstlisting}
+Abschliessend hier noch die Definition für $\iota(A,i_{r})$:
+\[\iota(A,i_{r}) = A'\]
+\[\text{für alle } x,y,z \text{ mit } 0\leq x\leq 4,\ 0\leq y\leq 4,\ 0\leq z\leq w-1\]\\
+\subsection{Keccak-256}\label{sub:keccak256}\index{Keccak-256}
+Der Wettbewerb für SHA-3 dauerte einige Jahre, bis dann 2015 der finale Standard in NIST FIPS 202 (\cite{sha32015nist}) veröffentlicht wurde. Die NIST hatte sich außerdem für eine Änderung in der SHA-3 Standardisierung gegenüber dem original eingereichten Algorithmus entschieden. In dieser Zeit wurden aber in manchen Kryptowährungen schon Implementierungen des von der Keccak-Entwicklergruppe eingereichten Algorithmus entwickelt. Als Beispiel ist die SHA-3/Keccak Implementierung in Ethereum zu erwähnen. Noch verwirrender ist die Benennung im Quellcode von Ethereum. Eine einheitliche Benennung wird schon seit geraumer Zeit angestrebt und langsam umgesetzt. Wahrscheinlich wird die Original-Variante der Keccak-Einreichung als Keccak-256 bezeichnet und durchgängig verwendet.\\
+Der Unterschied zwischen Keccak-256 und SHA3-256 ist zum Glück schnell erklärt und nicht weiter kompliziert. In Kapitel \ref{sub:sha3} wird in der Beschreibung der Sponge Konstruktion die Vorverarbeitung der Nachricht durch Padding erläutert.\index{Padding} Für SHA3-256 wird der Suffix "`01"' verwendet. Und für Keccak-256 wird der Suffix "`0110"' verwendet. Damit lautet die entsprechende Zeile für Keccak-256 also:
+\[N'\ =\ N\ \vert\vert\ 0110 \]
+In der Literatur wird der Suffix auch gerne als Hexadezimalzahl (0x06) angegeben. Ansonsten ändert sich nichts. Die ganze restliche Verarbeitung der Nachricht bleibt gleich zu SHA3-256.
+\subsection{Hashed Message Authentication Code (HMAC)}\index{Hashed Messsage Auth. Code}\index{HMAC}
+\textbf{Message Authentication Code (MAC):}\index{Message Auth. Code}\index{MAC}\\
+Eine weitere Klasse von Hashalgorithmen sind die Hashed-Message-Authentication-Codes (MAC). Eine Nachricht $M$ kann mit diesen Verfahren unter der Verwendung eines Passworts $K$ auf Verfälschung überprüft werden. Sender und Empfänger der Nachricht müssen sich auf ein gemeinsames Passwort $K$ (auch Schlüssel oder Key genannt) einigen. Zusätzlich zur Nachricht $M$ wird ein Hashwert MAC$(M,K)$ mit übertragen. In diesem Hashwert ist das Passwort mit enthalten. Die einfachste Variante einer solchen MAC-Funktion ist:
+\[\text{MAC}(M,K) = \text{H}(M \vert\vert K)\]
+Wobei $H$ eine beliebige (kollisionsresistente) Hashfunktion und $\vert\vert$ die Konkatenation ist. Der Empfänger kann die Authentizität (Unverfälschtheit) der Nachricht durch die eigene Berechnung von MAC$(M,K)$ einfach überprüfen (verifizieren). Sind der übertragene und der selbst berechnete MAC-Wert nicht gleich, wurde die Nachricht während der Übertragung verfälscht.\newline\newline
+\textbf{Key-Prefix und Key-Postfix:}\\
+Die Konkatenation von $M$ und $K$ kann als Key-Prefix ($K \vert\vert M$) oder Key-Postfix ($M \vert\vert K$) definiert werden. Leider sind für beide Varianten Schwachstellen und zugehörige Angriffe bekannt. Diese Schwachstellen sind in \cite{paar2016krypto} ausführlich beschrieben und haben zur Weiterentwicklung von MAC als HMAC-Funktion geführt.\newline\newline
+\textbf{HMAC:}\\
+Die verbesserte Version HMAC setzt die Definition einiger Parameter voraus (\cite{hmac2008nist}):\\
+\begin{itemize}
+    \item[] {\makebox[2cm][l]{$M$} Nachricht}
+    \item[] {\makebox[2cm][l]{$H$} Hashfunktion (kollisionsresistent)}
+    \item[] {\makebox[2cm][l]{$B$} Interne Blockgröße der Hashfunktion $H$(siehe Kapitel \ref{sub:merkledamgard})}
+    \item[] {\makebox[2cm][l]{$L$} Ausgabelänge der Hashfunktion $H$}
+    \item[] {\makebox[2cm][l]{$K$} Gemeinsamer Schlüssel (Key)}
+    \item[] {\makebox[2cm][l]{$K_{0}$} Schlüssel $K$ auf die Länge $B$ erweitert}
+    \item[] {\makebox[2cm][l]{$ipad$} Innere XOR-Maske aus konkatenierten \texttt{0X36}}
+    \item[] {\makebox[2cm][l]{$opad$} Äußere XOR-Maske aus konkatenierten \texttt{0X5C}}
+\end{itemize}
+Die Funktion HMAC ist definiert als:
+\[\text{HMAC}(M,K) = \text{H}((K_{0} \oplus opad) \vert\vert \text{H}((K_{0} \oplus ipad) \vert\vert M))\]
+Zuerst wird der Schlüssel $K$ auf die Länge $B$ gebracht und in $K_{0}$ abgelegt. Dies führt zu drei Fallunterscheidungen:\newline\newline
+Ist die Länge von $K$ $> B$, wird $H(K)$ berechnet und durch anhängen von Nullen auf die Länge $B$ erweitert ($K_{0}=H(K)\vert\vert 00..00$).\newline\newline
+Ist die Länge von $K$ $< B$, wird $K$ einfach nur durch anhängen von Nullen auf die Länge $B$ erweitert ($K_{0}=K\vert\vert 00..00$).\newline\newline
+Ist die Länge von $K$ $= B$, ist $K_{0} = K$.\newline\newline
+Die innere und äußere Maske bestehen aus der Konkatenation der Werte \texttt{0X36} und \texttt{0X5C}, jeweils bis zur Blockgröße $B$. Diese beiden Masken werden nach der Funktionsdefinition mit $K_{0}$ durch XOR verknüpft. In der inneren Hashfunktion kommt zu diesem ($K_{0} \oplus ipad$) noch die Konkatenation der Nachricht $M$ hinzu. Die HMAC-Funktion ist in Abbildung \ref{fig:hmacalgo} in Diagrammform dargestellt.\\
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.3]{pics/hmac_algo.pdf}}}
+	\caption{HMAC Funktion}
+	\label{fig:hmacalgo}
+\end{figure}\newline
+Als Hashfunktion $H$ kann grundlegend jede kollisionsresistente Hashfunktion verwendet werden. In der Praxis sind dies oft die, auf der Merkle–Damgård Konstruktion basierenden, SHA-Algorithmen.\newline\newline
+\subsection{Password Based Key Derivation Function (PBKDF)}\label{sub:pbkdf}\index{PDKFD}
+In vielen Anwendungen werden Benutzer zur Verwendung von Passwörtern angehalten. Und nicht selten können die Benutzer diese Passwörter selbst wählen. Ein solches, vom Benutzer gewähltes Passwort erfüllt meistens nicht die Anforderungen an kryptographische Schlüssel und hat wesentlich weniger Entropie als ein zufälliges Passwort aus einem kryptographisch sicheren Zufallsgenerator. Die Länge der selbst gewählten Passwörter ist oft viel zu kurz und oft sind Teile aus dem Passwort in Wörterbüchern wiederzufinden (Namen, Städte, etc.).\\
+
+Solche Passwörter können recht schnell durch sogennante \glqq Wörterbuch- Attacken \grqq\ geknackt werden. Aber selbst gut gewählte, lange und möglichst zufällige Passwörter können mit \glqq Brute-Force Attacken\grqq\ durch Ausprobieren aller möglichen Passwörter erraten werden. Vorraussetzung für diese Attacken ist die Möglichkeit, schnell viele Passwörter in dem gesicherten System ausprobieren zu können. Und hier setzt das Verfahren der Passwort basierten Schlüssel Ableitungsfunktion (PBKDF) an. PBKDF verlangsamt den Test eines einzelnen Passworts und macht Attacken damit wesentlich schwerer.\\
+
+Der im Folgenden beschriebene Algorithmus ist als PBKDF2 bekannt und in NIST SPUB 800-132 \cite{pbkdf2010nist} aufgeführt. Wieder sind einige Definitionen zum Verständnis des Algorithmus notwendig:\\
+\begin{itemize}
+    \item[] {\textbf{Eingaben:}}
+    \item[] {\makebox[2cm][l]{$P$} Passwort}
+    \item[] {\makebox[2cm][l]{$S$} Salt}
+    \item[] {\makebox[2cm][l]{$C$} Iterationsanzahl}
+    \item[] {\makebox[2cm][l]{$kLen$} Gewünschte Länge von MK in Bit}
+    \item[] {\textbf{Parameter:}}
+    \item[] {\makebox[2cm][l]{$HMAC$} HMAC-Funktion}
+    \item[] {\makebox[2cm][l]{$hLen$} Ausgabelänge der Hashfunktion in HMAC in Bit}
+    \item[] {\textbf{Ausgabe:}}
+    \item[] {\makebox[2cm][l]{$MK$} Master key}
+\end{itemize}
+Ein Salt $S$ ist eine zusätzliche, zufällig gewählte Zahl mit einer empfohlenen Mindestlänge von 128 Bit.\index{Salt} Die Iterationsanzahl $C$ gibt die Anzahl der HMAC-Funktions-Wiederholungen pro generiertem Block für den Master key $MK$ an. Hier wird ein Minimum von 1000 Iterationen empfohlen, aber auf leistungsfähigen Systemen dürfen auch gerne mehrere Millionen Iterationen vorgegeben werden. Die Iterationsanzahl ist der wesentliches Faktor für die Verlangsamung der genannten Attacken. Die gewünschte Master-key-Länge $kLen$ muss kleiner als $(2^{32}-1) \cdot hLen$ sein.\\
+\begin{lstlisting}[mathescape=true, caption={PBKDF2 Algorithmus}, label=lst:pbkdf2]
+$len = kLen / hLen$ ;
+$r = kLen – (len – 1) \cdot hLen$;
+for i = 1 to len:
+  $T_{i} = 0$;
+  $U_{0} = S\ \vert\vert\ Int(i)$;
+  for j = 1 to C:
+    $U_{j} = \text{HMAC}(P, U_{j-1})$;
+    $T_{i} = T_{i} \oplus U_{j}$;
+return $MK = T_{1}\ \vert\vert\ T_{2}\ \vert\vert\ ...\ \vert\vert\ T_{len <0...r-1>}$;
+\end{lstlisting}
+\subsection{Hash-Funktionen in Kryptowährungen}
+In Kryptowährungen sind Hash-Funktionen an vielen Stellen als Grundbausteine enthalten. Während die SHA- und RIPEMD-Algorithmen zur Schlüssel- und Adressgenerierung verwendet werden, ist das sogenannte Mining (siehe Kapitel XXX) das vielfache Ausführen einer Hash-Funktion mit leicht veränderten Eingabeparametern. Ohne dem Kapitel Mining zu weit vorzugreifen, ist der Prozess des Minings eine Art Wettbewerb um das Finden eines speziellen Hashwertes. Es besteht also ein besonderes Interesse der teilnehmenden Miner an der Berechnung vieler Hashwerte in möglichst kurzer Zeit. Hierfür ist in den letzten Jahren eine Weiterentwicklung von der Hash-Berechnung auf CPUs hin zu Berechnungen auf spezieller Hardware (GPUs: Grafikkarten, FPGAs: Field-Programmable Gate-Arrays, ASICs: Application-Specific Integrated Circuit) geschehen. Für die Kryptowährung Bitcoin ist SHA-256 als Mining-Algorithmus festgelegt und nur das Mining mit ASICs ist kompetitiv noch effizient. Das ausschliessliche Mining mit ASICs wird viel und kontrovers diskutiert. Daher wurden in neueren Kryptowährungen auch neue Ansätze für die Entwicklung von Mining-Hash-Algorithmen mit aufgenommen.\newline\newline
+\textbf{Speicher-hart und Bandbreiten-hart:}\index{Speicher-hart}\index{Bandbreiten-hart}\\
+Zwei Designprinzipien für die Entwicklung neuerer Mining-Hash-Algorithmen sind die Härte bezüglich des Speicherverbrauchs oder der benötigten Speicherbandbreite. Beide Prinizpien beinhalten den Wunsch, eine gewisse Resistenz gegen die Verwendung spezieller Mining-Hardware zu garantieren. Diese Resistenz wird im allgemeinen als ASIC-Resistenz bezeichnet. Speicher und die schnelle Anbindung von Speicher ist in der Herstellung von ASICs ein eher hoher Kostenfaktor. Als Algorithmen sind hier beispielhaft Scrypt und X11 genannt.\newline\newline
+\textbf{Scrypt:}\index{Scrypt}\\
+Scrypt wurde von C.Percival als passwortbasierte Schlüsselableitungsfunktion entwickelt (\cite{percival2016scrypt}) und wird mittlerweile auch für das Mining in Kryptowährungen verwendet. Scrypt funktioniert hauptsächlich in zwei Schritten. Im ersten Schritt werden große Speicherbereiche mit zufälligen Daten beschrieben und danach im zweiten Schritt pseudozufällig gelesen und verändert. Für beide Schritte werden Hash-Algorithmen der SHA-Familie verwendet. Scrypt kann mit den folgenden Parametern konfiguriert werden:
+\begin{itemize}
+  \item{N: CPU- und Speicher-Kostenfaktor}
+  \item{r: Blockgrößen Parameter}
+  \item{p: Parallelisierungs Parameter}
+\end{itemize}   
+Durch den großen (konfigurierbaren) Speicherbedarf gilt Scrypt als Speicher-hart. Steht wenig Speicher zur Verfügung, kann die Berechnung zwar immernoch ausgeführt werden, aber der Berechnungsaufwand steigt quadratisch (\cite{princetonbitcoin}).\newline\newline
+\textbf{X11:}\index{X11}\\
+In X11 finden insgesamt 11 verschiedene Hash-Algorithmen anwendung. Die Idee hinter X11 ist die Schwierigkeit, viele verschiedene Algorithmen effizient in spezieller Hardware (ASICs) zu integrieren. Die 11 Hash-Algorithmen sind eine Auswahl der für den SHA-3-Wettbewerb eingereichten Kandidaten. Namentlich sind die in X11 enthaltenen Algorithmen: blake, bmw, groestl, jh, keccak, skein, luffa, cubehash, shavite, simd und echo. Diese werden in X11 einfach hintereinander auf das Ergebnis des vorherigen Algorithmus ausgeführt. Der Entwickler von X11 ist Evan Duffield und die Entwicklung von X11 ist im Whitepaper der Kryptowährung DASH (ehemals Darkcoin) beschrieben.\\
+\section{(Public Key-) Kryptographie}  \label{sec:publickey} \index{Public Key Kryptographie}
+\subsection{Kryptographie allgemein}
+Der Begriff Kryptographie kommt aus dem Griechischen und ist zusammengesetzt aus "'kryptós"'(deutsch: verborgen, geheim) und "'gráphein"' (deutsch:  schreiben). Es geht also um das geheime, verborgene Schreiben. Schon lange vor der Erfindung des Computers gab es den Wunsch der Übermittlung geheimer Nachrichten auf unsicheren Übertragungswegen. Man stelle sich die Übermittlung einer Nachricht zwischen Feldherren vor. Der unsichere Übertragungsweg könnte hier ein berittener Bote gewesen sein. Wird der Bote zwischendurch abgefangen, sollte die Nachricht nicht zu lesen sein. In der Anfangszeit der Kryptographie sind zwei bekannte Chiffre-Verfahren entwickelt worden: Die Transpositions- und die Substitutionschiffre.\newline\newline
+\textbf{Transpositions- und Substitutionschiffre:}\index{Transpositionschiffre}\index{Substitutionschiffre}\\
+In einem Transpositionschiffre (Beispiel in Abbildung \ref{fig:transchiffre}) wird das zu verschlüsselnde Alphabet um eine feste Anzahl von Buchstaben verschoben. Somit ergibt sich für jeden Buchstaben ein neuer, verschlüsselter Buchstaben. Zur Ver- und Entschlüsselung wird nur die Transpositionszahl benötigt. Für das deutsche Alphabet gibt es damit leider nur 26 verschiedene Möglichkeiten. In Abbildung \ref{fig:transchiffre} ist die Transposition um eine Stelle nach rechts dargestellt.\newline\newline
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.3]{pics/transpositionschiffre.pdf}}}
+	\caption{Transpositionschiffre (Beispiel)}
+	\label{fig:transchiffre}
+\end{figure}
+
+Substitutionschiffre definieren für jeden Buchstaben des Alphabets einen freien anderen Buchstaben. Zur Ver- und Entschlüsselung wird die neue Reihenfolge der Buchstaben vollständig benötigt. In der Theorie ergeben sich daraus $26!$ Möglichkeiten (eine echt große Zahl) für verschiedene Subsitutionschiffren im deutschen Alphabet (nur Großbuchstaben A-Z). In Abbildung \ref{fig:subchiffre} ist dafür ein Beispiel gezeigt.\newline
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.3]{pics/substitutionschiffre.pdf}}}
+	\caption{Substitutionschiffre (Beispiel)}
+	\label{fig:subchiffre}
+\end{figure}
+
+Bekannte historische Vertreter dieser beiden Chiffre-Arten sind die Verschlüsselung der Maria Stuart (die sie leider den Kopf gekostet hat) und der Cäsar-Chiffre.\index{Cäsar-Chiffre} Im 16. Jahrhundert entwickelte Blaise de Vigenère eine weitere Art der Subtitutions-Verschlüsselung.\index{Vigenère-Chiffre} Hierbei wird für jeden Buchstaben der zu verschlüsselnden Nachricht ein eigenes Transpositionsalphabet verwendet. Die heute als Vigenère-Verschlüsselung bekannte Methode benötigte eine Tabelle zur Ver- und Entschlüsselung, das sogenannte Vigenère-Quadrat. Zusätzlich wird der Schlüssel in Form einer Buchstabenfolge benötigt. Dieser Schlüssel weist die Buchstaben des Nachrichtenalphabets den Buchstaben des Verschlüsselungsalphabets zu. Dazu wird der Schlüssel durch mehrfache Konkatenation auf die Nachrichtenlänge erweitert.\newline\newline
+Angriffe auf Subtitutions- und Transpositionschiffre sind mit Methoden der Statistik und Wahrscheinlichkeitsrechnung und der Verwendung von Computern sehr einfach. Vorrausgesetzt, dass die zu verschlüsselnde Nachricht Worte aus einer bestimmten Sprache enthält, sind die Auftrittshäufigkeiten der Buchstaben die Basis für Angriffe. In der deutschen Sprache hat zum Beispiel der Buchstabe "'e"' die höchste Auftrittswahrscheinlichkeit (ca. 17\%).\newline\newline
+\textbf{One-Time-Pads:}\index{One-Time-Pads}\\
+Die Idee hinter One-Time-Pads ist die nur einmalige Verwendung eines Schlüssels. Beide Seiten (Ver- und Entschlüsselnde Seite) verwenden den selben "'Zettel-Abreiss-Block"' mit zufälligen Zeichenfolgen auf jedem Blatt. Die Zeichenfolge eines Blattes wird einmalig verwendet, danach abgerissen und vernichtet. Diese Methode gilt bei tatsächlich zufälligen Zeichenfolgen als unknackbar. One-Time-Pads fanden in der Kommunikation während des ersten Weltkrieges Anwendung.\newline\newline
+\textbf{Elektromechanische Verschlüsselungssysteme:}\index{Enigma}\\
+In die Zeit des zweiten Weltkrieges fällt die Entwicklung spezieller Maschinen zur Ver- und Entschlüsselung von Nachrichten. Die wahrscheinlich bekannteste elektromechanische Kryptographie-Maschine ist die deutsche "'Enigma"'. Die "'Enigma"' hat Ähnlichkeit mit einer Schreibmaschine. Die Eingabe der Nachrichten erfolgt über eine mechanische Tastatur. Die Ver- und Entschlüsselungs findet in der Maschine mit drei Rotor-Walzen statt. Ein Feld aus Glühlampen zeigt die Ausgabebuchstaben an.\newline\newline
+\textbf{Kerkhoffs Prinzip:}\index{Kerckhoffs Prinzip}\\
+Schon 1883 formulierte Auguste Kerkhoff Grundsätze der Kryptographie, die bis heute Gültigkeit besitzen. In seinem Artikel "'La crytographie militaire"' beschreibt er, dass die Sicherheit eines Verschlüsselungsverfahrens nicht von der Geheimhaltung des Verfahrens, sondern nur von der Geheimhaltung des verwendeten Schlüssels abhängen darf (\cite{kerkhoff1883}). Aus Sicht der Informatik bedeutet dies, dass der Algorithmus öffentlich und der Schlüssel geheim ist (Abbildung \ref{fig:kerkhoff}).\newline
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.4]{pics/kerkhoffs_prinzip.pdf}}}
+	\caption{Kerkhoffs Prinzip}
+	\label{fig:kerkhoff}
+\end{figure}\newline
+Alle in Kryptowährungen verwendeten Algorithmen folgen Kerkhoffs Prinzip. Auch dieses Kapitel "'Algorithmen"' ist ein Beispiel für die heute selbstverständliche Anwendung dieses Prinzips. Die Algorithmen werden ausführlich besprochen und können von jedem interessierten Leser nachvollzogen und geprüft werden. Die Geheimhaltung bezieht sich immer nur auf die Schlüssel. In den folgenden Kapiteln werden wir noch eine Erweiterung dieses Prinzips auf Paare von Schlüsseln kennenlernen, die sogenannte Public-Key-Kryptographie.\newline\newline
+\textbf{Moderne Kryptographie:}\\
+Als Startpunkt der sogenannten modernen Kryptographie werden heute die Veröffentlichungen von Claude Shannon aus den 1940er Jahren betrachtet. Seine Arbeiten zur Informationstheorie ("'A Mathematical Theory of Communication"', \cite{shannon1948}) und Kryptographie ("'Communication Theory of Secrecy Systems"', \cite{shannon1949}) sind die Grundlagen für die Jahrzente später entwickelten Computer-Kryptographie-Verfahren.\newline
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.35]{pics/shannon_secrecy_system.pdf}}}
+	\caption{Shannons General Secrecy System}
+	\label{fig:shannon_secrecy}
+\end{figure}\newline
+Neben seinem bekannten Kanalkommunikationsmodell hat Shannon das in Abbildung \ref{fig:shannon_secrecy} dargestellte "'General Secrecy System"' entwickelt.\index{Kanalkommunikationsmodell}\index{General Secrecy System} Es ist dem Kerkhoff Prinzip ähnlich, führt aber neue Definitionen für die Ver- und Entschlüsselung ein und enthält einen potentiellen Angreifer (Kryptoanalyst). Anhand dieses Modells analysiert Shannon die klassischen kryptographischen Verfahren, die auch hier in den vorherigen Abschnitten beschrieben wurden (Z.Bsp. Substitutions- und Vigenèrechiffre).\\ \\
+Seit der Erfindung von Computern sind kryptographische Verfahren nicht mehr auf Alphabete mit Buchstaben und Zeichen beschränkt. Die Bestandteile eines Kryptosystems konnten mit Computern auf beliebige Folgen von Bits und Bytes ausgeweitet werden. Damit waren ab diesem Zeitpunkt auch Verschlüsselungen von Nicht-Texten möglich. Auf die, daraus entstandenen, Möglichkeiten und Verfahren gehen die kommenden Kapitel ein.\newline\newline
+\subsection{Kryptographische Schlüssel (Keys)}\index{Kryptographische Schlüssel}
+In den bis hier betrachteten Kryptosystemen bestand der Schlüssel im einfachsten Fall aus einer natürlichen Zahl. In Transpositionschiffren muss nur die Verschiebung des Alphabets um eine feste Anzahl von Buchstaben als Schlüssel angegeben werden. In Substiutionschiffren sind die Schlüssel dann schon Zeichenfolgen. So wird für Vigenèrechiffre ein Schlüsselwort vereinbart und mit einer Tabelle zur Ver- und Entschlüsselung benutzt. Seit Computer für Kryptosysteme verwendet werden, sind Schlüssel Bitfolgen aus Nullen und Einsen ("'0"' und "'1"'). Diese Bitfolgen können auch als natürlichen Zahlen interpretiert werden. Da diese Schlüssel-Bitfolgen in der modernen Kryptographie Längen von mehreren hundert bis tausenden Bits erreichen, werden Repräsentationen in Hexadezimal oder ähnlichen Codierungen verwendet. Beliebt ist die Darstellung als Base58 oder Base58Check kodierte Zeichenfolge. Diese speziellen Codierungen werden später in einem eigenen Kapitel erläutert. Ein Beispiel für einen solchen Schlüssel mit 256 Bit Länge und der Darstellung in Hexadezimal ist diese Zahl:
+\begin{center}
+\texttt{11:b5:73:7c:f9:d9:3f:17:c0:cb:1a:84:65:5d:39:95:}
+\texttt{a0:28:24:09:7e:ff:a5:ed:d8:ee:26:38:1e:b5:d6:c3}
+\end{center}
+Die Zahl ist zur besseren Lesbarkeit und Fehlervermeidung mit Trennzeichen nach jeder zweiten Hex-Stelle versehen. Die Länge von 256 Bit wird zum Beispiel für elliptische Kurven als Schlüssel verwendet. Der Vergleich desselben Schlüssels in Binärdarstellung zeigt deutlich die Vorteile einer gut von Menschen lesbaren Codierung auf. Die Fehleranfälligkeit in der Übertragung oder Sicherung eines kryptographischen Schlüssels (z.Bsp. auf Papier abschreiben oder in den Computer eingeben) wird mit menschlich lesbaren Codierungen erheblich reduziert. Obiger Schlüssel in Binärcondierung:
+\begin{center}
+\texttt{00010001 10110101 01110011 01111100 11111001 11011001 00111111 00010111 11000000 11001011 00011010 10000100 01100101 01011101 00111001 10010101 10100000 00101000 00100100 00001001 01111110 11111111 10100101 11101101 11011000 11101110 00100110 00111000 00011110 10110101 11010110 11000011                           }
+\end{center}
+\subsection{Symmetrische und asymmetrische Kryptographiesysteme}\index{Symmetrische Krypto}\index{Asymmetrische Krypto}
+Die bisher betrachteten Kryptographischen Systeme haben eine wichtige, gemeinsame Eigenschaft. Die Schlüssel sind auf beiden Seiten gleich. Die verschlüsselnde und die entschlüsselnde Stelle müssen sich auf einen gemeinsamen Schlüssel einigen. Die Menge dieser Kryptosysteme wird als  "'symmetrische Kryptographiesysteme"' bezeichnet. Die Symmetrie besteht in den gleichen, gemeinsamen Schlüsseln. Besteht keine Möglichkeit, einen gemeinsamen Schlüssel sicher zu vereinbaren und zu verwahren, ist die Verwendung von symmetrischen Kryptosystemen nicht sinvoll. Eine große Gruppe der symmetrischen Kryptosysteme machen die Blockchiffren aus. Im Jahr 1977 wurde von der NIST der Data-Encryption-Standard (DES) als symmetrisches Blockchiffresystem standarisiert und bis zu FIPS 46-3 weiterentwickelt (\cite{des1993nist}). Nachfolger von DES wurde der Advanced-Encryption-Standard (AES), der bis heute Einsatz findet und in FIPS 197 aus dem Jahr 2001 festgehalten ist (\cite{aes2001nist}). Diese sehr bekannten Vertreter der symmetrischen Kryptosysteme spielen in kryptographischen Währungen keine wichtige Rolle und werden daher hier nicht weiter ausgeführt. Zum Selbststudium sind die angegebenen NIST-Veröffentlichungen und Kryptographiebücher (\cite{paar2016krypto}, \cite{willems2008code}, \cite{menezes1996handbook}) zu empfehlen.\newline\newline
+\textbf{Diffie-Hellmann-Schlüsselaustausch:}\index{Diffie-Hellmann-Schlüsselaustausch}\\
+Zeitgleich zur Veröffentlichung von DES machten sich die beiden amerikanischen Kryptographieexperten Whitfield Diffie und Martin Hellmann an die Entwicklung eines sicheren Schlüsselaustausch-Systems.\index{DES} Es sollte möglich werden, über ungesicherte, abhörbare Kanäle (Übertragungswege) ein gemeinsames Geheimnis (Schlüssel) zu vereinbaren. Das von ihnen entwickelte System haben sie 1976 veröffentlicht und wurde später als Diffie-Hellmann Schlüsselaustausch bekannt (\cite{diffiehellmann1976}). Mit diesem System war es ab dann möglich, zuerst einen asymmetrischen Schlüsselaustausch durchzuführen und danach mit einem symmetrischen System weiter zu ver- und entschlüsseln.\\ 
+In Kapitel \ref{sub:hasheigenschaften} wurde der Begriff Einweg-Funktion für die Definition von Hash-Funktionen verwendet. Eine Einweg-Funktion ist einfach in die eine Richtung zu berechnen, aber praktisch unmöglich in die Rückwarts-Richtung zu berechnen. Diffie und Hellmann haben sich für Ihren Schlüsselaustausch eine weitere solche Funktion ausgesucht. Die Funktion des diskreten Exponentierens ist einfach zu berechnen. In die andere Richtung ist dies das Problem des diskreten Logarithmus und ist (bisher) nicht einfach zu berechnen. Die diskrete Exponentialfunktion ist definiert als:\index{Diskrete Exponentialfunktion}\index{Diskreter Logarithmus}
+\[f(x) = g^{x}\mod p\]
+Sei $p$ eine Primzahl und $g$ ein Erzeugerelement der primen Restklassengruppe $\mathbb{Z}_{p}$, genau dann ist das Problem des diskreten Logarithmus nicht effizient zu berechnen. Es ist also nicht einfach, aus dem gegebenen $f(x)$ den Wert $x$ zurück zu berechnen.\\ \\ 
+Für den Diffie-Hellmann-Schlüsselaustausch nehmen wir die zwei Kommikationspartner Alice und Bob als Beispielfiguren und erklären, wie die Beiden sich über einen unsicheren Kanal (Z.Bsp. Internet) auf einen gemeinsamen Geheimschlüssel einigen.\\ \\
+Vorbereitung:\\
+Alice fängt an, indem sie sich eine große Primzahl $p$ aussucht. Vom BSI (Bundesamt für Sicherheit in der Informationstechnik) hat Alice die Empfehlung bekommen, eine Primzahl der Mindestlänge 2000 Bit zu wählen. Durch die Wahl von $p$ legt Alice fest, das in der zyklischen Gruppe $\mathbb{Z}_{p}$ gerechnet wird. Für diese zyklische Gruppe muss Alice nun noch ein Generator-Element $g$ auswählen. Auch $g$ ist eine natürliche Zahl mit der Eigenschaft, dass sie kleiner als $p$ ist. Bevor Alice und Bob mit dem Schlüsselaustausch anfangen, wählt Alice noch eine dritte Zahl $a$. Diese dritte Zahl muss auch wieder kleiner als $p$ sein und ist ab jetzt der private, geheime Schlüssel von Alice. Die ersten beiden Zahlen $p$ und $g$ sendet Alice an Bob. Diese Zahlen dürfen öffentlich bekannt sein. Alice muss nur ihren Schlüssel $a$ geheim halten.\\
+Nachdem Bob jetzt $p$ und $g$ erhalten halt, wählt Bob auch einen geheimen Schlüssel $b$. Dieser muss auch kleiner als $p$ sein und wird von Bob geheim gehalten. Jetzt sind die Vorbereitungen für den Schlüsselaustausch abgeschlossen und der Austausch startet. In Abbildung \ref{fig:diffiehellmannex} ist der vollständige Schlüsselaustausch dargestellt.\\
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.42]{pics/diffie_hellmann_exchange.pdf}}}
+	\caption{Diffie-Hellmann-Schlüsselaustausch}
+	\label{fig:diffiehellmannex}
+\end{figure}\newline\\
+Schlüsselaustausch:\\
+Im eigentlichen Schlüsselaustausch exponentieren Alice und Bob das Generatorelement $g$ mit ihren privaten Schlüsseln $a$ und $b$ und senden sich gegenseitig das jeweilige Ergebnis $A$ und $B$. Danach exponentieren beide die vom Anderen erhaltene Zahl wieder mit ihren privaten Schlüsseln. Somit haben beide Seiten das gleiche Ergebnis $K$. Und da die diskrete Exponentierung nicht einfach zurückgerechnet werden kann, hat ein mitlauschender Angreifer keine Berechnungsmöglichkeit für $K$, $a$ und $b$. Somit ist $K$ jetzt der geheime Schlüssel zwischen Alice und Bob, den sonst keiner kennt. Das ist der ganze Trick. Für die weiteren Anforderungen an die Zahlen $p$, $a$ und $b$ sowie bekannte Angriffsszenarien ist das Handbook for Applied Cryptography zu empfehlen (\cite{menezes1996handbook}). Diffie und Hellmann hatten somit das erste asymmetrische kryptographische System entwickelt.\newline\newline
+\textbf{RSA-Kryptosystem:}\index{RSA}\\
+Aus dem Versuch das Diffie-Hellmann Verfahren zu widerlegen, haben die Kryptographen Ron Rivest, Adi Shamir und Leonard Adleman ein weiteres asymmetrisches Verfahren gefunden. Ihre Veröffentlichung zu einem neuen asymmetrischen Verschlüsselungsverfahren erschien wenig später im Jahr 1977 (\cite{rsa1977}) und wurde nach den Anfangsbuchstaben ihrer Namen als RSA-Kryptosystem bekannt. RSA ist ein aktuell weit verbreitetes und verwendetes Kryptosystem. Die in RSA verwendete Einweg-Funktion ist eine andere als die von Diffie-Hellmann verwendete. Das schwierige Problem ist hier die Faktorisierung (Zerlegung) großer Zahlen in ihre Primfaktoren. Die Multiplikation von Primzahlen ist einfach zu berechnen, die Faktorisierung nicht. Eine wesentliche Neuerung in RSA ist die Aufteilung in einen privaten und einen öffentlichen Schlüssel pro Teilnehmer. In kryptographischen Währungen wird aber nicht RSA, sondern hauptsächlich das Kryptosystem der elliptischen Kurven verwendet. Bevor wir uns den elliptischen Kurven widmen, werfen wir einen Blick auf die, durch asymmetrische Kryptographie möglich gewordenen, neuen Sicherheitsmechanismen. An Hand von Beispielen werden im Folgenden die Grundbegriffe der asymmetrischen Kryptographie erklärt, um danach die Kryptographie mit elliptischen Kurven wieder etwas ausführlicher zu beleuchten.\newline\newline
+\subsection{Private Schlüssel (Private Keys)}\label{sub:algoprivkey}\index{Private Schlüssel}
+Die Basis oder der Anfang der asymmetrischen Kryptographie (im englischen als Public-Key Cryptography bezeichnet) sind Paare von Schlüsseln. Wie weiter oben vorgestellt, sind diese Schlüssel lange Bit-Zeichenfolgen und können als Zahlen interpretiert werden. Der eine Teil eines solchen Schlüsselpaars ist der private Schlüssel. Private Schlüssel werden meist als Zufallszahlen generiert und sind vom Benutzer absolut geheim zu halten. In Kapitel \ref{sec:zufall} ist die Klasse der kryptographisch sicheren Zufallsgeneratoren (CSRNG) beschrieben. Diese sind zur Erzeugung von privaten Schlüsseln geeignet. Ein solcher privater Schlüssel ist in etwa wie ein Hausschlüssel zu verstehen. Der Besitzer des privaten Schlüssels hat damit Zugriff auf sein Eigentum und kann selbiges vor unbefugtem Zugriff schützen. In der Welt der Bankkonten kann ein privater Schlüssel mit der Konto-PIN verglichen werden. Nur mit der PIN ist es möglich, Kontoguthaben zu überweisen oder am Geldautomaten Bargeld zu erhalten.\\
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.3]{pics/private_keys.pdf}}}
+	\caption{Beispiele für private Schlüssel}
+	\label{fig:privkeys}
+\end{figure}\\
+Auch in kryptographischen Währungen ist der private Schlüssel der Zugangscode zum eigenen Guthaben und dessen Verwendung. Kommt ein privater Schlüssel abhanden (Festplatten-Crash, versehentliche Formatierung) ist der Zugang zum eigenen Guthaben nicht mehr möglich und kann auch nicht wieder hergestellt werden. Wird ein privater Schlüssel öffentlich gemacht, können Unbefugte Zugriff erlangen. Ausser der Verwendung für die Sicherung von Eigentum und Guthaben werden private Schlüssel aber auch für weitere Mechanismen in der Kryptographie verwendet. Mit privaten Schlüsseln können zum Beispiel Daten ver- und entschlüsselt, Dokumente unterschrieben (Signaturen) und Identitäten nachgewiesen (Authentifizierung) werden. Diese kryptographischen Funktionen sind Bestandteil der asymmetrischen Kryptographie, werden für Kryptowährungen benötigt und sind im Folgenden weiter beschrieben.\newline\newline  
+\subsection{Öffentliche Schlüssel (Public Keys)}\label{sub:algopubkey}\index{Öffentliche Schlüssel}
+Der zweite Teil eines Schlüsselpaars in asymmetrischer Kryptographie ist der öffentliche Schlüssel. Wie der Name vermuten lässt, ist diese Zahl nicht geheim zu halten. In dem Beispiel der Bankkonten entspricht der öffentliche Schlüssel in etwa der Kontonummer. Oder im Beispiel des Hausschlüssels könnte der öffentliche Schlüssel die Postadresse sein. Bei Kenntnis dieser öffentlichen Information können Überweisungen oder Postbriefe zugestellt werden. Ein Beispiel für öffentliche Schlüssel in der Kryptographie sind PGP-Schlüssel zum Empfang von verschlüsselten Emails. Jeder Sender kann mit dem öffentlichen PGP-Schlüssel eine Email verschlüsseln, aber nur der richtige Empfänger (mit Besitz des zugehörigen privaten Schlüssels) kann den Inhalt entschlüsseln. Auch für die erwähnten Signaturen und Authentifizierungen wird der öffentliche Schlüssel zur Verfizierung benötigt.\\
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.3]{pics/public_keys.pdf}}}
+	\caption{Beispiele für öffentliche Schlüssel}
+	\label{fig:pubkeys}
+\end{figure}\\
+Damit kommen wir zu einer weiteren wichtigen Eigenschaft von kryptographischen Schlüsselpaaren: Der private und öffentliche Schlüssel eines Paars gehören zusammen und sind mathematisch verknüpft. Zu jedem privaten Schlüssel gehört genau ein öffentlicher Schlüssel. Genauer gesagt, wird der öffentliche Schlüssel sogar aus dem privaten Schlüssel generiert. Der öffentliche Schlüssel kann also jederzeit wieder aus dem privaten Schlüssel erzeugt werden.\\ 
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.3]{pics/asymm_keys.pdf}}}
+	\caption{Erzeugung von öffentlichen Schlüsseln mit asymmetrischem Kryptosystem}
+	\label{fig:asymmkeys}
+\end{figure}\\
+Wie diese Erzeugung funktioniert, hängt vom verwendeten Kryptosystem ab. In RSA wird der öffentliche Schlüssel also anders berechnet, als in elliptischen Kurven. In Kapitel \ref{sec:elliptisch} wird daher die Erzeugung (auch Schlüssel-Ableitung genannt) des öffentlichen Schlüssels in elliptische Kurven und damit auch für Kryptowährungen näher erläutert. In Kryptowährungen gibt es noch eine weitere spezielle Zahl, die sogenannte Adresse. Wie aus einem Schlüsselpaar eine Kryptowährungs-Adresse generiert wird, ist dann später in Kapitel \ref{cpt:adressen} beschrieben.
+\subsection{Ver- und Entschlüsselung}\index{Verschlüsselung}\index{Entschlüsselung}
+Die bekannteste Anwendung der asymmetrischen Kryptographie ist die Ver- und Entschlüsselung von digitalen Daten. Wer schon mal eine Email verschlüsselt hat, wird bemerkt haben, dass zum Verschlüsseln nur der öffentliche Schlüssel des Gegenübers benötigt wird. Das ist der hauptsächliche Unterschied zur symmetrischen Kryptographie. Mit dem öffentlichen Schlüssel wird verschlüsselt, mit dem privaten Schlüssel entschlüsselt. Daher reicht es in der asymmetrischen Kryptographie aus, den öffentlichen Schlüssel bekannt zu machen. Bekannte und akzeptierte Verfahren für die Veröffentlichung von öffentlichen Schlüsseln sind Krypto-Parties, Veröffentlichung in der Fussnote der eigenen Emails und Public-Key-Infrastrukturen (PKI).\\
+\begin{figure}[h]
+    \centerline{\Ovalbox{\includegraphics[scale=0.35]{pics/asymm_crypt.pdf}}}
+    \caption{Ver- und Entschlüsselung mit asymmetrischer Kryptographie}
+    \label{fig:asymmcrypt}
+\end{figure}\newline
+In Abbildung \ref{fig:asymmcrypt} ist das Prinzip der asymmetrischen Verschlüsselung wieder in einem Beispiel mit Alice und Bob dargestellt. Alice verschlüsselt die Nachricht $M$ mit Bobs öffentlichem Schlüssel und sendet die verschlüsselte Nachricht $C$. Bob empfängt $C$ und kann die originale Nachricht $M$ durch entschlüsseln mit seinem privaten Schlüssel wieder herstellen. Da die Ver- und Entschlüsselung mit asymmetrischen Kryptosystemen in Kryptowährungen aber fast keine Anwendung finden, wird hier nicht weiter darauf eingegangen.\newline\newline
+\subsection{Digitale Signaturen}\label{sub:signaturen}\index{Digitale Signaturen}\index{Signaturen}
+\textbf{Papier-Signaturen: Unterschriften}\\
+Mit Unterschriften auf Papier beweisen wir fast täglich unsere Berechtigung für gewisse Vorgänge. An der Supermarktkasse wird uns zum Beispiel der Kassenbon zur Unterschrift vorgelegt, um eine Abbuchung von unserem Bankkonto zu erlauben. Das Unterschreiben ist hierbei unsere Signatur auf dem Kassenbon. Meist wird die Unterschrift daraufhin mit der Unterschrift auf unserer Bankkarte verglichen. Dieser Vorgang ist die Verifizierung der Signatur. Durch die Signatur und Verfizierung hat sich unser Gegenüber von der Authentizität der Signatur überzeugt. Sie weiss jetzt, dass wir die berechtigte Person zu dem Bankkonto sind und die Abbuchung vom Bankkonto erfolgen kann. Unterschriften auf Papier haben mehrere Eigenschaften, wegen derer sie als sicher gelten (\cite{schneier2006angewandte}):
+\begin{itemize}
+\item{Verfizierbar (Authentizität)}
+\item{Fälschungssicherheit (Integrität)}
+\item{Nichzurückweisbarkeit (Beweisbarkeit)}
+\item{Nicht wiederverwendbar}
+\item{Unveränderbarkeit des unterzeichneten Dokuments}
+\end{itemize}
+Die meisten werden jetzt anmerken, dass diese Eigenschaften nicht als vollständig sicher angenommen werden können. So können Unterschriften natürlich gefälscht oder Dokumente nachträglich verändert werden. Aber in Ermangelung besserer und einfacherer Möglichkeiten nehmen wir im Alltag diese Probleme in Kauf. Ein Teil des Rechtssystems ist auf die Aufdeckung dieser Betrugsszenarien ausgerichtet.\\
+- Symm Krypto vs. Asymm Krypto: Gleiche Möglichkeiten auf beiden Seiten. Daher nur asymm Krypto. (Beispiel des Autos mit grauseligen Farben).\\
+- Neue Features: Integrität, Authentizität, Nichzurückweisbarkeit\\
+\section{Elliptische Kurven} \label{sec:elliptisch} \index{Elliptische Kurven}
+ToDo \centerline{\Ovalbox{\includegraphics[scale=0.5]{pics/notdone.pdf}}}
+%\begin{figure}[h]
+%\begin{pspicture}(-0.5,-3.5)(2.5,3.5)
+%\psaxes{->}(0,0)(-0.5,-3.5)(3,3.5)
+%\psparametricplot[algebraic,linecolor=red,yMaxValue=3]{-2}{2}{t^2|(t^3)+7}
+%\rput[lb](1.7,0.5){\footnotesize $y^2=(x^3)+7$}
+%end{pspicture}
+%end{figure}
+
+

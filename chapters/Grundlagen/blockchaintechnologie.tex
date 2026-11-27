@@ -1,0 +1,149 @@
+% Copyright (c) 2020 Harald Heckmann, Thorsten Knoll
+% This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.
+% To view a copy of this license, visit http://creativecommons.org/licenses/by-nc-sa/4.0/
+
+\chapter{Einleitung in kryptographische Währungen} \label{cpt:einleitung}
+\section{Innovationen}
+Über das Neue oder die Innovation in Kryptowährungen existieren vielerlei verschiedene Ansichten und Aussagen. Disruptiv, innovativ, bankenvernichtend, demokratisierend, Finanzmarkt verändernd und das neue Internet der Werte sind nur einige der häufig verwendeten Stichworte. Aber worin besteht die tatsächliche, grundlegende Innovation?\\ \\
+Mit Sicherheit hängt die Art der Innovation von der Sichtweise des Betrachters ab. Zum Beispiel kann Bitcoin ohne eine staatliche Identität benutzt werden. Es wird kein Ausweisdokument oder ein Vertrag mit einer Bank benötigt, um am Bitcoin Netzwerk teilzunehmen und Werte (Geld in Form von Bitcoins) zu empfangen und zu versenden. Diese Eigenschaft wird Zugangsberechtigungslos (Permissionless) genannt. Es ist verständlich, dass diese Eigenschaft als eine Innovation in Richtung einer Gleichstellung der Teilnehmer und damit einer Demokratisierung verstanden werden kann. Dies wäre eine eher gesellschaftliche oder soziale Sichtweise.\\ \\
+Da dieses Buch die Betrachtung von Kryptowährungen aber aus Sichtweies der Informatik aufzeigt, wird diese auch der Ansatz zum Verständnis der Innovationen. Eine Kategorisierung in Basis-Technologie und darauf entwickelte Anwendungen erfolgt als erste Einteilung, um aus der Masse der Versprechungen eine sinnvolle Übersicht zu gewinnen. Kryptowährungen sind eine ziemlich junge Entwicklung. Im Jahr 2008 veröffentlichte das Pseudonym "`Satoshi Nakamoto"' ein Whitepaper mit dem Titel "`Bitcoin: A Peer-to-Peer Electronic Cash System"' in einer bekannten Mailingliste über Kryptographie. Dies war nicht die erste Veröffentlichung mit dem Ziel, eine elektronische Währung zu beschreiben. Aber einige bisher nicht gelöste Probleme wurden darin das erste Mal vollständig gelöst. Die hauptsächliche Beachtung aus diesem Whitepaper hat die Lösung des Double-Spend Problems ohne zentrale, verwaltende Instanz gefunden. Was das Double-Spend Problem ist und wie diese Lösung aussieht, folgt aber erst später in diesem Buch. Zu bemerken ist hier erstmal nur, dass die Beschreibung der Problemlösung keines der oben genannten Stichwörter (oder auch Buzzwords) enthält. Dies lässt die Folgerung zu, dass die informationstechnische Innovationen in Bitcoin eher "`unter der Haube"' statt offensichtlich zu finden sind. In dem original Bitcoin Whitepaper ist es nicht ganz einfach, die Einteilung in Technologie und Anwendung zu entdecken. Erst in den folgenden Jahren hat sich langsam eine solche Kategorisierung herausgebildet. Heutzutage wird die zugrunde liegende Technologie meist als Blockchain-Technologie bezeichnet. Neuerdings (ca. seit 2017/18) hat sich dafür ein weiterer Begriff etabliert: "`Distributed Ledger Technologie"' (DLT). Diese allgemeinere Bezeichnung ist dem Umstand geschuldet, dass nicht alle Anwendungen der Technologie auf der Datenstruktur Blockchain basieren. Mittlerweile sind auch weitere Datenstrukturen in Verwendung (z.Bsp. Hashgraphen oder azyklische, gerichtete Graphen). Kryptowährungen sind nach dieser Einteilung nur eine von vielen möglichen Anwendungen dieser Technologie. Die Kategorisierung ist in Tabelle \ref{table:kategorisierung} mit einigen Anwendungsbeispielen aufgelistet.
+\begin{table}[h]
+\begin{center}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Kategorie}   & \textbf{Beschreibung}\\
+\hline
+Basis-Technologie & Blockchains- / Distributed Ledger Technologie \\
+\hline
+Anwendungen     & Kryptowährungen  (Bitcoin, Ethereum, etc.)\\
+(nur einige     & Liefer- und Transportketten \\
+Beispiele)      & Zertifikat Ausstellungen (Hochschul-Abschlüsse, etc.)\\
+                & Identitätsabbildungen (Ausweise, Führerscheine, etc.)\\
+                & Hilfsgüterlieferungen \\
+                & Eigentumsverhältnisse (Grundbücher, Immobilien, etc.)\\
+\hline
+\end{tabular}
+\caption{Kategorisierung: Technologie und Anwendungen}
+\label{table:kategorisierung}
+\end{center}
+\vspace{-0.5cm}
+\end{table}\\
+Da sich der Begriff Distributed Ledger Technologie erst während der Erstellung dieses Buchs verbreitet hat, verwenden wir noch durchgängig Blockchain-Technologie als Bezeichnung. Die hier beschriebenen Kryptowährungen basieren auch alle auf der Datenstruktur Blockchain.\\
+Blockchain Technologien und Kryptowährungen sind eine junge Entwicklung innerhalb der Informatik. Das Bitcoin Whitepaper wurde vor ca. 10 Jahren veröffentlicht. Auch vorher gab es schon Bestrebungen, elektronisches Geld zu entwickeln. Aber erst Bitcoin hat den Durchbruch in der Lösung einiger bekannter Probleme mit elektronischen Währungen gebracht. Die einzelnen Bestandteile von Bitcoin hingegen sind nicht neu. Die Datenstrukturen, Algorithmen und Kodierungen sind in den meisten Fällen schon 30-40 Jahre in der Informatik bekannt. Auch die Grundlagen eines Peer-to-Peer Netzwerks sind schon wesentlich länger bekannt, als das Bitcoin Whitepaper.\\ \\
+Die Innovation in Bitcoin liegt daher im Zusammenspiel der einzelnen Komponenten und den daraus resultierenden Eigenschaften. Heute wird diese Innovation meistens durch eine Grundmenge von Eigenschaften beschrieben. Diese Eigenschaften sind im nachfolgenden Kapitel beschrieben. Die Anwendungen (siehe Tabelle \ref{table:kategorisierung} für Beispiele) erben diese Eigenschaften dann in unterschiedlichen starken Ausprägungen. Die Stärke dieser Eigenschaftsausprägung kann für jede Anwendung durch Festlegung mehrere Parameter bestimmt werden. Diese Parameter der Anwendungen sind in Kapitel \ref{sec:einleitungdesign} beschrieben.\\ \\
+Als Zusammenfassung halten wir fest, dass es die Basis-Technologie (Blockchain Technologie) und Anwendungen davon gibt. Kryptowährungen sind nur eine mögliche Anwendung von Blockchain Technologien. Die Basis-Technologie hat grundlegende Eigenschaften, erstmals beschrieben im Bitcoin Whitepaper. Die Anwendungen erben diese Eigenschaften und können sie durch Parametrisierung unterschiedlich ausprägen. 
+\section{Eigenschaften der Blockchain Technologie} \label{sec:einleitungeigenschaften}
+Die Eigenschaften der Blockchain Technologie sind nicht fest definiert. Erst in den folgenden Jahren nach der Veröffentlichung von Bitcoin haben sich einige Eigenschaften als Kern der Technologie etabliert. In anderen Publikationen sind eventuell andere Variationen dieser Eigenschaftsmenge dargestellt. Auch die Namen dieser Eigenschaften sind nicht weltweit verbindlich gleich. Die hier beschriebene Menge der Eigenschaften stellt eine von uns ausgewählte und weit verbreitete Sichtweise auf Blockchains und Kryptowährungen dar. Am Ende des Buchs werden Sie in der Lage sein, eine eigene Bewertung unserer Auswahl und Priorisierung vorzunehmen. Die hinteren Kapitel dieses Buchs (Blockchains, Netzwerk und Konsensfindung) greifen die hier beschriebenen Eigenschaften wieder auf. Dort werden dann die Einzelteile der Kryptowährungen zusammengesetzt und es wird erläutert, wie daraus die Eigenschaften (Abbildung \ref{fig:kweigenschaften}) entstehen.\\
+\begin{figure}[h]
+    \centerline{\Ovalbox{\includegraphics[scale=0.35]{pics/einleitung/kw_eigenschaften.pdf}}}
+    \caption{Blockchain Technologie: Eigenschaften}
+    \label{fig:kweigenschaften}
+    \vspace{-0.5cm}
+\end{figure}
+\subsection{Dezentral (Decentral)} \index{Dezentral}
+Blockchain Technologien basieren auf verteilten Systemen mit beliebig vielen Teilnehmern (Clients). Alle Clients führen Software aus, die das gleiche Netzwerkprotokoll implementiert hat. Der Referenzclient für Bitcoin ist der Bitcoin Core Client. Die Clients sind konfigurierbar, um verschiedene Funktionalitäten im Netzwerk auszuführen. Da es keine zentralen Instanzen gibt, wird das Netzwerk als dezentral bezeichnet.\\
+\begin{wrapfigure}{r}{4cm}
+%    \vspace{-0.4cm}
+	\centerline{\Ovalbox{\includegraphics[scale=0.45]{pics/einleitung/netzwerk_voll.pdf}}}
+	\caption{Dezentrales Netzwerk}
+	\label{fig:netzwerkvoll}
+\end{wrapfigure}	
+In Abbildung \ref{fig:netzwerkvoll} ist ein dezentrales Netzwerk mit sechs Clients dargestellt. Alle Clients sind gleichberechtigt und kein Client hat Kontrolle über andere Clients. Die Struktur ist ein Peer-to-Peer Netzwerk, ähnlich dem Torrent Filesharing. In dieser Abbildung hat das Netzwerk eine weitere Eigenschaft: Die vollständige Vernetzung. Diese Annahme ist nicht mehr zutreffend, wenn viele Clients teilnehmen. In Bitcoin unterhält jeder Client nur Verbindung zu einer selbstverwalteten Liste von ihm bekannten Clients. Meist sind dies nicht mehr als zehn Nachbarn. In Abbildung \ref{fig:netzwerkdrei} ist ein Netzwerk mit zehn Clients dargestellt, in welchem zu immer genau drei Nachbarn Verbindungen bestehen. Als Graph betrachtet, ist das Netzwerk zusammenhängend und ungerichtet. Die Clients kommunizieren über Netzwerknachrichten. Die Struktur und die Inhalte der Nachrichten sind als Protokoll definiert. Das Netzwerk ist lose gekoppelt. Das heisst, dass jeder Client nach Belieben am Netzwerk teilnehmen und selbiges auch wieder verlassen darf. Bei initialer oder erneuter Teilnahme wird ein Handshake und nachfolgende Datensynchronisierung mit den Nachbarn vorgenommen.
+\begin{figure}[h]
+    \centerline{\Ovalbox{\includegraphics[scale=0.6]{pics/einleitung/netzwerk_drei.pdf}}}
+    \caption{Dezentrales Netzwerk mit jeweils drei Verbindungen}
+    \label{fig:netzwerkdrei}
+%    \vspace{-0.5cm}
+\end{figure}\\
+Der Konsens über den Zustand der Blockchaindaten wird durch alle Clients gemeinsam erreicht. Hier kommen Konsensmechanismen zum Einsatz. Ein solcher Konsensmechanismus ist das, in Bitcoin verwendete Proof-of-Work und das resultierende Mining. Diese Begriffe werden in eigenen Kapiteln dieses Buchs erläutert. Die Netzwerkkommunikation ist größtenteils nicht zeitkritisch. Eine Ausnahme stellt die Propagandierung neu gefundener Blöcke dar. Diese Nachricht soll möglichst schnell alle Clients erreichen.\\ \\
+Im Gegensatz zu den dezentralen Netzwerken in Blockchain Technologien, gibt es viele Beispiele für zentralisierte Netzwerke. Stellen sie sich als Beispiel die Topologie eines Banknetzwerks vor. Nehmen wir an, auf einem Bankkonto sind 100 Euro Guthaben vorhanden. Diese 100 Euro werden an einem Bankautomaten als Bargeld abgehoben. Der neue Kontostand beträgt dann 0 Euro. Es darf daher nicht möglich sein, nach der ersten Abhebung erneut Bargeld abzuheben (Unter der Annahme, dass keine Kreditvereinbarung besteht). Sonst könnte das gleiche Guthaben mehrfach abgehoben werden. Dieses Problem ist als das Double-Spend-Problem bekannt. Banken unterhalten hierfür zentrale Instanzen im Netzwerk. Bei diesen kann jeder Bankautomat nachfragen, ob noch genug Guthaben zur Auszahlung vorhanden ist. Das Netzwerk hat eine zentrale, übergeordnete Instanz und ist daher nicht dezentral.\\ \\
+Die Projektion dieses Beispiels auf Blockchain Technologien würde bedeuten, dass die Bankautomaten ein Netzwerk ohne eine zentrale Instanz darstellen. Sie müssten sich untereinander im Netzwerk über den aktuellen Zustand (Guthaben) der Konten einigen. Die Vorstellung eines solchen, dezentralen Netzwerks aus Bankautomaten erscheint schwierig bis unmöglich in der Umsetzung. Wie sollten alle weltweiten Bankautomaten auf diese Art miteinander kommunizieren? Und genau darin liegt eine der Innovationen von Blockchain Technologien, deren Clients machen nämlich genau das.
+\subsection{Unveränderlich (Immutable)} \index{Unveränderlich}
+Blockchains sind, wie der Name schon verät, Verkettungen von Blöcken. In den Blöcken sind Informationen gespeichert. In Kryptowährungen sind dies Finanzdaten (Bsp. Überweisungen, Transaktionen). Allgemein können in Blockchains aber auch andere Informationen gespeichert werden. Die einzelnen Blöcke werden durch Hashwerte miteinander verkettet. Jeder Block enthält einen Hashwert des vorherigen Blocks. So entsteht die Kette (Chain). Durch die Verkettung mit Hashwerten sind Blöcke nicht veränderbar, ohne alle nachfolgenden Blöcke auch zu ändern. Der letzte Block einer Blockchain enthält also einen kryptographischen Fingerabdruck aller vorherigen Blöcke.
+\begin{figure}[h]
+    \centerline{\Ovalbox{\includegraphics[scale=0.35]{pics/einleitung/unveraenderlich.pdf}}}
+    \caption{Verkettung von n Blöcken einer Blockchain}
+    \label{fig:unveraenderlich}
+%    \vspace{-0.5cm}
+\end{figure}\\
+Zusätzlich ist die Blockchain für jeden Client des Netzwerks (Bsp. Bitcoin) frei verfügbar. Clients synchronisieren sich nach ihrem Start als erstes mit ihren Nachbarn, um den aktuellen Stand der Blockchain zu erhalten. Jeder Client hat daher die gleiche Version der Blockchain vorliegen. Somit kann kein Client seine Blockchain verändern, ohne dass allen anderen Clients diese Manipulation auffällt. Wenn eine solche Manipulation erkannt wird, sortiert das Netzwerk diese ungültigen Daten aus und sie werden nicht in die Blockchain übernommen.\\ \\
+Als dritter Punkt ist die Erstellung von neuen Blöcken (letzter Block) an eine Bedingung gekoppelt. Der Hashwert eines Blocks muss diese Bedingung erfüllen, damit der Block für alle Clients als gültig erkannt wird. Dies ist ein kryptographisches Puzzle, wird in Bitcoin Proof-of-Work genannt und führt zum Prozess des Minings.\\ \\
+Diese drei genannten Faktoren
+\begin{itemize}
+\item{Verkettung der Blöcke durch Hashing.}
+\item{Blockchain öffentlich verfügbar.}
+\item{Proof-of-Work und Mining}
+\end{itemize}
+ergeben zusammen die Eigenschaft der Unveränderlichkeit einer Blockchain. Es wird allgemein davon ausgegangen, dass Blöcke unveränderlich sind, wenn sie mindestens sechs Blöcke in der Vergangenheit liegen. Das heisst, es wurden schon mindestens sechs weitere Blöcke danach an die Blockchain angehängt und verkettet. Dieser Fakt liegt an der benötigten Rechenleistung für das Proof-of-Work Puzzle.
+Ein bischen komplexer als hier beschrieben ist es schon, aber für den Anfang und die grobe Beschreibung der Unveränderlichkeit reicht es erstmal aus. Im Laufe des restlichen Buchs wird das alles noch ausführlicher erläutert.
+\subsection{Vertrauenslos (Trustless)} \index{Vertrauenslos}
+Die Eigenschaft Vertrauenlos besagt, dass es keinerlei Vertrauens bedarf. Die Regeln einer Blockchain stehen mit deren Protokoll fest und sind für jeden Teilnehmer vollständig einsehbar. Durch die Entwicklung von Blockchain Technologien als Open Source kann jeder Teilnehmer selbst die Regeln lesen, bewerten und danach entscheiden ob er an dem Netzwerk teilnehmen möchte oder nicht. Diese Regeln können nicht von einzelnen Teilnehmern, Unternehmen oder Staaten geändert werden (siehe Restrikionslos). Es muss daher auch keiner zentralen Instanz, wie einem Staat oder einem Unternehmen, vertraut werden.\\ \\
+Somit kann jeder Teilnehmer des Netzwerks alle enthaltenen Informationen auch selbst auf Richtigkeit überprüfen. Jede Nachricht im Netzwerk wird vom Empfänger auf Gültigkeit mit dem Protokoll überprüft. Und die nicht gültigen Bestandteile werden nicht an andere Teilnehmer weitergeleitet und auch nicht in die Blockchain übernommen. Somit fliegt jede betrügerische Absicht sofort auf und hat keine Chance jemals in die Blockchain aufgenommen zu werden.\\ \\
+Beispiele, in denen es gegensätzlich läuft, gibt es viele. Hier seien nur einige wenige genannt, um zu verdeutlichen dass die Eigenschaft Vertrauenslos nicht selbstverständlich ist und in den meisten Anwendungen die wir täglich nutzen auch nicht vorhanden ist. Hier eine kleine Liste von nicht  vertrauenslosen Anwendungen, ohne Priorisierung oder Anspruch auf Vollständigkeit:
+\begin{itemize}
+\item{Soziale Netzwerke von großen Unternehmen}
+\item{Staatliche Währungen}
+\item{Deutsche Bankkonten}
+\item{Nutzungsrechte für elektronische Bücher, Musik, Videos}
+\end{itemize}
+Die Eigenschaft Vertrauenslos bringt aber auch mehr Verantwortung der einzelnen Teilnehmer mit sich. Gibt man bei einer Transaktion den falschen Empfänger an, ist der übertragene Wert (Geld, Kryptowährung) unwiederruflich weg. Es existiert keine zentrale Instanz, die Vorgänge rückgängig machen könnte. Genauso führt der Verlust des privaten Schlüssels zu Verlust der Kontrolle über die eigenen Werte in einer Blockchain. Hier kann dann niemand mehr weiterhelfen. Die gewonnene Kontrolle und die Vertrauenslosigkeit in Blockchain Technologien machen die Teilnehmer vollständig selbst verantwortlich für ihre Aktionen.\\
+\subsection{Zugangsberechtigungslos (Permissionless)} \index{Zugangsberechtigungslos}
+Für die Teilnahme an einem Blockchain Netzwerk ist keine Berechtigung erforderlich. Der Zugang zu Blockchain Technologien ist somit frei von Berechtigungen, also Berechtigungslos. In den meisten Fällen reicht ein kryptographisches Schlüsselpaar zur Teilnahme aus. Ein solches Schlüsselpaar wird mittels Zufall erzeugt. Im einfachsten Fall könnte dieses manuell ausgewürfelt werden. Ein 256 Bit langer Schlüssel könnte also mit 256 fairen Münzwürfen generiert werden. Meisthin wird als zusätzliche Vorraussetzung ein Internetzugang genannt. Aber selbst dieser ist nicht zwingend notwendig. Transaktionen in Bitcoin können auch offline erstellt, auf Papier weitergegeben und von einer anderen Stelle mit Internetzugang ins Bitcoin Netzwerk übertragen werden.\\ \\
+Es fallen keine Lizenzgebühren an, es ist kein Softwarekauf notwendig und es wird keine staatliche Identität benötigt. Die meisten Anwendungen von Blockchain Technologien werden als Open Source veröffentlicht (Bsp. Bitcoin, Ethereum). Hierdurch ergeben sich einige interessante Möglichkeiten, die mit anderen Systemen nicht erreichbar sind. Nehmen wir als Beispiel wieder Bitcoin an. Da Bitcoin zugangsberechtigungslos ist, können auch Personen teilnehmen die\\
+\begin{itemize}
+\item{kein Bankkonto erhalten würden (Entwicklungsländer, fehlende Identitäten, schlechte Kreditwürdigkeit).}
+\item{minderjährig sind.}
+\item{gar keine Personen sind (Gegenstände, selbstfahrende Autos, Tiere, etc.)}
+\end{itemize}
+\subsection{Restriktionslos (Restrictionless)} \index{Restriktionslos}
+Blockchain Technologien sind in der Praxis schwer bis unmöglich restriktierbar. Mit der Veröffentlichung und Verwendung der Software einer Blockchain Anwendung ist das Regelwerk (das sogenannte Protokoll) festgelegt und kann nur durch Einwilligung der Teilnehmer geändert werden. Solche Änderungen können natürlich trotzdem erfolgen. In Bitcoin wird aktuell ein zweistufiges Verfahren verwendet. Zuerst signalisieren die Clients ihre Bereichschaft für oder gegen eine geplante Änderung über einen definierten Zeitraum. War der erste Schritt erfolgreich, müssen im zweiten Schritt alle Clients eine Aktualisierung ihrer verwendeten Software vornehmen. Erst dann ist die Änderung vollständig im Netzwerk in Kraft getreten. Gibt es keinen Konsens über die Änderung, können Abspaltungen (Forks) einer Blockchain Anwendung passieren. So sind zum Beispiel die zwei Kryptowährungen Ethereum und Ethereum Classic entstanden. Auch Bitcoin Cash ist ein solcher Fork von Bitcoin.\\ \\
+Es gibt keine zentrale Instanz mit der Macht, ein beliebiges Guthaben zwangsweise aufzulösen oder auszugeben. Die Kontrolle über Guthaben ist ausnahmslos an kryptgraphische Schlüssel gebunden. Es gibt keinen Masterschlüssel oder ähnliches.\\ \\
+Aus dem oben beschriebenen folgt, dass auch die im nächsten Kapitel beschriebenen Design-Parameter (Geldmenge, Kosten, Geschwindigkeit, etc.) nicht einfach zu ändern sind. Keine Bank und kein Staat kann beschliessen, mehr Bitcoins zu produzieren oder Bitcoins aus dem Verkehr zu ziehen. Diese Eigenschaft ist in Staaten mit hoher Inflationsrate (aktuelles Beispiel: Bitcoin in Venezuela) durchaus ein Motivationsfaktor zur steigenden Verwendung von Kryptowährungen. Die Volatilität einzelner Kryptowährungen ist in manchen Fällen immernoch wesentlich geringer als die Inflation der Landeswährung.\\ \\
+Natürlich können Blockchain Anwendungen lokal per Gesetz verboten werden. Überall auf der Welt werden intensive Dikussionen um den Handel, die Besteuerung und Einordnung von Kryptowährungen geführt. Aber kein Gesetz kann das Regelwerk von Bitcoin selbst ändern. Wird irgendwo beschlossen, die Nutzung von Bitcoin zu verbieten, ändert sich nichts am Regelwerk von Bitcoin. Mancher mag einwenden, dass die lokale Konzentration von Rechenleistung für das Mining in Bitcoin eine Manipulation oder Restriktion möglich macht. Bisher ist aber kein solcher Fall bekannt und diese Diskussion ist, obgleich wichtig zu führen, nicht Bestandteil dieses Buchs. 
+\section{Design von kryptographischen Währungen} \label{sec:einleitungdesign}
+\textbf{ToDo: Dieses Kapitel auf Basis der Stichworte ausschreiben.}\\
+Das Design hat Einwirkungen auf die Eigenschaften.\\
+Kann als Parametrisierung von Kryptowährungen gesehen werden.\\
+Manche Parameter haben kombinierte Wechselwirkungen auf die Eigenschaften.\\
+Bsp: Geschwindigkeit und Kosten verändern Dezentralisierung oder Restriktionslos.\\
+Es gibt automatische Erstellungstools (Mit Vorsicht zu geniessen).\\
+Meistens OpenSource.\\
+Daher ca. 2000 verschiedene KW.\\
+\subsection{Geldmenge}
+Bitcoin: 21 Mio.\\
+Ethereum: 93 Mio.\\
+Deflationär vs Inflationär\\
+Bitcoin Beispiel: Belohnung für das Finden neuer Blocks sind neu generierte Einheiten (Bitcoins). Fing mit 50 an, ist derzeitig 12,5 und wird immer weniger. Reihenentwicklung als Graph zeigen. Deflationär\\
+\subsection{Konsensmechanismus}
+Proof-of-XXX Systeme.\\
+Ein Einsatz wird als Pfand für die Wahrheit gefordert. Chance: Belohnung durch den Proof.\\
+Bitcoin: Proof-of-Work (Stromrechnung als Einsatz).\\
+Ethereum: In der Transition von PoW zu Proof-of-Stake (Stake als Einsatz).\\
+Viele weitere Modelle denkbar und in der Entwicklung (und im Test).\\
+Problem: Keine Eiführung von äußeren Werten (Stromrechnung).\\
+Kann funktionieren, muss aber nicht. Das ist noch nicht klar!\\
+Viele Meinungen kursieren im Netz. Nicht leichtgläubig sein.\\
+\subsection{Protokoll}
+Die Definition der Gültigkeit (oder Wahrheit).\\
+Für alle Clients verbindlich.\\
+Darauf basiert die Verifizierung aller Daten einer Blockchain.\\
+Design Beispiele: Blockgröße, Netzwerknachrichten, Definition von Guthaben (UTXO, StateDB)\\
+\subsection{Programmierung}
+In fast jeder KW kann/muss programmiert werden. Auch in Bitcoin ist eine Programmiersprache enthalten.\\
+Häufige Unterscheidung: Touring vollständig oder nicht?\\
+Bitcoin: SCRIPT ist nicht touring vollständig, dafür aber extrem sicher.\\
+Ethereum: Solidity ist Touring vollständig, dafür höhere Fehleranfälligkeit im Code.\\
+\subsection{Geschwindigkeit}
+Was den Anwender interessiert: Wie schnell ist meine Transaktion (Überweisung)?\\
+Intern: Blockzeiten, Blockgröße (Anzahl Tx im Block)\\
+Größere Diskussionen darum.\\
+Keine einzelne Super-Lösung bisher.\\
+Manche KW wurde eigens auf Geschindigkeit optimiert. Aber dafür starke Einbußen bei Eigenschaften.\\
+Protokollerweiterungen sind eine andere Möglichkeit: SegWit + Lightning, Raiden\\
+Sidechains, Paymentchannels\\
+Bsp: Loom Network.\\
+\subsection{Kosten}
+Was den Anwender interessiert: Wieviel kostet meine Transaktion (Überweisung)?\\
+Des einen Kosten sind des anderen Belohnung (Bitcoin)\\
+Wie wird das Netzwerk am Leben gehalten? Bsp: Kostenlose Tx in IOTA?\\
+

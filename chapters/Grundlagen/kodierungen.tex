@@ -1,0 +1,303 @@
+% Copyright (c) 2020 Harald Heckmann, Thorsten Knoll
+% This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.
+% To view a copy of this license, visit http://creativecommons.org/licenses/by-nc-sa/4.0/
+
+\chapter{Kodierungen}
+% ----------------------------------------------------
+% EINLEITUNG
+% ----------------------------------------------------
+\section{Einleitung}\label{sec:kodeinleitung}
+Kodierungstheorie ist ein vielseitiges und umfangreihes Themengebiet der Informatik. Nicht alle Bereiche der Kodierungstheorie sind zum Verständnis von kryptographischen Währungen notwendig. Daher werden in diesem Kapitel nur konkrete Kodierungen besprochen, die in Kryptowährungen angewendet werden. Eine kurze Einleitung in die Thematik zeigt die Problemstellungen der vorgestellten Kodierungen auf. Die Kodierungen selbst werden dann anhand von Beispielen und ohne die zugrunde liegende Theorie erläutert. Für weiterführende Betrachtungen der allgemeinen Kodierungstheorie sei das Buch "`Einführung in die Informations- und Codierungstheorie"' von Dirk W. Hoffmann empfohlen \cite{hoffmann2014einführung}.\\ \\
+In Shannons Kommunikationsmodell \cite{shannon1948} (Abbildung \ref{fig:shannoncommunicationmodel}) ist die Übertragung von Informationen von einer Quelle bis zum Ziel als Schema dargestellt. Sender und Enpfänger kodieren und dekodieren die zu übertragende Nachricht (dann als Signal bezeichnet) und der Kanal ist der Übertragungsweg. Im Kanal können Verfälschungen des Signals, verursacht durch eine Störungsquelle auftreten.
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.33]{pics/shannon_communicationmodel.pdf}}}
+	\caption{Shannons Kommunikationsmodell}
+	\label{fig:shannoncommunicationmodel}
+%    \vspace{-0.5cm}
+\end{figure}\\
+Die Kodierung der Nachricht kann helfen, Übertragungsfehler sowohl zu erkennen, als auch zu korrigieren. Bekannte fehlererkennende Kodierungen sind die "`Europäische Artikelnummer"' (EAN), die "`Internationale Sachbuchnummer"' (ISBN) und die "`International Bank Account Number"' (IBAN). Ein Beispiel für fehlerkorrigierende Kodierungen ist der "`Error Correction Code"' (ECC), der für die Erkennung und Korrektur von Speicherfehlern in Serverumgebungen eingesetzt wird.\\ \\
+In Bezug auf den Kanal des Shannonschen Kommunikationsmodells können die oben genannten Kodierungsbeispiele in zwei Kategorien eingeteilt werden. Die Kodierungen EAN, ISBN und IBAN sind für den Übertragungskanal der menschlichen Weitergabe entwickelt. Im Speziellen entstehen hierbei meistens Fehler durch Vertauschung oder Verwechslung. Sogenannte "`Zahlendreher"' sind eine typische Art menschlicher Übertragungsfehler. Auch die Verwechslung ähnlich aussehnder Buchstaben ist ein solcher Fehler (z.Bsp. \texttt{l} und \texttt{1}, kleines "`L"' und die Ziffer Eins). Die im Folgenden erklärten BASE-Kodierungen sind genau für die Vermeidung und Erkennung dieser Art von menschlichen Übertragungsfehlern entwickelt. BASE64 führt vorher in die Gruppe der BASE-Kodierungen ein. Während BASE64 eine oft und vielseitig verwendete Kodierung ist, wurden BASE58 und BASE58Check speziell für Bitcoin entwickelt. Die händische oder mündliche Weitergabe von Bitcoinadressen (mehr zu Adressen in Kapitel \ref{cpt:adressen}) wird durch BASE58Check abgesichert.\\ \\
+Die zweite Kategorie von Kodierungen sind für Übertragungen ausschließlich in Computern und Computer-Netzwerken entwickelt, ähnlich der ECC Kodierung. Die Erste, in dieser Kategorie besprochene Kodierung heisst "`Recursive Length Prefix"' (RLP) und wird in der Kryptowährung Ethereum angewendet. RLP wird nicht zur Fehlererkennung oder -korrektur eingesetzt, sondern zur Serialisierung und Deserialisierung von Datenobjekten. Kryptowährungen bestehen aus Peer-to-Peer Netzwerken mit vielen Teilnehmern. Daher müssen die Datenobjekte oft versendet und empfangen werden. Zum Beispiel kann mit RLP ein vollständiger Merkle Patrcia Trie kodiert, übertragen und beim Empfänger wieder zu seiner ursprünglichen Struktur dekodiert werden. Eine weitere, hier besprochene Kodierung ist CompactSize, die in Bitcoin an vielen Stellen verwendet wird.
+% ----------------------------------------------------
+% BASE64
+% ----------------------------------------------------
+\section{BASE64}\label{sec:BASE64}\index{BASE64}
+Die BASE64 Kodierung hat eine lange Entwicklungs- und Standadisierungs-Historie. Ursprünglich für die Email-Erweiterungsstandards PEM (Privacy-Enhanced Mail) und MIME (Multipurpose Internet Mail Extensions) entwickelt, hat sich BASE64 über verschiedene RFCs in viele Varianten aufgeteilt. Ein weit verbreiteter Standard für BASE64 ist RFC 4648 \cite{base64rfc4648}. Speziellere Standards für BASE64 gibt es unter anderem für XML, UTF-7 und OpenPGP. Im Folgenden betrachten wir den RFC 4648 Standard.\\ \\
+Der Name BASE64 drückt schon die Haupteigenschaft der Kodierung aus, den Bezug zur Basis mit 64 unterschiedlichen Stellenwerten. Hierfür wird ein Alphabet mit 64 Zeichen verwendet. Dieses Alphabet ist in Tabelle \ref{tab:base64} gelistet.
+\begin{center}
+\begin{table}[htpb]
+\begin{tabular}{cccc}
+\begin{tabular}{|c|c|} \hline
+Index & Char \\ \hline
+0 & A \\ \hline
+1 & B \\ \hline
+2 & C \\ \hline
+3 & D \\ \hline
+4 & E \\ \hline
+5 & F \\ \hline
+6 & G \\ \hline
+7 & H \\ \hline
+8 & I \\ \hline
+9 & J \\ \hline
+10 & K \\ \hline
+11 & L \\ \hline
+12 & M \\ \hline
+13 & N \\ \hline
+14 & O \\ \hline
+15 & P \\ \hline
+\end{tabular}
+&
+\begin{tabular}{|c|c|} \hline
+Index & Char \\ \hline
+16 & Q \\ \hline
+17 & R \\ \hline
+18 & S \\ \hline
+19 & T \\ \hline
+20 & U \\ \hline
+21 & V \\ \hline
+22 & W \\ \hline
+23 & X \\ \hline
+24 & Y \\ \hline
+25 & Z \\ \hline
+26 & a \\ \hline
+27 & b \\ \hline
+28 & c \\ \hline
+29 & d \\ \hline
+30 & e \\ \hline
+31 & f \\ \hline
+\end{tabular}
+&
+\begin{tabular}{|c|c|} \hline
+Index & Char \\ \hline
+32 & g \\ \hline
+33 & h \\ \hline
+34 & i \\ \hline
+35 & j \\ \hline
+36 & k \\ \hline
+37 & l \\ \hline
+38 & m \\ \hline
+39 & n \\ \hline
+40 & o \\ \hline
+41 & p \\ \hline
+42 & q \\ \hline
+43 & r \\ \hline
+44 & s \\ \hline
+45 & t \\ \hline
+46 & u \\ \hline
+47 & v \\ \hline
+\end{tabular}
+&
+\begin{tabular}{|c|c|} \hline
+Index & Char \\ \hline
+48 & w \\ \hline
+49 & x \\ \hline
+50 & y \\ \hline
+51 & z \\ \hline
+52 & 0 \\ \hline
+53 & 1 \\ \hline
+54 & 2 \\ \hline
+55 & 3 \\ \hline
+56 & 4 \\ \hline
+57 & 5 \\ \hline
+58 & 6 \\ \hline
+59 & 7 \\ \hline
+60 & 8 \\ \hline
+61 & 9 \\ \hline
+62 & + \\ \hline
+63 & / \\ \hline
+\end{tabular}
+\end{tabular}
+\caption{BASE64 Tabelle nach RFC4648}
+\label{tab:base64}
+\end{table}
+\end{center}
+\vspace{-1cm}
+\textbf{Kodierung:}\\
+Als zu kodierende Nachrichten werden hier nur Bytearrays getrachtet. Prinzipiell können alle Nachrichten, die zu Bytearrays gewandelt werden können, mit BASE64 kodiert werden. So wird beispielsweise ein Buchstabe "`A"' in ASCII durch das Byte \texttt{0x41}' repräsentiert. Im ersten Schritt der Kodierung werden Blöcke aus jeweils drei aufeinander folgenden Bytes in binäre Darstellung gewandelt. Das ergibt eine Bitfolge der Länge 24 und ist in Abbildung \ref{fig:base64exam1} zu erkennen. Im zweiten Schritt wird diese Bitfolge in vier Teile mit jeweils sechs bits aufgeteilt. Jeder dieser, sechs bit langen, Teile wird nach Tabelle \ref{tab:base64} einem Zeichen zugeordnet. In Abbildung \ref{fig:base64exam1} ist die Kodierung des Bytearrays \texttt{0x59A37B} enthalten und das Resultat ist die BASE64-Zeichenfolge \texttt{WaN7}.\\
+\begin{figure}[h]
+	\centerline{\includegraphics[scale=0.5]{pics/base64example1.pdf}}
+    \vspace{-0.8cm}
+	\caption{Beispiel 1: BASE64 voller Block ohne Padding}
+	\label{fig:base64exam1}
+\end{figure}\\
+\textbf{Padding:}\\
+Hat die zu kodierende Nachricht eine nicht durch drei teilbare Bytelänge, ergeben sich zwei Fallunterscheidungen. In den Abbildungen \ref{fig:base64exam2} und \ref{fig:base64exam3} sind diese beiden Fälle dargestellt. Im ersten Fall fehlt am Ende ein Byte zum vollständigen Byteblock und im zweiten Fall fehlen zwei Bytes. Die entsprechenden bits werden werden auf "`0"' gesetzt und die BASE64 Kodierung mit dem Sonderzeichen "`="' aufgefüllt (Padding). So ergibt sich aus dem Bytearray \texttt{0x59A3} die BASE64 Kodierung \texttt{WaM=} und aus \texttt{0x59} wird \texttt{WQ==}.\\
+\begin{figure}[h]
+	\centerline{\includegraphics[scale=0.5]{pics/base64example2.pdf}}
+    \vspace{-0.8cm}
+	\caption{Beispiel 2: BASE64 Block mit einem Paddingzeichen}
+	\label{fig:base64exam2}
+%    \vspace{-0.5cm}
+\end{figure}
+\begin{figure}[h]
+	\centerline{\includegraphics[scale=0.5]{pics/base64example3.pdf}}
+    \vspace{-0.8cm}
+	\caption{Beispiel 3: BASE64 Block mit zwei Paddingzeichen}
+	\label{fig:base64exam3}
+%    \vspace{-0.5cm}
+\end{figure}\\
+Das Padding-Sonderzeichen wurde in RFC 4648 auf das, nicht im Alphabet enthaltene, "`="' festgelegt und kann in anderen BASE64 Standards auch ein anderes Zeichen sein. Allgemein wird das Padding nur benötigt, wenn mehrere Nachrichten aneinander konkateniert, in BASE64 gewandelt und übertragen werden. Der Empfänger könnte ohne das Padding nicht das Ende und den Anfang der Nachrichten feststellen. In manchen BASE64 Standards sind die Paddingzeichen als optional definiert oder es wird ein spezielles Trennzeichen zwischen anhängenden Nachrichten bestimmt.
+% ----------------------------------------------------
+% BASE58
+% ----------------------------------------------------
+\section{BASE58}\label{sec:BASE58}\index{BASE58}
+BASE58 ist eine, zu BASE64 ähnliche Kodierung, entwickelt von Satoshi Nakamoto für die Kryptowährung Bitcoin. Anstelle eines 64 stelligen Alphabets wird hier ein 58 stelliges Alphabet verwendet. Hiefür wurden die leicht verwechselbaren Zeichen O (großes o), 0 (Null), l (kleines L) und I (großes i) aus dem Alphabet entfernt. Auch die zwei letzten Zeichen des BASE64 Alphabets, + (Plus) und / (Schrägstrich) sind in BASE58 nicht enthalten.\\ \\
+Das BASE58 Alphabet für Bitcoin besteht damit aus den folgenden Zeichen in, nach Index, sortierter Reihenfolge von links nach rechts und von oben nach unten (0 bis 57):
+\begin{center}
+123456789ABCDEFGHJKLMNPQRSTUVWXYZ\\
+abcdefghijkmnopqrstuvwxyz\\
+\end{center}
+\textbf{Kodierung:}\\
+Da die Zahl 58 keine Zweierpotenz ist, kann die Kodierung von Bytearrays leider nicht so einfach wie in BASE64 über die Bitfolge ausgelesen werden. In BASE58 wird das Bytearray als eine große Zahl (Big Endian) interpretiert und dann zur Basis 58 gewandelt. Die Zahlenwertstellen zur Basis 58 werden dann, wie in BASE64 auch, in einer Tabelle nachgeschlagen. Das Vorgehen wird aus diesem Beispiel ersichtlich:
+\[97\text{ }69_{16} = 38761_{10} = 11_{10}*58^{2} + 30_{10}*58^{1} + 17_{10}*58^{0} = C X J_{BASE58}\]
+Zuerst wird die Zahl aus dem Bytearray in eine Dezimalzahl gewandelt. Die Umwandlung zur Basis 58 kann dann durch Division mit Rest erfolgen. Die Zahlenwertstellen 11, 30 und 17 zur Basis 58 entsprechen dann in BASE58 den Zeichen C, X und J. \\ \\
+\textbf{Sonderfall - Führende Null-Bytes}:\\
+Sind im Bytearray führende Bytes mit nur Nullen enthalten, wird jedes führende Null-Byte in BASE58 durch genau eine "`1"' repräsentiert. Auch hier hilft wieder ein Beispiel zum Verständnis:
+\[00\text{ }00\text{ }A3_{16} = [00\text{ }00]\text{ }163_{10} = [00\text{ }00]\text{ }2_{10}*58^{1} + 47_{10}*58^{0} = 113p_{\text{ }BASE58}\]
+Im Beispiel wird nur das Byte \texttt{0xA3} zur Basis 58 gewandelt. Die führenden zwei Null-Bytes werden am Ende der Konvertierung einfach zu zwei führenden Einsen gewandelt und das Ergbenis in BASE58 ist die Zeichenfolge \texttt{113p}.\\ \\
+\textbf{Padding:}\\
+In BASE58 wird kein Padding verwendet. Die Konkatenierung von Nachrichten mit BASE58 ist in Bitcoin nicht vorgesehen.\\ \\
+\textbf{Weitere Verwendung:}\\
+Ausser in Bitcoin wird BASE58 mittlerweile auch für das IPFS-Dateisystem und Flickr Kurz-URLs verwendet. Die Buchstaben im Alphabet haben für diese Anwendungen allerdings auch andere Reihenfolgen und sind damit nicht mit dem, in Bitcoin verwendeten BASE58 kompatibel.\\
+% ----------------------------------------------------
+% BASE58Check
+% ----------------------------------------------------
+\section{BASE58Check} \label{sec:BASE58Check}\index{BASE58Check}
+In BASE58Check wird das zu kodierende Bytearray vor der BASE58 Umwandlung um zwei weitere Bestandteile ergänzt. Vor das Bytearray wird ein Versions-Byte als Prefix konkateniert. Und hinter das Bytearray wird eine vier Byte lange Checksumme konkateniert. Das erweiterte Bytearry wird mit SHA-256 doppeltet gehasht und davon die oberen vier Bytes als Checksumme verwendet. Erst nach Anfügen der beiden zusätzlichen Bestandteile wird das Bytearray mit BASE58 kodiert und dann als BASE58Check bezeichnet. In Abbildung \ref{fig:base58check} ist der ganze Vorgang für die BASE58Check-Berechnung dargestellt.\\
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.35]{pics/base58check.pdf}}}
+%    \vspace{-0.8cm}
+	\caption{BASE58Check Berechnung}
+	\label{fig:base58check}
+%    \vspace{-0.5cm}
+\end{figure}\\
+\textbf{Verifizierung:}\\
+Die in BASE58Check enthaltene Checksumme bietet die Möglichkeit der Fehlererkennung nach einer Übertragung. Hierfür wird das erhaltene BASE58Check Array mittels BASE58 Dekodierung zurück in Prefix, Bytearray und Checksumme gewandelt. Die Konkatenation aus Prefix und Betyarray wird doppelt mit SHA-256 gehasht und die oberen vier Bytes mit der Checksumme verglichen. Sind Übertragungsfehler aufgetreten, zum Beispiel durch falsches Abschreiben, stimmen die übertragene und die berechnete Checksumme nicht überein.\\ \\
+\textbf{Versions Byte:}\\
+Das Versions Byte ist für die Eigenschaft der Checksummen-Verifizierung nicht zwingend notwendig. Für die Verwendung von BASE58Check in Bitcoin ist dieses Byte allerdings sehr nützlich. Wie das Versions-Byte als Adress-Prefix für Bitcoinadressen verwendet wird, ist im Kapitel \ref{cpt:adressen} näher erläutert.\\ \\
+\textbf{Beispiel ohne Versions Byte:}\\
+\[A3_{16} = KViVBPj_{\text{ }BASE58Check}\]
+% ----------------------------------------------------
+% RLP - Recursive Length Prefix
+% ----------------------------------------------------
+\section{RLP - Recursive Length Prefix}\label{sec:RLP}\index{Recursive Length Prefix (RLP)}
+\subsection{Die Idee}\label{sub:rlpidea}
+Mit RLP werden Objekte in der Kryptowährung Ethereum serialisiert und deserialisiert. Als Erstes wird hier eine vereinfachte Variante von RLP dargestellt, um die Funktionsweise zu verdeutlichen. Im Kapitel \ref{sub:rlpdefinitions} wird dann die genau Definition für die RLP-Kodierung besprochen.\\ \\
+Für RLP wird vorausgesetzt, dass die in den Objekten enthaltenen Daten als Bytearrays mit zählbarer Länge vorliegen. Ein einzelnes Bytearray wird als \texttt{item} bezeichnet. Jedem Bytearray wird in der RLP-Kodierung ein Prefix voran gestellt, der die Art des \texttt{items} (bis hier nur Bytearrays) und seine Länge angibt. Ein Beispiel für ein solches \texttt{item} ist in Abbildung \ref{fig:rlpexameasy1} dargestellt. Im Prefix sind die Art des \texttt{items} und die Länge des Bytearrays enthalten. Für die Art des \texttt{items} wird hier beispielhaft das Byte \texttt{0x01} für Bytearrays verwendet.
+\begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.35]{pics/rlp_example_easy_1.pdf}}}
+%    \vspace{-0.8cm}
+	\caption{RLP vereinfacht: Bytearray als item}
+	\label{fig:rlpexameasy1}
+%    \vspace{-0.5cm}
+\end{figure}\\
+Aus diesem Beispiel ist ersichtlich, dass RLP eine lauflängenvariable Kodierung ist. Die Länge der nachfolgenden Daten ist im Prefix enthalten und daher variabel. Mit dieser vereinfachten RLP-Kodierung sind aber nur Längen bis zu 255 Bytes möglich, da nur ein einzelnes Byte als Längenangabe vorhanden ist. Diese Resktriktion ist in der tatsächlichen RLP Definition gelöst und wird im nächsten Kapitel erläutert. An diesem Beispiel ist ein Teil des Namens der RLP-Kodierung zu erkennen. Die Länge der Daten wird im Prefix kodiert, daher "`Length Prefix"'.\\ \\
+Eine weitere Art von \texttt{items} in RLP sind Listen von \texttt{items}. Oder anders formuliert, ist eine Liste von \texttt{items} selbst wieder ein \texttt{item}. Auch hier hier ein vereinfachtes Beispiel (Abbildung \ref{fig:rlpexameasy2}) zum Verständnis. 
+ \begin{figure}[h]
+	\centerline{\Ovalbox{\includegraphics[scale=0.37]{pics/rlp_example_easy_2.pdf}}}
+%    \vspace{-0.8cm}
+	\caption{RLP vereinfacht: Liste von Bytearrays als item}
+	\label{fig:rlpexameasy2}
+%    \vspace{-0.5cm}
+\end{figure}\\
+Die zu kodierende Liste enthält zwei Bytearrays unterschiedlicher Länge (3 Byte und 4 Byte). Zuerst werden Bytearray1 und Bytearray2 einzeln mit ihren Prefixen kodiert. Danach werden diese zwei \texttt{items} konkateniert und mit dem Prefix für eine Liste erweitert (Prefix0). Für den Listenprefix werden alle kodierten Bytes der Bytearrays gezählt und als Länge eingetragen (0x0B). Die \texttt{item} Art für Listen ist hier beispielhaft als Byte 0x02 angenommen.\\ \\
+Die kodierte Liste ist also selbst wieder ein \texttt{item} und kann in weiteren Listen als \texttt{item} verwendet werden. Und daraus wird jetzt der nächste Teil des RLP-Names ersichtlich, die Rekursion. Bytearrays und Listen können somit beliebig in weitere Listen verschachtelt werden.\\ \\
+Als letztes Beispiel für diese vereinfachte Einleitung in RLP wird die folgende verschachtelte Listenstruktur kodiert:
+\begin{center}
+[ B7 3F, [6A, CE 14]]
+\end{center}
+Diese ergibt nach der Kodierung:
+\begin{center}
+02 0D 01 02 B7 3F 02 07 01 01 6A 01 02 CE 14
+\end{center}
+Die Länge des kodierten Bytearrays ist dreimal so groß wie vor der Kodierung (voher 5 Byte, nachher 15 Byte). Ein einzelnes Byte wird nicht effizient kodiert, sondern erhält zwei zusätzliche Prefix Bytes. In der konkreten RLP-Kodierung im nächsten Kapitel werden für kurze Bytefolgen eigene Fallunterscheidungen im Prefix definiert und auch die Restriktion auf Längen von nur bis zu 255 Bytes wird aufgehoben.
+\subsection{Definitionen}\label{sub:rlpdefinitions}
+RLP ist eine lauflängenvariable und rekursive Kodierung, in der die Längen der zu kodierenden Bytearrays in deren Prefixen enthalten sind. Außerdem werden für verschiedene Arten von zu kodierenden Strukturen weitere Informationen im Prefix gespeichert. Die induktive Definition für RLP Kodierungen ist:\\ \\
+\textbf{Induktionsanfang:} Ein Bytearray ist ein RLP-\texttt{item}.\\
+\textbf{Induktionsschritt:} Eine Liste von RLP-\texttt{items} ist selbst ein RLP-\texttt{item}.\\ \\
+Es folgen fünf Fallunterscheidungen für die RLP-Prefixe:\\ \\
+\textbf{1. Einzelne Bytes bis zum Wert 0x7F:}\\
+Das Byte selbst ist seine Kodierung, ohne weiteren Prefix.\\ \\
+Beispiel: \texttt{1A} wird zu \texttt{1A}\\ \\ 
+\textbf{2. Bytearray der Länge 0 bis 55 Bytes:}\\
+Als Prefix wird zum Byte 0x80 die Länge des Bytearrays addiert.\\
+Das Bytearray wird an den Prefix konkateniert:
+\begin{center}
+0x80 + Länge des Bytearrays $\vert \vert$ Bytearray
+\end{center}
+Beispiel 1: \texttt{1A 3C 4F  } wird zu \texttt{  83 1A 3C 4F}\\ \\
+Beispiel 2: \texttt{Leeres Bytearray  } wird zu \texttt{  80}\\ \\
+\textbf{3. Bytearray der Länge über 55 Bytes:}\\
+Der Prefix besteht aus zwei Teilen. Erst wird die Länge des Bytearrays (BA) ermittelt und danach die Länge dieser Länge in Bytes. Die Länge der Länge wird zum Byte 0xB7 addiert und mit der Länge und dem Bytearray konkateniert:
+\begin{center}
+0xB7 + Länge der Länge des BA $\vert \vert$ Länge des BA $\vert \vert$ Bytearray
+\end{center}
+Beispiel:\\
+\texttt{AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA } \\
+(60 mal \texttt{AA}) wird zu\\
+\texttt{B8 3C AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA }\\ \\
+\textbf{4. Liste der Gesamtlänge 0 bis 55 Bytes:}\\
+Alle Längen der \texttt{items} in der Liste werden addiert. Liegt die Gesamtlänge zwischen 0 und 55 Bytes, ist der Prefix die Addition aus dem Byte 0xC0 und der Gesamtlänge:
+\begin{center}
+0xC0 + Gesamtlänge der Listen-items $\vert \vert$ Listen-items
+\end{center}
+Beispiel 1: \texttt{[ 3C 5A , 71 B9 ]} wird zu \texttt{C6 82 3C 5A 82 71 B9}\\ \\
+Beispiel 2: \texttt{[ 3C , [ 5A , 71 ] ]} wird zu \texttt{C4 3C C2 5A 71}\\ \\
+\textbf{5. Liste der Gesamtlänge über 55 Bytes:}\\
+Alle Längen der \texttt{items} in der Liste werden addiert. Liegt die Gesamtlänge über 55 Bytes, besteht der Prefix aus zwei Teilen. Zuerst wird das Byte 0xF7 mit der Länge der Gesamtlänge addiert und danach die Gesamtlänge konkateniert:
+\begin{center}
+0xF7 + Länge der Gesamtlänge $\vert \vert$ Gesamtlänge $\vert \vert$ Listen-items
+\end{center}
+Beispiel:\\
+\texttt{[ AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA ,} \\
+\texttt{[ AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA ,} \\
+\texttt{  AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA ] ] } \\
+wird zu \\
+\texttt{F8 40 94 AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA EA 94 AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA 94 AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA AA}
+% ----------------------------------------------------
+% VarInt
+% ----------------------------------------------------
+\section{CompactSize}\label{sec:compactsize}\index{CompactSize}
+Mit CompactSize können Zahlen bis zur Größe uint64\_t kompakt kodiert werden. Die Kodierung ist zwischen ein bis neun Bytes längenvariabel und die Länge ist mit einem konkatenierten Prefix nach der folgenden Tabelle \ref{table:compactsize} definiert. Die zu kodierende Zahl (uint\_8 bis uint\_64) wird als little endian konkatieniert.\\
+\begin{table}[h]
+\begin{center}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Zu kodierender Wert}  & \textbf{Länge in Bytes} & \textbf{Format}\\
+\hline
+$\leq$ \texttt{0xFC}    & 1         & unit8\_t \\
+\hline
+$\leq$ \texttt{0xFFFF}    & 3         & \texttt{0xFD} $\vert\vert$ uint16\_t \\
+\hline
+$\leq$ \texttt{0xFFFF FFFF}    & 5         & \texttt{0xFE} $\vert\vert$ uint32\_t \\
+\hline
+$\leq$ \texttt{0xFFFF FFFF FFFF FFFF}    & 9             & \texttt{0xFF} $\vert\vert$ uint64\_t \\
+\hline
+\end{tabular}
+\caption{Kodierung: CompactSize}
+\label{table:compactsize}
+\end{center}
+\vspace{-0.5cm}
+\end{table}\\
+In Tabelle \ref{table:compactsizeexamples} sind Beispiele für die Kodierung mit CompactSize dargestellt. An den kodierten Werten in der rechten Spalte sind die unterschiedlichen Längen eins, drei und fünf Bytes zu erkennen. Für die Länge neun Bytes ist kein Beispiel enthalten, die Kodierung folgt aber dem gleichen Schema.\\
+\begin{table}[ht]
+\begin{center}
+\begin{tabular}{|l|l|l|l|}
+\hline
+\multicolumn{3}{|l|}{\textbf{Zu kodierender Wert}}  & \textbf{Kodierter Wert} \\
+\hline
+Dezimal &   Hexadezimal &   Little endian   & CompactSize \\
+\hline
+94      &   \texttt{5E}             &   \texttt{5E}             & \texttt{5E}   \\
+\hline
+2639    &   \texttt{0A 4F}           &   \texttt{4F 0A}          & \texttt{FD 4F 0A}   \\
+\hline
+98782   &   \texttt{00 01 81 DE}     &   \texttt{DE 81 01 00}    & \texttt{FE DE 81 01 00}  \\
+\hline
+\end{tabular}
+\caption{CompactSize Beispiele}
+\label{table:compactsizeexamples}
+\end{center}
+\vspace{-1.5cm}
+\end{table}\\
+CompactSize wird viel in Bitcoin verwendet. Leider bezeichnen viele Dokumentationen diese Kodierung auch als VarInt (Variable Integers). Dies führt zu mehrdeutigen Interpretationen, da die VarInt Implementierung im Bitcoin Core Client eine gänzlich andere und nicht kompatible Kodierung ist. Da in Bitcoin aber das Netzwerkprotokoll die verbindlichen Definitionen für Serialisierungen darstellt, sind alle anderen Varianten (VarInt, CVarInt) nur für die lokalen Speicherung erstellt und dürfen auch nur dafür genutzt werden. Kurzum: In Bitcoin wird CompactSize verwendet, in Clients können aber weitere Kodierungen implementiert sein. 

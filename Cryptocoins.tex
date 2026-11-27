@@ -1,0 +1,259 @@
+% Copyright (c) 2020 Harald Heckmann, Thorsten Knoll
+% This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.
+% To view a copy of this license, visit http://creativecommons.org/licenses/by-nc-sa/4.0/
+
+% LaTeX Vorlage für das Buch: Kryptografische Währungen: Konzepte und Anwendungen
+% Autoren: Harald Heckmann, Thorsten Knoll
+% Datum: Oktober 2017
+
+%------------------------------------------------------------------------------
+% Documenten Klasse
+%------------------------------------------------------------------------------
+\documentclass[fontsize=10.5bp,paper=17cm:22cm]{scrbook}
+
+%------------------------------------------------------------------------------
+% Satzspiegel
+%------------------------------------------------------------------------------
+\usepackage[height=16.5cm,inner=20mm,outer=25mm]{geometry}
+
+%------------------------------------------------------------------------------
+% Spracheinstellungen, Fonts und Codierungen
+%------------------------------------------------------------------------------
+\usepackage{ngerman}
+\usepackage[T1]{fontenc}
+\usepackage{fontspec}
+
+%\usepackage{bookman}
+%\renewcommand{\ttdefault}{pbk}
+%\usepackage{polyglossia}
+
+%------------------------------------------------------------------------------
+% Grafiken mit Umfluss (wrapfigure)
+%------------------------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{wrapfig}
+%\usepackage{float}
+
+%------------------------------------------------------------------------------
+% Mathematik Formeln setzen
+%------------------------------------------------------------------------------
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
+
+%------------------------------------------------------------------------------
+% Graphen zeichnen mit PSTricks
+%------------------------------------------------------------------------------
+\usepackage{pstricks-add}
+
+%------------------------------------------------------------------------------
+% Quellcode, bisher ohne Syntax-Highlighting
+%------------------------------------------------------------------------------
+\usepackage{listings}
+\lstset{
+  basicstyle=\small\ttfamily,
+  stringstyle=\ttfamily,
+  commentstyle=\color{middlegray}\ttfamily,
+  frame=tb,       % einzelne linien oben und unten vom quellcode 
+%  frameround=fttt, % frame mit runden ecken, erfordert [frame=trBL] in \lstlisting
+  captionpos=b,    % caption wird unterhalb des codes geschrieben
+  showstringspaces=false,
+  flexiblecolumns=false,
+  tabsize=2,
+  numbers=left,
+  numberstyle=\tiny,
+  numberblanklines=false,
+  stepnumber=1,
+  numbersep=10pt,
+  xleftmargin=15pt
+}
+
+%------------------------------------------------------------------------------
+% Style für Definitionen (Boxes mit runden Ecken)
+%------------------------------------------------------------------------------
+\usepackage{tcolorbox}
+\usepackage{cleveref}
+\tcbuselibrary{theorems}
+
+\newtcbtheorem[number within=section,
+	crefname={Definition}{defin}]
+	{defin}
+	{Definition}%
+	{colback=white,
+	 colframe=darkgray,
+	 fonttitle=\bfseries}{th}
+
+\newtcbtheorem[number within=section,
+	crefname={Satz}{satz}]
+	{satz}
+	{Satz}%
+	{colback=white,
+	 colframe=darkgray,
+	 fonttitle=\bfseries}{th}
+
+%------------------------------------------------------------------------------
+% Boxen mit runden Ecken (fancybox)
+%------------------------------------------------------------------------------
+\usepackage{fancybox}
+\cornersize{.12} 
+
+%------------------------------------------------------------------------------
+% Angaben auf der Titelseite
+%------------------------------------------------------------------------------
+\title{\Huge Kryptographische Währungen für Informatiker}
+\author{Harald Heckmann\\{\small \texttt{mail@haraldheckmann.de}} \and
+	    Thorsten Knoll\\{\small \texttt{thorsten.b.knoll@student.hs-rm.de}}}
+
+
+%------------------------------------------------------------------------------
+% Abkürzungsverzeichnis
+%------------------------------------------------------------------------------
+\usepackage[]{acronym}
+
+%------------------------------------------------------------------------------
+% Tabellenmodifikationen
+%------------------------------------------------------------------------------
+\usepackage{booktabs}
+
+%------------------------------------------------------------------------------
+% Literaturverzeichnis
+%------------------------------------------------------------------------------
+\usepackage{csquotes}
+\usepackage[backend=biber,style=alphabetic,citestyle=alphabetic]{biblatex}
+\addbibresource{Cryptocoins.bib}
+
+%------------------------------------------------------------------------------
+% Kapitelüberschriften mit horizontalen Trennlinien
+%------------------------------------------------------------------------------
+\renewcommand*{\chapterheadstartvskip}{\vskip 4\baselineskip}
+\renewcommand*{\chapterheadendvskip}{
+	\vspace{-\baselineskip}\noindent{\setlength{\parskip}{0pt}\Huge\hrulefill\par}
+	\vspace{\baselineskip}
+}
+
+%------------------------------------------------------------------------------
+% Bildunterschriften und Verzeichnisse
+%------------------------------------------------------------------------------
+\renewcaptionname{ngerman}{\contentsname}{Inhalt}
+\renewcaptionname{ngerman}{\figurename}{Abb.}
+\renewcaptionname{ngerman}{\tablename}{Tab.}
+\renewcaptionname{ngerman}{\listfigurename}{Abbildungsverzeichnis}
+\renewcaptionname{ngerman}{\bibname}{Literaturverzeichnis}
+\renewcaptionname{ngerman}{\indexname}{Stichwortverzeichnis}
+\renewcaptionname{ngerman}{\listtablename}{Tabellenverzeichnis}
+
+
+%------------------------------------------------------------------------------
+% Zusätzliche globale Befehle
+%------------------------------------------------------------------------------
+% Absatz
+\newcommand{\absatz}{\newline\newline}
+
+%------------------------------------------------------------------------------
+% Stichwortverzeichnis (Index)
+%------------------------------------------------------------------------------
+\usepackage{makeidx}
+\makeindex
+
+
+%------------------------------------------------------------------------------
+% ----------------- DOKUMENT ANFANG -------------------------------------------
+%------------------------------------------------------------------------------
+\begin{document}
+\frontmatter
+
+%------------------------------------------------------------------------------
+% Baue Titel
+%------------------------------------------------------------------------------
+\maketitle
+
+%------------------------------------------------------------------------------
+% Baue Inhaltsverzeichnis
+%------------------------------------------------------------------------------
+\tableofcontents
+
+%------------------------------------------------------------------------------
+% Vorwort
+%------------------------------------------------------------------------------
+\input{Vorwort}
+
+%------------------------------------------------------------------------------
+% Inhalte des Buches
+%------------------------------------------------------------------------------
+\mainmatter
+\input{chapters/Grundlagen/hinweise}
+\input{Grundlagen}
+
+%\input{SmartContracts}
+
+%\input{Micropayments}
+
+%\input{Fazit}
+
+%------------------------------------------------------------------------------
+% Anhang
+%------------------------------------------------------------------------------
+\appendix
+\input{Anhang}
+
+%------------------------------------------------------------------------------
+% Abbildungsverzeichnis
+%------------------------------------------------------------------------------
+\backmatter
+\cleardoublepage
+\addcontentsline{toc}{chapter}{Abbildungsverzeichnis}
+\listoffigures
+
+
+%------------------------------------------------------------------------------
+% Abbildungsverzeichnis
+%------------------------------------------------------------------------------
+\backmatter
+\cleardoublepage
+\addcontentsline{toc}{chapter}{Tabellenverzeichnis}
+\listoftables
+
+%------------------------------------------------------------------------------
+% Abkürzungsverzeichnis
+%------------------------------------------------------------------------------
+\cleardoublepage
+\chapter{Abkürzungsverzeichnis}
+\begin{acronym}[P2PKH]
+ \acro{CA}{Contract Account}
+ \acro{DB}{Database}
+ \acro{BIP}{Bitcoin Improvement Proposal}
+ \acro{ECC}{Elliptic Curve Cryptography}
+ \acro{EIP}{Ethereum Improvement Proposal}
+ \acro{EOA}{Externally Owned Account}
+ \acro{HD}{Hierarchical Deterministic}
+ \acro{KW}{Kryptographische Währung}
+ \acro{LSB}{Least Significant Bit}
+ \acro{MSB}{Most Significant Bit}
+ \acro{PKH}{Public Key Hash}
+ \acro{P2PKH}{Pay-to-Public-Key-Hash}
+ \acro{P2SH}{Pay-to-Script-Hash}
+ \acro{SH}{Script Hash}
+ \acro{TAN}{Transaction Authentication Number}
+ \acro{TXID}{Transaktions-ID}
+ \acro{UTXO}{Unspent Transaction Output}
+\end{acronym}
+
+%------------------------------------------------------------------------------
+% Stichwortverzeichnis (Index)
+%------------------------------------------------------------------------------
+\cleardoublepage
+\addcontentsline{toc}{chapter}{Stichwortverzeichnis}
+\makeatletter
+\printindex
+\makeatother
+
+%------------------------------------------------------------------------------
+% Literaturverzeichnis
+%------------------------------------------------------------------------------
+\cleardoublepage
+\addcontentsline{toc}{chapter}{Literaturverzeichnis}
+\printbibliography
+
+\end{document}
+

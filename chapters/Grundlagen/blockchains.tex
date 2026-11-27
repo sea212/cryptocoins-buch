@@ -1,0 +1,345 @@
+% Copyright (c) 2020 Harald Heckmann, Thorsten Knoll
+% This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.
+% To view a copy of this license, visit http://creativecommons.org/licenses/by-nc-sa/4.0/
+
+\chapter{Blockchains}\label{cpt:blockchains} \index{Blockchains}
+\section{Einleitung} \label{sec:blockchainseinleitung}
+Wie schon in Kapitel \ref{sec:dsblockchains} besprochen, sind Blockchains keine gänzlich neue Erfindung für kryptographische Währungen. Die allgemeine Idee der Verkettung von, in Blöcke aufgeteilten Daten stammt aus den CBC-Modi (Cipher-Block-Chain-Modi) der Blockchiffren. Im Jahr 1991 wurde erstmals ein genaues Verfahren zur fälschungsresistenten Absicherung von Zeitstempeln über digitale Dokumente von Stuart Haber und W. Scott Stornetta \cite{haber1991} beschrieben. In der Veröffentlichung werden zwei zu lösende Probleme beschrieben:
+\begin{itemize}
+\item{Beliebige Daten (Dokumente) sollen mit Zeitstempeln versehen werden und jede Änderung an den Daten oder dem Zeitstempel ist einfach zu erkennen.}
+\item{Es soll unmöglich sein, andere Zeitstempel für Daten zu erzeugen, als die aktuelle Zeit und das aktuelle Datum. Kein zentraler Zeitserver soll beteiligt sein.}
+\end{itemize}
+Das erste Problem wird gelöst, indem jeweils ein Dokument und sein Zeitstempel zusammen zu einem Hashpointer berechnet werden und die zeitliche Abfolge der Dokumente wird dann durch Verlinkung der Hashpointer festgehalten. Hier ist schon die eindeutige Struktur einer Blockchain Datenstruktur erkennbar. Das zweite Problem wird durch ein verteiltes Netzwerk aus mehrheitlich ehrlich agierenden Teilnehmern gelöst. Jeder Teilnehmer erhält die verlinkten Hashpointer (Dokumentenkette) über das Netzwerk und kann damit die Echtheit der Daten verifizieren (nachrechnen). Um einen Zeitstempel nachträglich zu fälschen, müsste eine Mehrheit der Teilnehmer an dieser Attacke kooperieren. Das Interessante an dieser Lösung ist, dass kein zentraler Zeit-Server benötigt wird. Das von Haber und Stornetta beschriebene Verfahren enthält also schon einige der wichtigsten Eigenschaften für kryptographische Währungen (siehe Kapitel \ref{cpt:einleitung}): 
+\begin{itemize}
+\item{Die Unveränderlichkeit der Datenstruktur}
+\item{Die Dezentralität und Konsensfindung des Systems.}
+\item{Die vertrauenslose Funktionalität des Systems.}
+\end{itemize}
+Die Eigenschaft der Unveränderlichkeit der Blockchains in Bitcoin und Ethereum sind Bestandteil dieses Kapitels. Die Denzentralität und vertrauenslose Funktionalität werden im Netzwerk-Kapitel (Kapitel \ref{cpt:netzwerk}) ausführlicher beschrieben und hier aber schon an einigen Stellen erwähnt. Die Konsensfindung mittels Proof-of-Work und Mining wird dann im Kapitel \ref{cpt:Konsensfindung} erläutert.\\ \\
+Die Unveränderlichkeit von Blockchains kann anhand von Beispielen aus der realen Welt erläutert und diskutiert werden. Betrachten wir als Erstes eine, schon viele Jahre erscheinende Tageszeitung. Bekannte Tageszeitungen werden unter anderem in öffentlichen Bibliotheken archiviert. Nehmen wir an, ein Artikel aus einer vor 5 Jahren erschienenen Ausgabe soll gefälscht werden. Jeder, der diesen gefälschten Artikel vorliegen hat, könnte einen Abgleich mit den, in den Bibliotheken archivierten, Ausgaben vornehmen und schnell erkennen (verifizieren), dass die Information verfälscht wurde. Die Absicherung der veröffentlichten Artikel erfolgt in diesem Beispiel also über die Verteilung der Informationen an viele, vertrauenswürdige und ehrlich agierende Archive. Da Bibiliotheken öffentlich zugänglich sind, ist die Echtheit eines Artikels für jeden einfach zu überprüfen. Die glaubhafte Fälschung eines solchen Artikels ist allerdings sehr schwer oder sogar unmöglich, ohne alle verteilt archivierten Zeitungsexemplare auszutauschen. Die Dezentralität der verteilten Informationen ist in diesem Beispiel also ausschlaggebend für ihre Unveränderlichkeit.\\ \\
+In einem weiteren Beispiel betrachten wir das geologische Wachstum der Erdoberfläche, im Speziellen Eisschilder oder Gletscher. Es ist verhältnisweise einfach, mittels einer Tiefenbohrung Informationen über die Beschaffenheit des Eises aus weit zurückliegenden Zeitpunkten zu erhalten\footnote{\url{https://de.wikipedia.org/wiki/Eisbohrkern}}. Es ist allerdings fast oder gänzlich unmöglich, diese Informationen zu fälschen, indem ein neuer, veränderter Gletscher erstellt wird. Jedes Jahr kommen neue Eisschichten oben auf die bestehenden, alten Eisschichten hinzu. Und je tiefer eine Eisschicht liegt, umso unveränderlicher ist sie. In diesem Beispiel ist also die aufeinander aufbauende Struktur verantwortlich für die Unveränderlichkeit, ganz ähnlich einer mit Hashpointern verketteten Blockchain.\\ \\
+An diesen zwei Beispielen wird deutlich, wie sehr die grundlegenden Eigenschaften von kryptographischen Währungen zusammenspielen und ein neuartiges Konstrukt ergeben. Sowohl die Verteilung der Blockchains als dezentrales System, als auch die kryptographisch abgesicherte Verkettung mit Hashpointern sind beide zusammen notwendig, damit eine weltweite, unveränderliche Datenstruktur entstehen kann. Versuchen Sie doch mal als kleines Gedankenexperiment, die sich ergebenden Eigenschaften der beiden Beispiele in einer Anwendung ohne Computer miteinander zu kombinieren (Dezentralität und Verkettung: Der verteilt archivierte Gletscher?). Wie könnte ein Datensystem gestaltet werden, das gleichermaßen die Absicherung der Unveränderlichkeit durch Dezentralität und durch Verkettung der Informationen erreicht? Nur mit diesem zwei Eigenschaften wird es schon schwierig, ein solches System ohne Computer und moderne Kryptographie zu konstruieren. Und das sind ja noch nicht mal alle Eigenschaften von kryptographischen Währungen.\\ \\
+Wie sich alle Teilnehmer einer kryptographischen Währung über eine gemeinsame Version der Blockchain (Konsensfindung) einig seien können, ist mit der Definition einer Blockchain alleine aber noch nicht geklärt. Hierzu sind noch die Bestandteile Proof-of-Work und Mining notwendig und diese werden in Kapitel \ref{cpt:Konsensfindung} erläutert.\\ \\
+Eine andere Sichtweise auf Blockchains ist die Betrachtung als Datenbank. In einer Blockchain werden letztendlich auch nur Informationen abgespeichert. Anders als in bekannten Datenbanksystemen (MySQL, Oracle, LevelDB, etc.) sind Blockchains eine "`Append-only"' Datenbank. Die Operationen löschen, einfügen und ändern sind nicht vorgesehen. Nur das Anhängen weiterer Informationen ist möglich. Dafür sind die Informationen allerdings durch ihre Unveränderlichkeit sehr gut abgesichert und durch ihre Struktur kryptographisch effizient verifizierbar.\\ \\
+Die Verifizierung von Informationen in der Blockchain ist in zweierlei Aspekten relevant. Erstens müssen alle in der Blockchain vorhandenen Daten (Transaktionen, Signaturen, Blöcke, etc.) effizient auf ihre Regelkonformität prüfbar sein. In den vorherigen Kapiteln wurde beschrieben, wie Schlüssel, Adressen und Transaktionen, in für die jeweilige Kryptowährung gültiger Form, erstellt werden. Jeder Teilnehmer eines Kryptowährungs-Netzwerks muss die Möglichkeit haben, diese Protokollkonformität effizient verfizieren zu können und alles nicht-konforme auszusortieren, nicht weiter in Netzwerk zu verteilen und auch selbst nicht weiter zu verwenden. Zweitens muss auch das Vorhandensein von Daten in Blockchains effizient verifizierbar sein. Ein Bitcoin-Client muss bei Annahme einer neuen Transaktion über das Netzwerk schnell verifizieren können, ob der auszugebende UTXO (Unspend Transaction Output) existiert und ob das Input-Script dazu passt. Auf die gleiche Weise müssen fast alle, über das Bitcoin-Netzwerk versendeten Daten beim Empfänger auf Regelkonformität verifiziert werden. Da jeder Netzwerk-Teilnehmer diese Verifizierungen selbst vornehmen kann und muss, wird keine zentrale Instanz des Vertrauens benötigt. Hieraus entsteht die Eigenschaft der Vertrauenslosigkeit. Das Protokoll gilt für alle, kann von allen verifiziert werden und niemand muss einem anderen Teilnehmer vertrauen.\\ \\  
+Warum werden eigentlich Blöcke verwendet? Warum heisst die Datenstruktur in kryptographischen Währungen nicht einfach "`Tx-Chain"' und besteht aus einer Verkettung von Transaktionen mittels Hashpointern zu einer Kette? Der Grund für die Zusammenfassung vieler Transaktionen in Blöcke ist eine einfache Optimierungstrategie. Mit dem Konzept von Blöcken ist die Anzahl, Größe und Frequenz der Übertragungen im Netzwerk wesentlich besser skalierbar. Dass diese Skalierbarkeit mittlerweile auch an ihre Grenzen kommt, ist Bestandteil vieler aktueller Forschungs- und Entwicklungsprojekte für Kryptowährungen (z.Bsp. Segwit und Lightning Network in Bitcoin).\\ \\
+Aufbauend auf den allgemeinen Beschreibungen der Datenstrukturen aus Kapitel \ref{cpt:datenstrukturen} werden im Folgenden die Details der Blöcke, Blockheader und darin enthaltenen Baumstrukturen erläutert. Das Verständnis der Blockchains in Bitcoin und Ethereum reicht aus, um weitere Blockchains in anderen kryptographischen Währungen im Selbststudium zu erarbeiten. Obwohl die Blockchain in Ethereum ein wesentlich aufwändigeres Konstrukt als in Bitcoin ist, sind die Gemeinsamkeiten direkt erkennbar und für die allgemeine Konstruktion von Blockchains ableitbar.\\ \\
+\section{Bitcoin}\label{sec:btcblockchain}
+%-------------------------------------------
+% Bitcoin Allgemeines
+%-------------------------------------------
+\subsection{Allgemeines} \label{sub:btcblockallgemein}
+In diesem Kapitel wird die detailierte Struktur der Bitcoin Blockchain beschrieben. In Vergleich zur Beschreibung einer Blockchain als abstrakter Datentyp (ADT) in Kapitel \ref{sec:dsblockchains}, steht jetzt die Definition aller enthaltenen Felder und deren Bedeutung und Verwendung im Vordergrund.\\ \\
+Die Definition der Felder ist unabhängig von der Art der Speicherung der Blöcke in den Anwendungsclients. Die Objekte der Blockchain (Blöcke, Blockheader, Transaktionslisten, Bäume, etc.) werden zwischen den teilnehmenden Clients in einem festgelegten Serialisierungsformat über das Netzwerk übertragen, damit sich die Clients untereinander verstehen können. Eine beliebte Darstellungsform dieser Informationen ist das gut menschlich lesbare JSON-Format. Wie allerdings ein Client die Informationen aus der Blockchain lokal bei sich speichert, ist nicht definiert. Der Bitcoin Core Client\footnote{\url{https://github.com/bitcoin/bitcoin}} wird als Referenzimplementierung für Bitcoin angesehen und verwendet für die Speicherung das Datenbanksystem LevelDB. Andere Clients könnten aber auch andere Formen der Datenspeicherung verwenden. Im einfachsten, aber auch langsamsten Fall könnten dies sogar einfache Textdateien sein. Damit ist die Art der Serialisierung das verbindliche Element, ist im Protokoll festgelegt und für alle Clients gleich. Wie für die Transaktionen auch, werden daher die protokollkonformen Serialisierungen hier zusammen mit den Objekten der Blockchain erläutert.\\
+\begin{figure}[h]
+    \centerline{\Ovalbox{\includegraphics[scale=0.41]{pics/blockchains/btcblockschema.pdf}}}
+    \caption{Schema eines Bitcoin Blocks mit Blockheader und Merkle Tree}
+    \label{fig:btcblockschema}
+    \vspace{-0.2cm}
+\end{figure}\\
+In Abbildung \ref{fig:btcblockschema} ist die schematische Abbildung eines Bitcoin Blocks dargestellt. Die Verkettung mit Hashpointern funktioniert hier etwas anders als im abstrakten Datentyp der Blockchain. Die Hashpointer werden nicht über den gesamten Block berechnet, sondern nur über den Blockheader. Im Blockheader sind aber die Transaktionen des Blocks nicht enthalten. Um die Transaktionen trotzdem mit dem Hashpointer unveränderlich abzusichern wird ein Merkle Tree verwendet. Die Transaktionen werden über den Merkle Tree zu einem Merkle Root Hash berechnet und dieser wird dann als eigenes Feld mit in den Blockheader aufgenommen. Es ergibt sich eine transitive Unveränderlichkeit von den Transaktionen in den Merkle Root Hash, von dort in den Blockheader-Hash und dann weiter zum nachfolgenden Block.
+%-------------------------------------------
+% Bitcoin Chain Verifikationen
+%-------------------------------------------
+\subsection{Verifizierbarkeit} \label{sub:btcblockverifizierbarkeit}
+Die effiziente Verifizierbarkeit einer Blockchain ist ein wesentliches und sehr wichtiges Merkmal für kryptographische Währungen. Daraus entsteht unter Anderem die Eigenschaft der Vertrauenslosigkeit im Bitcoin-Netzwerk. Jedes einzelne Objekt in Blockchains wurde so entwickelt, dass eine Verifikation effizient möglich ist. In den letzten Kapiteln wurden die Regelwerke (Bitcoin-Protokoll) beschrieben, um gültige Schlüssel, Adressen und Transaktionen zu erstellen. In diesem Kapitel werden die bisher vorgestellten Datenstrukturen und Algorithmen zu einer Blockchain zusammengefasst. Es wird beschrieben, wann eine Blockchain mit allen Bestandteilen gültig und protokollkonform ist. Im Kapitel Netzwerk wird dann ausführlicher beschrieben, wie jeder Teilnehmer (Client) im Bitcoin-Netzwerk die Gültigkeit und Korrektheit der Blockchain selbst verifiziert.\\ \\
+Die Bitcoin Blockchain wurde für zwei verschiedene Arten der Verifizerbarkeit entwickelt:
+\begin{itemize}
+\item{Die protokollkonforme Gültigkeit der Bestandteile.}
+\item{Das Vorhandensein einzelner Bestandteile.}
+\end{itemize}
+\paragraph{Gültigkeit: }
+Für jeden Bestandteil einer Bitcoin Blockchain ist effizient verifizierbar, ob dieser unter Einhaltung des Regelwerks (Bitcoin-Protokoll) erstellt wurde. Alle Teile einer Blockchain haben ein festgelegtes Format. Dieses Format kann von jedem Client selbst, ohne die Hilfe von zentralen Instanzen, verifiziert werden. Für die Gültigkeit ergibt sich daraus eine Kette der Verifizierbarkeit:
+\begin{itemize}
+\item{Eine gültige Blockchain darf nur gültige Blocks enthalten.}
+\item{Gültige Blocks dürfen nur gültige Transaktionen enthalten.}
+\item{Transaktionen dürfen nur auf vorhandene UTXO referenzieren und die Input-Skripte müssen diese entsperren (unlock).}
+\item{Alle Bestandteile müssen protokollkonform sein.}
+\end{itemize}
+\paragraph{Vorhandensein: }
+Jeder Bestandteil einer Bitcoin-Blockchain muss effizient auf Vorhandensein verifizierbar sein. Bei Kenntnis der gesamten Blockchain kann jeder Client selbst diese Verfifikation effizient durchführen. Für die meisten Bestandteile der Blockchain sind Hashpointer die eindeutige Identifikationsangabe (ID). So sind zum Beispiel der Hashwert eines Skripts dessen eindeutige ID, der Hashwert einer Transaktion deren Txid und der Hashwert eines Blockheaders die ID des zugehörigen Blocks. Für manche Verifikationen auf Vorhandensein wurden Unterdatenstrukturen definiert. Ein Beispiel hierfür ist die Liste der Transaktionen in einem Block, diese wird durch einen Merkle Tree abgebildet. Und auch in Merkle Trees werden Hashpointer zur Verifikation der enthaltenen Daten verwendet. 
+%-------------------------------------------
+% Bitcoin Blocks
+%-------------------------------------------
+\subsection{Block}\label{sub:btcblocks}\index{Bitcoin Block}
+Ein Block in Bitcoin ist ein Container für fünf Datenfelder. Diese sind in Tabelle \ref{table:btcblock} mit einer kurzen Beschreibung und der Angabe ihrer Größen in Bytes aufgelistet. Die einzelnen Felder sind nachfolgend ausführlich beschrieben. Das Blockheader-Feld ist eine Unterdatenstruktur und wird gesondert im nächsten Kapitel erläutert. Die Benennung der Felder erfolgt hier in der englischen Originalbezeichnung, um die Zuordnung zum Quellcode und zur Bitcoin-Dokumentationen zu erleichtern.\\ \\
+Jede Blockchain enthält einen allerersten Block, den Genesis Block. Ein Genesis Block hat keinen Vorgänger und kann deshalb auch keinen Hashpointer des vorherigen Blocks beinhalten. Wie dieser spezielle Block in Bitcoin aufgebaut ist, wird weiter unten in diesem Kapitel beschrieben. 
+\begin{table}[h]
+\begin{center}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Feld}    & \textbf{Beschreibung}   & \textbf{Größe in Bytes}\\
+\hline
+Magic Number        & ID der Datenstruktur          & 4 \\
+\hline
+Blocksize           & Blockgröße nach diesem Feld   & 4 \\
+\hline
+Blockheader         & Tabelle \ref{table:btcblockheader} und & 80 \\
+                    & Beschreibung                  &  \\
+\hline
+Transaction counter & Anzahl der Transaktionen      & 1-9 als\\
+                    & im Block                      & CompactSize  \\ 
+\hline
+Transactions        & Nicht leere Liste der         & Alle Tx \\
+                    & Transaktionen (Tx)            & zusammen \\
+\hline
+\end{tabular}
+\caption{Datencontainer Struktur: Bitcoin Block}
+\label{table:btcblock}
+\end{center}
+\vspace{-1cm}
+\end{table}
+\paragraph{Magic Number: }
+Magic Numbers werden in der Informatik für mehrere zwecke verwendet. So können damit zum Beispiel Speicher- oder Register-Marker für die Fehlersuche (Debugging) gesetzt werden. In UNIX-Systemen liest der Befehl \texttt{file} solche Magic Numbers vom Dateianfang um schnell das Dateiformat zu bestimmen. So gibt es für GIF, JPG, PNG und viele weitere Dateiformate festgelegte Magic Numbers. Im Bitcoin Block wird damit die Identifikation der Dateistruktur Block und die Zugehörigkeit zu verschiedenen Bitcoin-Netzwerken angezeigt. Die Bedeutung und Unterschiede der Bitcoin-Netzwerke wird im Kapitel Netzwerk (\ref{cpt:netzwerk}) beschrieben. Und auch in einem Bitcoin Block wird die Magic Number am Anfang des Blocks gespeichert. Die Bedeutung der Magic Numbers für Bitcoin ist in Tabelle \ref{table:btcmagicnr} aufgelistet.\\
+\begin{table}[h]
+\begin{center}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Magic Number (Big endian)} & \textbf{Little endian} & \textbf{Bedeutung}\\
+\hline
+\texttt{0xF9 BE B4 D9} & \texttt{0xD9 B4 BE F9} & Mainnet \\
+\hline
+\texttt{0xFA BF B5 DA} & \texttt{0xDA B5 BF FA} & Regnet \\
+\hline
+\texttt{0x0B 11 09 07} & \texttt{0x07 09 11 0B} & Testnet (Ver. 3) \\
+\hline
+\end{tabular}
+\caption{Bitcoin Block: Magic Numbers}
+\label{table:btcmagicnr}
+\end{center}
+\vspace{-0.5cm}
+\end{table}\\
+Für die Protokollerweiterung SegWit (Segregated Witness) wird in manchen Quellen noch eine eigene Magic Number angegeben. Diese ist allerdings nicht mehr relevant, da SegWit sowohl im Mainnet als auch im Testnet 3 integriert wurde. In der Tabelle sind die Magic Numbers zusätzlich als Little endian angegeben, da die Übertragung im Netzwerk als Little endian erfolgt. Weiterhin sind für die Mainnet Magic Number zwei zusätzliche Eigenschaften bekannt, die vom Entwickler Satoshi Nakamoto wahrscheinlich mit Absicht und einem deutlichen Hang zur Zahlentheorie vorgesehen wurden. Erstens ist \texttt{0xF9 BE BA D9} (Dezimal: 4190024921) eine Primzahl und zweitens eine Hypothenuse ($z$) der Pythagoras Dreiecksgleichung $z^{2}=x^{2}+y^{2}$ mit den Werten $x=2924728880$ und $y=3000378279$.  
+\paragraph{Blocksize: }
+Im Feld Blocksize wird die Größe des Blocks in Bytes gespeichert, aber erst ab dem ersten Byte nach diesem Feld. Es werden also die ersten zwei Felder (Magic Number und Blocksize, 8 Bytes) nicht mitgezählt. Für die Berechnung des Felds Blocksize werden die Bytes des Blockheaders (80 Bytes), des Transaction counters und der serialisierten Transaktionsliste zusammengezählt. In Tabelle \ref{table:btcblock} sind das die letzten drei Felder. Wie weiter oben erwähnt, ist die Art der Speicherung der Blockchain, der einzelnen Blöcke und ihrer Felder den Anwendungsclients überlassen. Daher erfolgt die Berechnung der Bytelänge einer Transaktionsliste auf Basis der, über das Netzwerk zu übertragenden, Anzahl an Bytes. Jede Transaktion wird einzeln serialisiert, in ihrer Listen-Reihenfolge konkateniert und davon die gesamte Bytelänge der Liste berechnet.\\ \\
+Die Blocksize eines gültigen Blocks darf 1 MB nicht überschreiten. Diese Konsensregel in Bitcoin wurde allerdings durch BIP-141 bis BIP-148, bezeichnet als SegWit Softfork, zum 01.August 2017 geändert. Seitdem ist die verbindliche Blocksize durch die Berechnung eines Blockgewichts (Blockweight) ersetzt und die tatsächliche Bytegröße eines Blocks kann bis zu 4 MB erreichen. Eine Beschreibung des neuen Blockgewichts ist weiter unten in Kapitel \ref{sub:btcblockmetainfo} aufgeführt.
+\paragraph{Transaction Counter: }\index{VarInt}
+Um Speicherplatz zu sparen, wird für die Anzahl der Transaktionen im Block die Kodierung CompactSize verwendet. Diese längenvariable Kodierung für positive Integerzahlen bis zur Größe \texttt{uint\_64} ist in Kapitel \ref{sec:compactsize} beschrieben.
+\paragraph{Transactions: }
+Das letzte Feld in einem Bitcoin Block ist die, nicht leere, Liste der im Block enthaltenen Transaktionen. Es können variabel viele Transaktionen in einem Block enthalten sein, die maximale Anzahl ist nicht als Zahl festgelegt. Aus dem Aufbau einer einzelnen Transaktion (Kapitel \ref{cpt:Transaktionen}) ist ersichtlich, dass Transaktionen unterschiedliche Längen haben können. Daher wurde für Bitcoin Blocks eine allgemeine, maximale Größe definiert und diese darf inklusive der Transaktionsliste nicht überschritten werden (siehe Blocksize und Blockgewicht).\\ \\
+Die erste Transaktion in der Liste jedes Blocks ist die Coinbase-Transaktion.\index{Coinbase-Transaktion} In dieser wird der Empfänger für die Transaktionsgebühren und die Block-Belohnung festgehalten. Wie sich die Coinbase Transaktionen von anderen Transaktionen unterscheidet und wie sie zusammengesetzt ist, steht in Kapitel \ref{cpt:Transaktionen}. Weiterhin ist die Coinbase-Transaktion wichtig für das Mining in Bitcoin. Sie definiert, wohin die Belohnung für das Finden eines neuen, gültigen Blocks gezahlt wird. 
+%-------------------------------------------
+% Bitcoin Blockheader
+%-------------------------------------------
+\subsection{Blockheader}\label{sub:btcblockheader}\index{Bitcoin Blockheader}
+Die Blockheader in der Bitcoin Blockchain sind nicht nur ein Datenfeld im Block (Tabelle \ref{table:btcblock}), sondern auch eine eigene Unter-Datenstruktur. Jeder Blockheader enthält wiederum sechs Felder und diese sind in Tabelle \ref{table:btcblockheader} mit einer kurzen Beschreibung und ihrer Bytegröße aufgelistet. Der Blockheader enthält keine Felder variabler Länge, sondern ist immer genau 80 Byte groß.\\
+\begin{table}[h]
+\begin{center}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Feld}    & \textbf{Beschreibung}   & \textbf{Größe in Bytes}\\
+\hline
+Version             & Versionsnummer und Voting-    & 4 \\
+                    & Möglichkeit für Software-     & \\
+                    & und Protokollupdates          & \\
+\hline
+Previous Block-     & Hashpointer des vorherigen    & 32 \\
+header-hash          & Blockheaders                  & \\
+\hline
+Merkle Root         & Root Knoten des Merkle Tree   & 32 \\
+                    & in diesem Block               &  \\
+\hline
+Timestamp           & Angenäherter Zeitstempel der  & 4 \\
+                    & Erstellung dieses Blocks in   & \\
+                    & Sekunden seit der Unix-Epoch  & \\ 
+\hline
+Difficulty Target   & Proof of Work Schwierigkeits- & 4 \\
+                    & ziel für diesen Block         & \\
+\hline
+Nonce               & Zählerfeld für Proof-of-Work  & 4 \\
+\hline
+\end{tabular}
+\caption{Datencontainer Struktur: Bitcoin Blockheader}
+\label{table:btcblockheader}
+\end{center}
+\vspace{-0.5cm}
+\end{table}\\
+Die letzten drei Felder des Blockheaders hängen stark mit den Vorgängen Proof-of-Work und Mining zusammen und können erst bei Erstellung des Blocks berechnet und ausgefüllt werden. Im Speziellen sind dies die Felder Timestamp, Difficulty Target und Nonce. Wie die Werte dieser Felder bei Erstellung des Blocks mit Proof-of-Work und Mining zusammenhängen, wird in Kapitel \ref{cpt:Konsensfindung} erklärt. Hier in diesem Kapitel wird hauptsächlich die Struktur und die Inhalte dieser Felder beschrieben.
+\paragraph{Version: }\index{Bitcoin Block Version}
+Das Version-Feld zeigt an, mit welcher Version des Regelwerks dieser Block auf Gültigkeit zu verifizieren ist. Gültige Versionsnummern waren früher die Versionsnummern 1, 2, 3 und 4. Betrachtet man die Versionsnummern der ersten 400.000 Blöcke, sind diese vier Versionsnummern zu finden. Mit der Implementierung und Aktivitierung von BIP-9 \footnote{https://github.com/bitcoin/bips/blob/master/bip-0009.mediawiki} im Herbst 2016 hat sich die Funktionaliät des Versionsfelds erweitert. Das Feld hat 4 Bytes Daten und ein großer Teil davon wird jetzt für Abstimmungen über Änderungen (Softforks) im Bitcoin Protokoll verwendet. Die ersten drei Bits sind auf die Folge \texttt{001} festgelegt und geben damit weiterhin die Version des Regelwerks für diesen Block an. Die restlichen 29 Bits stehen als Flagbits für Bereitschaftssignalisierungen und Abstimmungen zur Verfügung. Als Beispiel wurde die Signalisierung über den SegWit-Softfork in 2017 damit umgesetzt. Ist kein Flagbit gesetzt, ist die aktuelle Versionsnummer (in Hex):
+\begin{center}
+\texttt{0x20 00 00 00}.
+\end{center}
+Sind alle 29 Flagbits gesetzt, ergibt sich die Versionsnummer zu:
+\begin{center}
+\texttt{0x3F FF FF FF}
+\end{center}
+Auf diese Weise können bis zu 29 Signalisierungen oder Abstimmungen gleichzeitig im Versionsfeld kodiert werden, ohne sich gegenseitig zu beeinflussen.
+\paragraph{Previous Blockheader-hash: }\index{Previous Blockheader-hash}
+Wie schon aus Abbildung \ref{fig:btcblockschema} ersichtlich, wird in Bitcoin nicht der gesamte Block zur Verkettung gehasht. Die Bitcoin Blockchain verkettet also nur die Blockheader miteinander. Jeder Blockheader enthält in diesem Feld den Hashwert des vorherigen Blockheaders. Zur Berechnung des Blockheader-hashs wird der Blockheader serialisiert und auf die entstandene Bytefolge zweimal hintereinander SHA-256 (genannt SHA-256d) angewendet. Die Serialisierung ist recht unkompliziert, da der Blockheader die genau festgelegte Größe von 80 Bytes hat. In Kapitel \ref{sub:btcblockserial} ist ein Beispiel für diese Serialisierung und in Kapitel \ref{sub:btcblockhashing} für die Hashberechnung angegeben.\\ \\
+Trotz dass die Transaktionsliste nicht selbst im Blockheader enthalten ist, sind alle Transaktionen im Block kryptographisch unveränderlich abgesichert. Im nächsten Feld steht der Wert des Merkle Root und dieser sichert die Transaktionsliste des Blocks im Blockheader ab. 
+\paragraph{Merkle Root: }\index{Merkle Root}
+Der Merkle Tree im Bitcoin Block ist eine Unter-Datenstruktur mit dem Ziel, die Transaktionsliste nicht vollständig mit dem Block über das Netzwerk übertragen zu müssen und trotzdem deren Unveränderlichkeit zu garantieren. Weiterhin ist, wie aus Kapitel \ref{sec:dsmerkletree} bekannt, ein Merkle Tree gut geeignet um das Vorhandensein von Daten im Baum zu verifizieren. Es können also alle Transaktionen auf Unveränderlichkeit abgesichert werden und zusätzlich einzelne Transaktionen effizient auf Vorhandensein verifiziert werden.\\ \\
+Zur Erstellung des Merkle Tree werden alle Transaktionen aus der Liste einzeln serialisiert und mit SHA-256d gehasht. Diese Transaktions-Hashwerte (Txid) sind dann die Blätter des Merkle Tree. In den überliegenden Knoten werden die Hashwerte durch Konkatenation zusammengefasst und wieder mit SHA-256d gehasht. Ganz oben an der Spitze des Merkle Tree steht dann der Merkle Root für das Feld im Blockheader. Die Berechnung eines Merkle Root wird in Kapitel \ref{sub:btcblockhashing} am Beispiel eines Blocks gezeigt.\\ \\
+Zwei Besonderheiten sind noch wichtig zu erwähnen: Die erste Transaktion in der Liste und damit auch im Merkle Tree ist immer die Coinbase-Transaktion. Das Format dieser speziellen Transaktion wurde in Kapitel \ref{cpt:Transaktionen} beschrieben und die genaue Erstellung und Verwendung wird in Kapitel \ref{cpt:Konsensfindung} erläutert. Die zweite Besonderheit ergibt sich, wenn die Anzahl der Transaktionen in der Liste ungerade ist. Dann wird die letzte Transaktion verdoppelt und besetzt die letzten zwei Blätter im Merkle Tree. Es wären mehrere andere Lösungen für dieses Problem denkbar. Das Bitcoin Protokoll legt aber diese Lösung für Merkle Trees in Blöcken fest.\\ \\
+Soll eine, im Block enthaltene, Transaktion auf Vorhandensein verifiziert werden, ist dies effizient möglich. Es muss hierfür nicht die gesamte Transaktionsliste des Blocks bekannt sein. Wie im Kapitel \ref{sec:dsmerkletree} in Abbildung \ref{fig:merkletreeverification} beschrieben, werden nur die Seiten-Hashwerte des Verifikationspfads benötigt. Dies sind wesentlich weniger zu übertragende Daten, als die gesamte Transaktionsliste oder der gesamte Merkle Tree. Diese Eigenschaft des Merkle Trees wurde auch im Original Bitcoin Whitepaper schon beschrieben und wird für Bitcoin-Clients auf Geräten mit wenig Speicher und beschränkter Netzwerkanbindung verwendet. Das Verfahren hierzu ist als Simple-Payment-Verification (SPV) bekannt und wird beispielsweise von Mobiltelefon-Wallets verwendet. Ein SPV-Client lädt nicht die gesamte Blockchain über das Netzwerk herunter, sondern nur die Blockheader. Soll dann eine Transaktion verifiziert werden, kann dies mittels des Blockheaders, des darin enthaltenen Merkle Roots und des Verifikationspfads (Merkle Proof Path) erfolgen. Das sind sehr viel weniger zu übertragende und zu speichernde Daten, als ein gesamter Block. In der Praxis wird in SPV dieses Verfahren um den sogenannten Bloom-Filter erweitert. Bloom-Filter verschleiern die Anfragen eines SPV-Clients an das Netzwerk, um die genaue Absicht des Clients (welcher Block, welche Transaktion) nicht offensichtlich im Netzwerk zu verteilen. Die genaue Funktionsweise von SPV und Bloom-Filtern ist aber (noch) nicht Bestandteil dieses Buchs.  
+\paragraph{Timestamp: }\index{Timestamp}
+Im Feld Timestamp wird das Datum und die Zeit der Erstellung des Blocks festgehalten. Die vier Bytes geben die Anzahl an Sekunden in Unixzeit an. Das sind die vergangenen Sekunden seit dem 1.Januar 1970 um 00:00 UTC, der sogennanten UNIX-Epoch. Im Internet finden sich zahlreiche Umrechnungswerkzeuge hierfür\footnote{https://www.epochconverter.com/}.\\ \\
+So entspricht als Beispiel der 26.09.2018 um 14:00 Uhr (GMT) der Dezimalzahl 1537970400 oder als Hexadezimalzahl \texttt{0x5B AB 90 E0}. Ein Zeitstempel wird als gültig betrachtet, wenn er größer als der Median der Zeitstempel der letzten 11 Blöcke ist und nicht weiter als zwei Stunden zur Netzwerk-berechneten Zeit in der Zukunft liegt. Die Netzwerk-berechnete Zeit wird von lokal durch Medianbildung über die von anderen Netzwerk-Teilnehmern empfange Zeit ermittelt.
+\paragraph{Difficulty Target: }\index{Difficulty Target}
+Das Feld Difficulty Target ist gemeinsam mit dem nächsten Feld (Nonce) entscheidend für das Finden von neuen, gültigen Blocks in der Blockchain. In Kapitel \ref{cpt:Konsensfindung} wird erläutert, wie Proof-of-Work und Mining funktionieren und damit neue Blöcke für die Blockchain gefunden werden. In einer vereinfachten Sichtweise ist ein kryptographisches Puzzle für den Blockheader-hash zu lösen und alle Teilnehmer (Miner) konkurieren um die Lösung dieses Puzzles. Wer zuerst die Lösung in Form eines gültigen Blockheader-hashs findet, hat gute Chancen die Block-Belohnung dafür zu ergattern. Das Difficulty Target ist eine Zahl und der zu findende Blockheader-hash muss kleiner als diese Zahl sein, damit er (und damit der Block) gültig ist. Je kleiner diese Zahl ist, umso schwieriger ist das Finden eines kleineren Blockheader-hashs. Zusätzlich ist das Difficulty Target nicht statisch, sondern wird im Bitcoin Netzwerk dynamisch adjustiert. Mit dieser einstellbaren Schwierigkeitsangabe für das kryptographische Puzzle wird die veränderliche Rechenkapazität im Bitcoin-Netzwerk berücksichtigt, um in etwa alle 10 Minuten einen Block finden zu können. Dazu aber mehr im entsprechenden Kapitel über Konsensfindung.
+\begin{figure}[h]
+    \centerline{\Ovalbox{\includegraphics[scale=0.35]{pics/blockchains/btcdifftargetdef.pdf}}}
+    \caption{Kodierung des Difficulty Target}
+    \label{fig:btcdifftargetdef}
+    \vspace{-0.2cm}
+\end{figure}\\
+Die Blockheader-hashs sind Zahlen mit 32 Byte Länge, der Ausgabe aus dem SHA-256d Algorithmus. Also muss das Difficulty Target auch eine 32 Byte lange Zahl sein. Im Feld sind dafür aber nur 4 Bytes vorgesehen. Die Kodierung der Zahl ist daher in einem kompakten Mantisse- und Exponenten-Format zur Basis 256 definiert, ähnlich der IEEE-754 Kodierung für Gleitkommazahlen.
+\begin{figure}[h]
+    \centerline{\Ovalbox{\includegraphics[scale=0.38]{pics/blockchains/btcdifftargetexample.pdf}}}
+    \caption{Beispiel: Difficulty Target aus Block 543756}
+    \label{fig:btcdifftargetexample}
+    \vspace{-0.2cm}
+\end{figure}\\
+In Abbildung \ref{fig:btcdifftargetdef} ist die Definition dieser Kodierung aufgezeigt. Die vier Bytes des Felds teilen sich in Exponent (1 Byte) und Mantisse (3 Bytes) auf. Die Darstellung erfolgt zur Basis 256 und vom Exponenten wird die Länge der Mantisse abgezogen. Abbildung \ref{fig:btcdifftargetexample} zeigt die Berechnung und Prüfung für Block Nummer 543756.
+\paragraph{Nonce: }\index{Nonce}
+Wie weiter oben erwähnt, ist die Einhaltung des Difficulty Targets ein zu lösendes, kryptographisches Puzzle. Nach der Definition von Hashfunktionen, kann für ein gegebenen Hashwert kein Urbild dazu effizient konstruiert werden (Erste Urbildresistenz, Kapitel \ref{sub:hasheigenschaften}). Für die Erfüllung des Difficulty Target muss daher der Block immer wieder verändert und erneut gehasht werden. Es werden also sehr viele verschiedene Versionen des Blocks ausprobiert. Dieser Vorgang ist im wesentlichen der, später beschriebene Proof-of-Work. Die Veränderung des Blocks, also des Urbilds, erfolgt mittels des Nonce-Felds im Blockheader. Diese 4 Byte sind frei wählbar und dienen ausschliesslich zur Veränderung des Urbilds (Blockheader), um das Difficulty Target zu erfüllen. Überlicherweise wird mit dem Wert \texttt{0} angefangen und für jeden weiteren Versuch das Nonce-Feld um eins inkrementiert. Manchmal reichen aber selbst diese 4 Byte nicht aus, um einen gültigen Blockheader-hash zu finden. Wie Miner dann den Block auf andere Weise weiter verändern, wird in Kapitel \ref{cpt:Konsensfindung} beschrieben.
+%-------------------------------------------
+% Bitcoin Blockchain Genesis Block
+%-------------------------------------------
+\subsection{Der Genesis Block} \label{sub:btcgenesisblock}
+Jede Blockchain hat einen Anfang, einen ersten Block. Dieser spezielle Block wird als Genesis Block bezeichnet. In Bitcoin wurde der Genesis Block zusammen mit der ersten Version des Bitcoin Clients veröffentlicht. Das Datum im Block ist der 03.Januar 2009, um 18:15:05 Uhr (UTC). Der Genesis Block wurde nicht vom Netzwerk gefunden, sondern für den Start des Bitcoin-Netzwerks vorberechnet. Er hat daher einige Besonderheiten gegenüber den nachfolgenden Blöcken:
+\begin{itemize}
+\item{Es gibt keinen vorherigen Block. Daher stehen im Feld Previous Block\-header-hash nur Nullen.}
+\item{Es ist nur eine Transaktion enthalten: Die Coinbase Transaktion.}
+\item{Im Input-Feld der Coinbase-Transaktion ist ein englischer Satz enthalten: "`The Times 03/Jan/2009 Chancellor on brink of second bailout for banks"'}
+\end{itemize}
+Der Genesis Block wurde von Satoshi Nakatomo erstellt und mit der genannten Nachricht versehen. Es wird angenommen, dass die enthaltene Nachricht nicht nur einen Zeitstempel darstellt, sondern durch ihren Inhalt auch ein Hinweis auf die Notwendigkeit einer, nicht von Regierungen manipulierbaren kryptographischen und elektronischen Währung ist. Der Genesis Block ist die Startbasis für jeden Bitcoin-Client, auf der die restliche Blockchain über das Netzwerk heruntergeladen wird. Daher ist der Genesis Block fest im Quellcode der Bitcoin-Clients verankert. Im Bitcoin Core Client steht er in der Datei \texttt{chainparams.cpp}\footnote{\url{https://github.com/bitcoin/bitcoin/blob/master/src/chainparams.cpp}}.
+%-------------------------------------------
+% Bitcoin Blockchain Metainformationen
+%-------------------------------------------
+\subsection{Metainformationen} \label{sub:btcblockmetainfo}
+In der bisherigen Beschreibung der einzelnen Blöcke und der gesamten Blockchain sind einige Informationen noch nicht implizit enthalten. Daher geht dieses Kapitel gesondert auf diese Informationen ein und stellt diese als beschreibende oder restriktierende Zusätze zu den definierten Feldern dar, also eine Art Metainformationen.
+\paragraph{Identifikation von Blöcken: }\index{Bitcoin Blockhöhe}
+Es gibt zwei Wege einen Block in der Bitcoin Blockchain eindeutig zu identifizieren. Als Erstes hat jeder Block einen eigenen, eindeutigen Hashpointer auf seinen Blockheader. Dieser Hashwert des Blocks ist nicht im Block selbst enthalten, sondern wird erst im nachfolgenden Block im Feld Previous Blockheader-hash mit in die Blockchain aufgenommen. Zweitens können Blöcke über ihre Blocknummer identifiziert werden. Die Blocknummer hat auch kein eigenes Feld im Block, ist aber seit der Implementierung von BIP-34\footnote{\url{https://github.com/bitcoin/bips/blob/master/bip-0034.mediawiki}} etwas versteckt im Input-Skript der Coinbase-Transaktion des Blocks enthalten. Die Blocknummer wird auch als Blockhöhe (Blockheight) bezeichnet. Der Genesis Block hat die Höhe 0 und alle nachfolgenden Blöcke stapeln sich aufeinander auf. Daher werden, wie bei einem Hochhaus, die nachfolgenden Blockhöhen immer um eins inkrementiert. Beide Identifikatoren können von Bitcoin Clients effizient berechnet werden und sind kein Bestandteil der Übertragung von Blöcken über das Bitcoin Netzwerk. Zur schnellen Auffindung von Blöcken legen Clients meist eigene, effiziente Datenstrukturen für Blockheader-hashs und Blockhöhen an.
+\paragraph{Blockgewicht und SegWit: }\index{Bitcoin Blockgewicht} \index{Segregated Witness (SegWit)}
+In der Beschreibung des Felds Blocksize (weiter oben) wurde die maximale Größe eines Blocks auf 1 MB festgelegt. Diese einfache Regel wurde durch ein Protokollupdate mit dem Namen SegWit verändert. Obwohl das SegWit-Update nicht ausführlich in diesem Buch beschrieben wird, werden die Änderungen für die Blockgöße hier schon angesprochen.\\ \\
+SegWit tratt im August 2017 in Bitcoin in Kraft, ist durch die BIPs 141 bis 148 spezifiziert und wurde als Softfork entwickelt. Softfork ist ein Updatemechanismus für das Bitcoinprotokoll, mit der Eigenschaft, dass ältere Clients auch unter der Verwendung des neueren Protokolls weiterhin funktionieren. Diese älteren Clients können dann aber die neuen Funktionalitäten (Features) nicht benutzen. Und SegWit bietet einige solche, neuen Features in Bitcoin.\\ \\
+SegWit verändert die Struktur einer Transaktion. Der vollständige Name ist "`Segregated Witness"' und bedeutet "`separierte (oder getrennte) Zeugenschaft"'. Als Zeugenschaft werden in Transaktionen die Unlocking-Scripte aus den Inputs bezeichnet. Wie aus Kapitel \ref{cpt:Transaktionen} bekannt, sind die Unlocking-Scripte Bestandteil jeder Transaktion. Mit dem SegWit Update werden diese Scripte aus der Mitte der Transaktion herausgelöst, ganz ans Ende der Transaktion geschrieben und als SegWit-Daten bezeichnet. Und mit dieser neuen Trennung (Segregation) von Transaktion und SegWit-Daten ändert sich auch die Berechnung der Blockgröße. Durch SegWit sind jetzt auch größere Blocks als 1 MB möglich.\\ \\
+Hierzu wird der neue Wert des Blockgewichts (Blockweight) eingeführt. Das Blockgewicht darf eine maximale Größe von 4.000.000 Bytes für einen Block erreichen. Als Berechnungsbasis werden die gleichen Felder wie für die Blockgröße auch verwendet: Der Blockheader, die Anzahl der Transaktionen und die Transaktionsliste. Jedes Byte, dass nicht zu den SegWit-Daten gehört, wird 4-fach gezählt und die SegWit-Daten aber nur einfach.
+\begin{table}[h]
+\begin{center}
+\begin{tabular}{|l|l|l|l|}
+\hline
+\textbf{Bytes im Block}    & \textbf{davon}   & \textbf{Blockgewicht}   & \textbf{vsize}\\
+                            & \textbf{SegWit-Daten} &                   &               \\
+\hline
+1.000 KB    &   0 KB        &   1.000 KB * 4 +      &   1.000 KB * 1 +  \\
+            &               &   0 KB * 1 =          &   0 KB * $\frac{1}{4}$ = \\
+            &               &   4.000 KB            &   1.000 KB                \\
+\hline
+2.000 KB    &   1.600 KB    &   400 KB * 4 +        &   400 KB * 1 +    \\
+            &               &   1.600 KB * 1 =      &   1.600 KB * $\frac{1}{4}$ = \\
+            &               &   3.200 KB            &   800 KB          \\
+\hline
+4.000 KB    &   4.000 KB    &   0 KB * 4 +          &   0 KB * 1 +    \\
+            &  (theoretisch)&   4.000 KB * 1 =      &   4.000 KB * $\frac{1}{4}$ = \\
+            &               &   4.000 KB            &   1.000 KB          \\
+\hline
+\end{tabular}
+\caption{Berechnungsbeispiele des Blockgewichts mit SegWit-Daten}
+\label{table:btcblockgewicht}
+\end{center}
+\vspace{-0.7cm}
+\end{table}\\
+Ein theoretischer Block, nur aus SegWit-Daten bestehend, könnte also auch eine tatsächliche Blocksize von 4MB erreichen. Das bleibt aber ein theoretisches Konstrukt, da ein Block nicht ausschliesslich aus SegWit-Daten bestehen kann, es gibt immer mindestens noch den Blockheader und die anderen Transaktionsbestandteile als Nicht-SegWit-Daten. In Tabelle \ref{table:btcblockgewicht} sind einige Berechnungsbeispiele für das Blockgewicht aufgelistet. Manche Online-Anzeigetools (Bitcoin Blockchain Explorer) zeigen diese Daten auch als Übersicht zusammen mit den aktuellen Blocks an \footnote{\url{https://coin.dance/blocks}}. Zu der Tabelle sind noch zwei Anmerkungen wichtig. Erstens ist die neue Berechnung des Gewichts im Protokoll nicht für ganze Blöcke definiert, sondern wurde für einzelne Transaktionen (Tx) wie Folgend festgelegt:
+\[\text{Tx-Gewicht} = \text{Tx-Größe ohne SegWit-Daten} * 3 + \text{Tx-Größe}\]
+Diese Formel führt aber, auf ganze Blocks angewandt, zu den gleichen Ergebnissen wie in der Tabelle angegeben (bitte zum Verständnis selbst mal nachrrechnen). Und Zweitens ist in der Tabelle noch eine weitere Spalte mit der Kenngröße vsize angegeben. Diese stellt den Bezug zum ursprünglichen Maximum der Blocksize von 1 MB her. Im ersten Beispiel sind keine SegWit-Daten enthalten und vsize entspricht hier genau der tatsächlichen Größe des Blocks. Im letzten Beispiel ist ein theoretischer Block mit ausschliesslich SegWit-Daten aufgelistet. Hier entspricht die vsize auch wieder genau dem maximalen Wert von 1 MB. Damit stellt vsize die Kompatibiliät mit älteren Clients, die ja nur das Maximum von 1 MB kennen, dar. Wieder ist vsize nicht für ganze Blöcke, sondern für einzelne Transaktionen definiert:\index{vsize}
+\[\text{Tx-vsize} = \lceil (\text{Tx-Größe ohne SegWit-Daten} * 3 + \text{Tx-Größe}) * \frac{1}{4} \rceil\]
+Weiterhin wird vsize seit dem SegWit-Update zur Berechnung der empfohlenen Transaktionsgebühren verwendet. SegWit Transaktionen erhalten eine Art Rabatt gegenüber den Nicht-SegWit Transaktionen. Zu erkennen ist dies in der obigen Tabelle im mittleren Beispiel. Der Block ist insgesamt 2.000 KB groß, hat einen hohen Anteil an SegWit-Daten und vsize wird mit nur 800 KB berechnet. Aber vielleicht wird dieser Rabatt am Beispiel einer einzelnen Transaktion noch deutlicher. Nehmen wir eine Transaktion der Gesmtgröße 200 Bytes an, mit 90 Bytes SegWit-Daten. Dann wird die vsize zu $\lceil(90 B * 3 + 200 B)/4 \rceil = 118 B$ berechnet. Die nachfolgenden Berechnnug der empfohlenen Gebühren für diese Transaktion wird dann auch auf Basis der 118 Bytes erfolgen, nicht mit den 200 Bytes.
+\paragraph{Größe der Blockchain: }
+Die Gesamtgröße der Bitcoin Blockchain ist nicht implizit als Wert in der Blockchain enthalten. Sie ergibt sich aus der Aufsummierung aller Blöcke in serialiserter Form, inklusive der Header und der Transaktionslisten. Die Blockchaingröße wächst mit jedem neu gefundenen, angehängten Block. Aktuell hat die Mainnet-Blockchain eine Größe von ca. 200 GB, die Testnet-Blockchain ca. 20 GB. 
+%-------------------------------------------
+% Bitcoin Blockchain Serialisierungen
+%-------------------------------------------
+\subsection{Serialisierungen} \label{sub:btcblockserial}
+Über die Serialisierung ist während der Erstellung dieses Buchs eine kleine Diskussion über den passenden Platz zur Beschreibung entfacht. Einerseits ist die Serialisierung der Objekte zum Kapitel Netzwerk zuzuordnen. Für die Übertragung über das Netzwerk werden die Objekte serialisiert und dann als Bytefolge übertragen. Andererseits ist die Serialisierung die Basis für die Größenberechnung der Objekte und damit aus objektorientierter Sichweise eine Funktion des Objekts selbst (Das Objekt selbst weiß am Besten wie seine Größe und seine Serialisierung zu berechnen sind). Wir haben uns für die zweite Variante entschieden. Daher sind sowohl im Kapitel \ref{cpt:Transaktionen} über Transaktionen als auch hier im Kapitel Blockchains die Serialisierungen der Objekte mit angegeben. Dafür sind diese Beschreibungen dann im nachfolgenden Kapitel \ref{cpt:netzwerk} (Netzwerk) nur referenziert.\\ \\
+Allgemein werden in Bitcoin fast Daten als Little endian Bytefolgen über das Netzwerk übertragen und zur Hashberechnung verwendet. Ausgenommen hiervon sind IP-Adressen und -Ports. 
+\paragraph{Magic Number: } Die in Tabelle \ref{table:btcmagicnr} angegebenen Magic Numbers werden zur Serialisierung zu Little endian Bytefolgen gewandelt. Diese sind in der Tabelle schon mit enthalten. Die Magic Number wird aber in der Übertragung nicht speziell einem Block zugeordnet, sondern ist Bestandteil jedes Nachrichten-Headers. Damit gehört sie zwar nach Definition zur Datenstruktur eines Blocks dazu, wird aber im Netzwerk mit jeder Nachricht versendet. Ein vollständig serialiserter Block beginnt daher erst mit dem Blockheader.
+\paragraph{Blocksize: } Dieses Feld im Block wird in keiner Netzwerk-Nachricht mit übertragen. Daher gibt es keine spezielle Angabe zur Serialisierung für die Blocksize. Jeder Client berechnet die Blocksize zur Verifizierung eines erhaltenen Blocks selbst. Sollte die Blocksize allerdings trotzdem serialisiert werden, würde auch hier eine einfache Wandlung zu Little endian erfolgen. Ein vollständig serialisierter Block beginnt erst mit dem Blockheader.
+\paragraph{Blockheader: }
+Blockheader werden in Bitcoin häufig serialisiert und über das Netzwerk übertragen. Die Serialisierung erfolgt erst durch einzelne Wandlung der sechs Felder zu Little endian. Danach werden die Little endian Felder aneinander konkateniert. Die Serialisierung ist nachfolgend an einem Beispiel für Block 545.000 aus dem Bitcoin Mainnet dargestellt.\\ \\
+Beispiel (Block 545.000 aus dem Mainnet, alle Werte in Hex):
+\begin{tabbing}
+\hspace{4cm} \= \hspace{3cm} \kill
+\textbf{Version: } \> \texttt{20000000}\\
+\textbf{Previous Blockheader-hash:}\\
+\texttt{0000000000000000001167A556DF1B6E3ABD19B483D4AC7E70B973CE670002A1}\\
+\textbf{Merkle Root:}\\
+\texttt{0AE5F333EF7A0DFAAEAAA53D54D927C79BC1659398DF2725720A293FDD6BCD60}\\
+\textbf{Timestamp:} \> \texttt{5BBC8718}\\
+\textbf{Difficulty Target:} \> \texttt{1725C191}\\
+\textbf{Nonce:} \> \texttt{A606FED5}\\
+\end{tabbing}
+Nach der Little endian Wandlung und Konkatenation ergibt sich diese serialisierte Bytefolge für den Blockheader:\\ \\
+\texttt{00000020\\
+A1020067CE73B9707EACD483B419BD3A6E1BDF56A56711000000000000000000\\
+60CD6BDD3F290A722527DF989365C19BC727D9543DA5AAAEFA0D7AEF33F3E50A\\
+1887BC5B\\
+91C12517\\
+D5FE06A6}\\ \\
+Die Trennung in sechs einzelnen Zeilen ist hier nur zur Lesbarkeit und besseren Zuordnung zu ihren Ursprungfeldern im Blockheader gedacht. Die Länge des Blockheaders hat sich durch die Serialisierung nicht verändert, die Bytefolge hat immernoch eine Länge von 80 Bytes.
+\paragraph{Transaction counter und Transactions: }
+Am Anfang einer serialisierten Transaktionsliste steht die Anzahl der Transaktionen (Transaction counter), kodiert als CompactSize. Da die Kodierung CompactSize (Kapitel \ref{sec:compactsize}) auf das Prefix-Byte zur Erkennung der nachfolgenden Bytes angewiesen ist, wird CompactSize nicht als gesamte Bytefolge in ihrer Endianess gewandelt, sondern so übertragen wie es in der Definition angegeben ist. Sei als Beispiel die Anzahl der Transaktionen gleich 1022, dann ist die CompactSize davon \texttt{0xfdfe03} und ist schon in serialisierter Form.\\ \\
+Nach der Anzahl der Transaktionen werden alle enthaltenen Transaktionen in serialisierter Form hintereinander konkateniert. Hierbei steht, wie schon weiter oben beschrieben die Coinbase Transaktion immer an erster Stelle. Die Serialisierung einzelner Transaktionen wurde in Kapitel \ref{subsub:tx_serialisierung} erläutert.
+\paragraph{Block: }
+Die serialisierte Form eines vollständigen Blocks besteht aus der Konkatenation des serialisierten Blockheaders, der Anzahl der Transaktionen (CompactSize) und den serialisierten Transaktionen, in dieser Reihenfolge. Die Anzahl der Bytes eines Blocks in der serialisierten Form ergibt die Blocksize (in Bytes). 
+%-------------------------------------------
+% Bitcoin Blockchain Hashing
+%-------------------------------------------
+\subsection{Hashing} \label{sub:btcblockhashing}
+Wie für die Serialisierung auch, wird hier beschrieben wie sich für die Objekte der Bitcoin Blockchain die richtigen Hashwerte berechnen lassen. Die durchgängige Verwendung von Litte endian in Bitcoin führt häufig zu Verwirrungen. In den meisten Quellen (Blockexplorer, JSON Formate, Literatur) wird das menschlich besser lesbare Big endian verwendet. Daher sind im Folgenden konkrete Beispiele aus existierenden Blocks angegeben. Anhand dieser kann die Endianess der Daten nachvollzogen werden und die Berechnungen können leicht selbst nachgerechnet und auf Richtigkeit überprüft werden. In Bitcoin werden für die nachfolgend beschriebenen Hashberechnungen mit SHA-256d die Ein- und Ausgangswerte als Little endian betrachtet.
+\paragraph{Merkle Tree: }
+Merkle Trees haben in der Bitcoin Blockchain zwei wesentliche Funktionen. Erstens wird durch den Merkle Root die Unveränderlichkeit der Transaktionsliste abgesichert und Zweitens können einzelne Transaktionen im Merkle Tree effizient auf Vorhandensein verifiziert werden. Diese beiden Vorgänge werden im Folgenden am Beispiel des Blocks Nummer 100.000 aus dem Bitcoin Mainnet aufgezeigt. Dieser, schon ältere Block eignet sich gut als Beispiel, da er nur vier Transaktionen enthält und der ganze Merkle Tree in die Abbildung \ref{fig:merkletreebuild} passt. Die vier Blätter entsprechen den vier Transaktions-IDs (Txid). Die Txids sind indexiert und die Erste ist immer die Coinbase-Transaktions-ID (Txid0). Bei einer ungeraden Anzahl von Transaktionen wird die letzte Txid dupliziert und für die letzten zwei Blätter verwendet. Alle Txid müssen in Little endian verwendet werden.\\
+\begin{figure}[h]
+    \centerline{\Ovalbox{\includegraphics[scale=0.46]{pics/blockchains/merkletreebuild.pdf}}}
+    \caption{Erstellung des Merkle Tree für Block 100.000 (Mainnet)}
+    \label{fig:merkletreebuild}
+    \vspace{-0.4cm}
+\end{figure}\\
+Die Berechnung von inneren Knoten (Nodes) im Merkle Tree erfolgt für alle Knoten nach dem gleichen Schema. Die zwei Kindknoten werden konkateniert und dann mit SHA-256d gehasht. Der oberste Knoten (im Beispiel Node0123) ist dann der Merkle Root. Auch hier gilt zu beachten, dass der Merkle Root aus SHA-256d in Little endian aus der Hashfunktion zurückgegeben wird. Zum Nachrechnen sind hier die Hashwerte aus dem gesamten Merkle Tree von Block 100.000 angegeben (in Little endian):\\ \\
+\textbf{Merkle root: }\\
+\texttt{6657A9252AACD5C0B2940996ECFF952228C3067CC38D4885EFB5A4AC4247E9F3}\\
+\textbf{Coinbase (txid0): }\\
+\texttt{876DD0A3EF4A2816FFD1C12AB649825A958B0FF3BB3D6F3E1250F13DDBF0148C}\\
+\textbf{Txid1: }\\
+\texttt{C40297F730DD7B5A99567EB8D27B78758F607507C52292D02D4031895B52F2FF}\\
+\textbf{Txid2: }\\
+\texttt{C46E239AB7D28E2C019B6D66AD8FAE98A56EF1F21AEECB94D1B1718186F05963}\\
+\textbf{Txid3: }\\
+\texttt{1D0CB83721529A062D9675B98D6E5C587E4A770FC84ED00ABC5A5DE04568A6E9}\\
+\textbf{Node01: }\\
+\texttt{15B88C5107195BF09EB9DA89B83D95B3D070079A3C5C5D3D17D0DCD873FBDACC}\\
+\textbf{Node23: }\\
+\texttt{49AEF42D78E3E9999C9E6EC9E1DDDD6CB880BF3B076A03BE1318CA789089308E}\\
+\textbf{Node0123 (= Merkle root): }\\
+\texttt{6657A9252AACD5C0B2940996ECFF952228C3067CC38D4885EFB5A4AC4247E9F3}\\ \\
+Zur Verfizierung einer einzelnen Transaktion auf Vorhandensein im Merkle Tree wird, außer der zu verifizierenden Txid nur der Merkle-Beweis-Pfad (Merkle-Proof-Path) benötigt. Dieser besteht aus allen Hashwerten links und rechts des Pfads von der Transaktion bis zum Merkle Root. Im obingen Beispiel (Block 100.000) soll die Txid2 verifiziert werden. Dazu wird dieser Merkle-Proof-Path benötigt:\\ \\
+\centerline{Merkle-Proof-Path$_{Txid2}$ = \{Txid3, Node01\}}\\ \\
+Die Hashwerte links und rechts des Pfads sind in Abbildung \ref{fig:merkletreeverify} grau hinterlegt. Damit kann der Merkle Root berechnet werden. Stimmt dieser mit dem im Blockheader vorhandenen überein, ist die Transaktion im Baum enthalten.\\
+\begin{figure}[h]
+    \centerline{\Ovalbox{\includegraphics[scale=0.45]{pics/blockchains/merkletreeverify.pdf}}}
+    \caption{Verifizierungspfad für Txid2 im Merkle Tree}
+    \label{fig:merkletreeverify}
+    \vspace{-0.2cm}
+\end{figure}\\
+In diesem Beispiel ist die Ersparnis des Merkle-Proof-Paths gegenüber dem vollständigen Merkle Tree nicht allzu groß. Anstelle aller vier Transaktionen werden nur Txid3 und der Hashwert des Node01 benötigt. Sind viel mehr Transaktionen im Block enthalten wird die Ersparnis der zu übertragenden Datenmenge wesentlich größer. Die Höhe eines Merkle Tree und damit auch die Länge des Merkle-Proof-Paths ist\\ \\
+\centerline{$\#\text{Merkle-Proof-Path}_{Txid} \approx log_{2}(\text{Anzahl Tx})$}
+\paragraph{Blockheader: }
+Für den Hashwert eines Blocks wird nur der Blockheader mit SHA-256d gehasht. Die serialisierte Form des Blockheaders ist die Eingabe für SHA-256d. Mit dem Beispiel aus dem vorherigen Kapitel \ref{sub:btcblockserial} (Block 545.000) ist die Ausgabe aus SHA-256d:\\ \\
+\texttt{177b9430a636d16d141b5242c93f1e06eb665bc056121f000000000000000000}\\ \\
+An den hinten erscheinenden Nullen ist zu erkennen, dass die SHA-256d Berechnung den Blockheader-Hash als Little endian ausgibt. Der gleiche Block-header-Hash in Big endian gewandelt:\\ \\
+\texttt{0000000000000000001f1256c05b66eb061e3fc942521b146dd136a630947b17}
+%-------------------------------------------
+% Bitcoin Blockchain-Explorer
+%-------------------------------------------
+\subsection{Bitcoin Blockchain-Explorer} \label{sub:btcblockexplorer}
+Im Internet sind viele Webseiten mit sogennanten Block(-chain)explorern verfügbar. Diese sind Anzeige-Werkzeuge für Blockchains. Damit können die einzelnen Bestandteile einer Blockchain (Transaktionen, Blocks, Header, etc.) nach ihren Hashwerten und Nummern gesucht und angezeigt werden. Eine einfache Suche nach "`Bitcoin Blockexplorer"' bietet ihnen etliche Varianten davon an. In den letzten Kapiteln wurde ausführlich die Zusammensetzung der Bitcoin Blockchain, die Serialisierungen und das Hashing besprochen. An vielen Stellen darin wird zwischen der, oft für Menschen dargestellten, Big endian Darstellung und der internen, zur Berechnung und Übertragung verwendeten Little endian Darstellung gewandelt. In den meisten Blockexplorern werden die Daten der Blöcke in Big endian präsentiert. Möchten Sie mit diesen Daten selbst Berechnungen durchführen (z.Bsp. Blockheader-Hash oder Merkle Root), müssen die Daten vor der Berechnung in Little endian gewandelt werden. Dies ist aus den obigen Beispielen mit Daten von exisiterenden Blöcken ersichtlich.\\ \\
+Die Felder Version, Timestamp, Difficulty Target und Nonce werden oft als Integerzahlen präsentiert. Auch hier ist für eigene Berechnungen eine Umwandlung nötig. Als Beispiel finden Sie derzeitig oft die Versionsangabe "`536870912"' für aktuelle Blöcke in Blockexplorern. Auf den ersten Blick kann diese Zahl verwundern, wurde doch weiter oben ein Wertebereich von \texttt{0x20000000} bis \texttt{0x3FFFFFFF} für das Versionsfeld definiert. Und erst nach einer Umwandlung in Hexadezimal wird ersichtlich, dass 536870912$_{10}$ = 20000000$_{16}$ und die Versionsnummer gültig ist. Mit dem Feld Timestamp verhält es sich bei vielen Blockexplorern ähnlich. Dort wird die Zeit der Erstellung des Blocks oft im Format Jahr:Monat:Tag:Stunde:Sekunde angegeben. Ohne Umwandlung in die Anzahl der Sekunden (seit der Unix-Epoche) kann das Datum nicht für die Berechnung des Blockheader-Hashs verwendet werden. Hier ist also die Umwandlung des Datums in eine Hexadezimalzahl notwendig.\\ \\
+Weiterhin bieten nur wenige Blockexplorer die Anzeige der serialisierten Daten an. Ein positives Beispiel hierfür ist die Webseite "`learn me a bitcoin"' \footnote{\url{http://learnmeabitcoin.com/}}. Dort können Blöcke auch vollständig serialisiert oder als JSON-Format betrachtet und heruntergeladen werden. Zum Erlernen der internen Vorgänge in Bitcoin kann das sehr praktisch sein.\\ \\
+Eine Empfehlung von uns ist: Sehen Sie sich die Beispiele aus diesem Kapitel mit mehreren Blockexplorern selbst an und vollziehen sie selbst nach, an welchen Stellen welche Zahlenkodierungen verwendet werden. Das kann am Anfang etwas verwirrend sein, aber die Gewöhnung an die Bitcoin-interne Repräsentierung in Little endian geht damit recht schnell.
+\section{Ethereum}
+ToDo    \centerline{\Ovalbox{\includegraphics[scale=0.5]{pics/notdone.pdf}}}
+\section{Distibuted Ledger Technologies (DLT)}
+ToDo    \centerline{\Ovalbox{\includegraphics[scale=0.5]{pics/notdone.pdf}}}
+

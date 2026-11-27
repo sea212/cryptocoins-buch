@@ -1,0 +1,56 @@
+% Copyright (c) 2020 Harald Heckmann, Thorsten Knoll
+% This work is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License.
+% To view a copy of this license, visit http://creativecommons.org/licenses/by-nc-sa/4.0/
+
+\chapter{Anhänge}
+\section{SHA-1-Funktionen und Konstanten}\label{apx:sha1funcconst}
+Die SHA-1-Funktion $f_{t}$ hat drei 32-Bit-Wörter $x,y,z$ als Eingabeparameter. Als Ausgabe berechnet $f_{t}$ ein 32-Bit-Wort. Die Funktion ist für $t \in \mathbb{N}$ und $0 \leq t \leq 79$ wie folgend definiert (\cite{sha12015nist}):
+\[f_{t}(x,y,z) = 
+\begin{cases}
+Ch(x,y,z) = (x \land y) \oplus (\lnot x \land z)                & 0 \leq t \leq 19\\
+Parity(x,y,z) = x \oplus y \oplus z                             & 20 \leq t \leq 39\\
+Maj(x,y,z) = (x \land y) \oplus (x \land z) \oplus (y \land z)  & 40 \leq t \leq 59\\
+Parity(x,y,z) = x \oplus y \oplus z                             & 60 \leq t \leq 79\\
+\end{cases}
+\]
+Die SHA-1 Rundenkonstanten $K_{t}$ ($t \in \mathbb{N}$ und $0 \leq t \leq 79$) sind als 32-Bit-Wörter wie folgend definiert (\cite{sha12015nist}):
+\[K_{t} = 
+\begin{cases}
+\texttt{5A827999}  & 0 \leq t \leq 19\\
+\texttt{6ED9EBA1}  & 20 \leq t \leq 39\\
+\texttt{8F1BBCDC}  & 40 \leq t \leq 59\\
+\texttt{CA62C1D6}  & 60 \leq t \leq 79\\
+\end{cases}
+\]
+\newpage
+\section{SHA1-Hashberechnung}\label{apx:sha1hashcalc}
+\begin{figure}[h]
+	\centerline{\includegraphics[scale=0.18]{pics/sha1_berechnung.pdf}}
+	\caption{Hash-Berechnung eines Nachrichtenblocks in SHA-1 (\cite{paar2016krypto})}
+	\label{fig:sha1berechnung}
+\end{figure}
+\section{SHA-256-Funktionen}\label{apx:sha256func}
+Die SHA-256 Funktionen nutzen bis zu drei 32-Bit-Wörter $x,y,z$ als Eingabeparameter. Als Ausgabe wird jeweils ein 32-Bit-Wort berechnet.
+\[Ch(x,y,z) = (x \land y) \oplus (\lnot x \land z)\]
+\[Maj(x,y,z) = (x \land y) \oplus (x \land z) \oplus (y \land z)\]
+\[\text{$\sum_{0}(x)$} =\]
+\section{SHA-256-Konstanten}\label{apx:sha256const}
+Die SHA-256 Rundenkonstanten $K_{t}$ ($t \in \mathbb{N}$ und $0 \leq t \leq 63$) sind als 32-Bit-Wörter wie folgend definiert (\cite{sha12015nist}):\newline\newline
+Von links nach rechts und von oben nach unten (in HEX Darstellung):\\
+\texttt{428A2F98 71374491 B5C0FBCF E9B5DBA5 3956C25B 59F111F1 923F82A4 AB1C5ED5
+D807AA98 12835B01 243185BE 550C7DC3 72BE5D74 80DEB1FE 9BDC06A7 C19BF174
+E49B69C1 EFBE4786 0FC19DC6 240CA1CC 2DE92C6F 4A7484AA 5CB0A9DC 76F988DA
+983E5152 A831C66D B00327C8 BF597FC7 C6E00BF3 D5A79147 06CA6351 14292967
+27B70A85 2E1B2138 4D2C6DFC 53380D13 650A7354 766A0ABB 81C2C92E 92722C85
+A2BFE8A1 A81A664B C24B8B70 C76C51A3 D192E819 D6990624 F40E3585 106AA070
+19A4C116 1E376C08 2748774C 34B0BCB5 391C0CB3 4ED8AA4A 5B9CCA4F 682E6FF3
+748F82EE 78A5636F 84C87814 8CC70208 90BEFFFA A4506CEB BEF9A3F7 C67178F2}
+\section{SHA-256-Initialisierungsvektor}\label{apx:sha256init}
+\begin{itemize}
+\item[] {$H_{0}^{(0)} = $\texttt{6A09E667}, $H_{1}^{(0)} = $\texttt{BB67AE85}}
+\item[] {$H_{2}^{(0)} = $\texttt{3C6EF372}, $H_{3}^{(0)} = $\texttt{A54FF53A}}
+\item[] {$H_{4}^{(0)} = $\texttt{510E527F}, $H_{5}^{(0)} = $\texttt{9B05688C}}
+\item[] {$H_{6}^{(0)} = $\texttt{1F83D9AB}, $H_{7}^{(0)} = $\texttt{5BE0CD19}}
+\end{itemize}
+\section{SHA-256-Algorithmus}\label{apx:sha256algo}
+
